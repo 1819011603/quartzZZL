@@ -1,0 +1,17 @@
+{
+  "scene": "服务SOP",
+  "entryKey": "nonkb-isolated-5c0b304d2a54468782f7925079a237e1",
+  "command": {
+    "aiApplicationName": "服务SOP分析",
+    "userQuery": "",
+    "userTag": "nonkb-isolated-2-0e2a4a9efe944737bb92cf40354a5b29",
+    "runUser": {
+      "email": "gongxuemeng@gaotu.cn"
+    }
+  },
+  "context": {
+    "clazzNumber": "500775385189890048",
+    "userId": "7404351741"
+  },
+  "v2": true
+}

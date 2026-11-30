@@ -1,5 +1,27 @@
 # 当前迁移审查覆盖与判据
 
+## 最新需求契约（2026-11-30）
+
+13/13 非知识库场景已完成 TEST 同 JVM 请求内隔离实测：局部 Executor/Router 的旧平台访问器不可用，13 项均去除显式 platformType 覆盖，真实 DB/Apollo、动态取数与网关依赖保留，逐项关联 LiteLLM 请求、响应和 usage。平台1/null/999负对照拒绝执行。不是全网断开 Dify，也未删除旧应用；插件直接 HTTP、Retriever、网关内部路由不由此机制阻断。
+
+推荐完成生产兼容 DDL、gateway_core_prompt 提示词数据及逐应用模型/thinking/格式/平台覆盖并回读后，优先开启服务 SOP；当前生产可直接开启为 0 项，不代表原业务关闭。知识库暂缓。SOP 隔离样本为 V2 显式 prompt，页面自动取数是另一独立证据；不外推全场景输出质量或历史 messages 恒等。摘要旧请求关联缺口保留，不作为本次独立新摘要测试失败。
+
+历史章节保留溯源，不能覆盖本节最新范围和验收标准。
+
+|编号|需求点|实现与证据|当前缺口|
+|---|---|---|---|
+|R-01|仔细审查迁移diff及Dify隐含处理|既有diff报告、下游messages/参数实收、nonkb-dependency-audit.md|不将静态条件结论写成全场景实测|
+|R-02|先完成13非知识库场景|nonkb-replay-manifest.json逐项绑定|13/13局部隔离通过，非全网断开|
+|R-03|新路径不依赖远端Dify应用信息或存在|本地应用/agent/prompt保留；平台2走独立网关|13/13局部隔离通过，非全网断开；平台错误仍可回落Dify须列配置前提|
+|R-04|以真实LLM输入参数判等，不要求随机输出字面一致|final-15-comparisons.json前13项及thinking有效对照|不外推生产全量或统计质量等价|
+|R-05|TEST实际验证、测试页结果|列表24项与SOP完整上下文同源HTTP已验|页面覆盖仅子集，未操作浏览器UI|
+|R-06|统一推荐一个优先开启及上线条件|SOP候选；生产只读核查|SOP为生产前置完成后首选，当前可直接开启0项|
+|R-07|更新原文档并回读|README/tasks/verify及原飞书最终结果已同步|13任务/13结果及Arthas停止已回读|
+|R-08|知识库暂缓，生产只读，不删除旧应用|本轮无生产写或旧应用删除|持续保持|
+
+摘要旧请求关联未知与独立新隔离测试分开记录，不盲目重发原请求；原请求缺口不阻塞其他获准工作。
+
+
 ## 旅程严格对齐最终结果（2026-11-24）
 
 最新要求覆盖“旅程保留增强system例外”：仅TEST应用255733517892204544的gateway_core_prompt从2482改2150字，生成器追加换行后与旧实收2151字system相等。新trace `b83e29de-f629-4a5e-b864-588da89e26b4.0.3` 的完整messages、system、user均逐字相等，业务answer等于下游最终content，finish_reason=stop。其余七例及SOP证据复用，八TEST场景现均完整messages相等。
@@ -62,3 +84,9 @@ TEST/test-gtbg-dev-1流水线1361114已部署UP，八场景新侧调用及LiteLL
 旅程字段处置：保留resolvedRefundReasonList既有契约；旧Dify当前模板未要求而迁移归档模板要求，属于已记录的输入差异，不标完全对等。历史旅程DTO未复制该字段不是本次引入，不顺手修。
 
 降退费数据源进展：Dify documents只读回读显示单个teable_import文档，源表tblf6HnwVYpJzy8wVlu，word_count24852，has_more=false。已确认源表存在，不代表当前服务已可读或检索等价；读取权限/分段/检索规则仍在核实。
+
+## 最终落值与清理回读
+
+最终数据库与清理回读已完成：TEST ees_data 的13个唯一entryKey各有1条任务及1条结果，13项应用绑定一致，call_status=1、result_type=1、isdel=0。Arthas strict已恢复true，stop后独立Pod exec确认8563 Connection refused，无在途操作。证据：artifacts/comparison/nonkb-isolation-evidence/db-verification.json、db-readback*.json、arthas-stop-readback.txt。
+
+NPS证据口径：11项数据库落值与返回原文完全一致；精品NPS与既有tryToGetJsonAnswer清理结果一致，该历史规则会删除含分析标记的正文片段，当前diff仅新增usage记录而未改清理规则，列为历史风险而非本次新缺陷。素养NPS数据库与LiteLLM原始content逐字一致；Arthas终端单字损坏不作为字面比较依据。两表没有messageId列，未声称数据库messageId比对。

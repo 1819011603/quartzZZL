@@ -1,0 +1,33 @@
+{
+  "queried_at": "2026-11-30T20:11:49.063625+08:00",
+  "env": "PROD",
+  "namespace": "application",
+  "success": true,
+  "error": null,
+  "keys": {
+    "ai.agent.accessor.override.map": {
+      "present": true,
+      "value": "{}"
+    },
+    "llm.gateway.domain": {
+      "present": false,
+      "value": null
+    },
+    "llm.gateway.default-model": {
+      "present": false,
+      "value": null
+    },
+    "llm.gateway.application-prompt-formats": {
+      "present": false,
+      "value": null
+    },
+    "llm.gateway.chat-path": {
+      "present": false,
+      "value": null
+    },
+    "llm.gateway.api-key": {
+      "present": true,
+      "nonempty": true
+    }
+  }
+}

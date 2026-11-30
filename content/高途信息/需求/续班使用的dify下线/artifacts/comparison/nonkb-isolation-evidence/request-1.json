@@ -1,0 +1,18 @@
+{
+  "scene": "沟通摘要",
+  "entryKey": "nonkb-isolated-65166c04547f4c57ae7e5c49f2add9ae",
+  "command": {
+    "aiApplicationName": "沟通摘要-test",
+    "userQuery": "",
+    "userTag": "nonkb-isolated-1-cef083c833e14427b213f2aeed6350ac",
+    "runUser": {
+      "email": "gongxuemeng@gaotu.cn"
+    }
+  },
+  "context": {
+    "clazzNumber": "500775385189890048",
+    "userId": "7404351741",
+    "commTag": 0
+  },
+  "v2": false
+}

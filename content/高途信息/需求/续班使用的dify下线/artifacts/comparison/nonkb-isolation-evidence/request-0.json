@@ -1,0 +1,18 @@
+{
+  "scene": "用户画像",
+  "entryKey": "nonkb-isolated-ef42d65ecfdf4bdf855bc06b4d2617fd",
+  "command": {
+    "aiApplicationName": "用户画像-test",
+    "userQuery": "",
+    "userTag": "nonkb-isolated-0-63a0e5d73ee440808a3c816febe80dcd",
+    "runUser": {
+      "email": "gongxuemeng@gaotu.cn"
+    }
+  },
+  "context": {
+    "clazzNumber": "500775385189890048",
+    "userId": "7404351741",
+    "commTag": 0
+  },
+  "v2": false
+}

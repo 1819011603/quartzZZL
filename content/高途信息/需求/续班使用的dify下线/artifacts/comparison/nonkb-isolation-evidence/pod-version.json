@@ -1,0 +1,8 @@
+{
+  "podName": "student-data-64fb9795f8-l59hj",
+  "podIP": "10.218.248.73",
+  "namespace": "test-gtbg-dev-1",
+  "nodeIp": "10.218.0.24",
+  "imageName": "feature-xuban-dify-offline-47b3dcb7-20261125005545",
+  "eciPod": false
+}

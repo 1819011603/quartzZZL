@@ -1,0 +1,19 @@
+{
+  "scene": "高中分层",
+  "entryKey": "nonkb-isolated-e402ed13f0644bb9996672e6406c1a15",
+  "command": {
+    "aiApplicationName": "预测分层原因",
+    "userQuery": "",
+    "userTag": "nonkb-isolated-3-a9043bf588b746018bbf8150697674f9",
+    "runUser": {
+      "email": "gongxuemeng@gaotu.cn"
+    }
+  },
+  "context": {
+    "clazzNumber": "500775385189890048",
+    "userId": "6761113627",
+    "commTag": 0,
+    "subClazzNumber": "31298462823089024"
+  },
+  "v2": false
+}

@@ -1,0 +1,8 @@
+[
+  {
+    "jobId": 21,
+    "message": "Failed to execute ognl, exception message: ognl.MethodFailedException: Method \"query\" failed for object com.gaotu.student.data.domain.ai.core.agentaccess.AiModelAccessorRouter@45e6cd8f [java.lang.NullPointerException], please check $HOME/logs/arthas/arthas.log for more details. ",
+    "statusCode": -1,
+    "type": "status"
+  }
+]

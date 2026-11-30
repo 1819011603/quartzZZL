@@ -12,3 +12,10 @@
 |启用范围|Apollo配置结合真实调用判断，问题建议403不是停用证据|不因缺权限推定功能下线；生产切换仍未执行|
 
 证据入口：[当前验证矩阵](final-15-verification.md)、[完整对照](final-15-comparisons.json)、[画像有效基准](thinking-effective-alignment.md)、[问题建议实际使用](problem-suggestion-usage-current.md)。本文件总结已证经验，不增加生产上线授权或把子集扩大为全量通过。
+
+
+最新独立性验收补充：远端Dify应用可删除不等于删除student-data本地application/agent/prompt映射。网关凭据应独立配置，平台2与消息格式须逐应用回读；缺省平台回退旧平台是配置前提，不是网关失败自动降级。TEST实例已只读证实网关凭据非空，但不能代替生产条件核对。
+
+测试输入必须包含真实入口构造的上下文。SOP页面样本先因缺accountId/subClazzNumber造成部分取数失败、生成仍成功；按正式取数方法补齐后trace4af27f81全链无错误。因此code0和JSON结构正确不单独证明动态输入完整。该问题是测试样本缺口，未据此修改业务代码。
+
+隔离测试需明确阻断层级：局部路由拒绝旧访问器属于同JVM集成验证，不是全进程网络断开；应与真实HTTP入口证据、静态依赖审计配合，不将不同请求拼成同一次HTTP断网成功。

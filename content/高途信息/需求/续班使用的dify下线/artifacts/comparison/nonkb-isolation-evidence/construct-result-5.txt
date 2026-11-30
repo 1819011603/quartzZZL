@@ -1,0 +1,7 @@
+@ArrayList[
+    @Boolean[true],
+    @Boolean[true],
+    @Integer[1],
+    @Boolean[true],
+    @Boolean[true],
+]

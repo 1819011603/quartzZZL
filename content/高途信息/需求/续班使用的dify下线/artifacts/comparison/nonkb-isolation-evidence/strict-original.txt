@@ -1,0 +1,1 @@
+{"jobId": 11, "options": [{"description": "By default, strict mode is true, not allowed to set object properties. Want to set object properties, execute `options strict false`", "level": 1, "name": "strict", "summary": "Option to strict mode", "type": "boolean", "value": "true"}], "type": "options"}

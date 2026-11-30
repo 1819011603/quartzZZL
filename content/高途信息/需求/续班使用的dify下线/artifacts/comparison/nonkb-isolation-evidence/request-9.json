@@ -1,0 +1,14 @@
+{
+  "scene": "素养根因",
+  "entryKey": "nonkb-isolated-997e614e5803468bb072d9c1685a5346",
+  "command": {
+    "aiApplicationName": "素养根因TEST独立验证20261124",
+    "userQuery": "测试样本：家长表示课程时间与学校晚自习冲突，无法参加直播，申请退费。",
+    "userTag": "nonkb-isolated-9-89ef311d9e54421cad1c0c67fb0bdec3",
+    "runUser": {
+      "email": "gongxuemeng@gaotu.cn"
+    }
+  },
+  "context": {},
+  "v2": false
+}

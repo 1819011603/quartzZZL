@@ -13,7 +13,7 @@ tags: [需求]
 
 # Dify迁移当前结论
 
-## 当前结论：13个非知识库目标，独立性验收未完成，尚不能放行
+## 当前结论：13项局部隔离实测通过，生产可直接开启0项
 
 历史有限输入对照（不是本轮独立性放行依据）：画像旧/新推理token1593/753，摘要806/751，均开启thinking；高中分层、素养分层均0/0，关闭thinking。四组完整messages逐字相等，推理token数量不要求相同。画像/摘要保持原目标模型默认行为；两分层新侧显式disabled保留生产旧别名force注入行为，不再混用模型基准。
 
@@ -60,7 +60,9 @@ tags: [需求]
 - [问题建议实际使用](artifacts/comparison/problem-suggestion-usage-current.md)
 - [飞书完整对照](https://gaotuedu.feishu.cn/docx/EWI6dsdvPokck0xy89ccJDuEnhg)
 
-## 现在什么情况
+## 前序进展（已由最终13项隔离结果更新）
+
+T-当前验收：3/7项完成（静态审计、有限输入对照、页面接口子集）；完整状态见[tasks.md](tasks.md)。13场景隔离实测正在实施，尚不放行。
 
 当前目标为13个非知识库生产应用，不含高中/素养降退费两个KB工作流；问题建议高中/素养也暂缓。历史15组有限输入对照继续保留，不能充当旧Dify不可用时独立运行的验证。运行时不得依赖Dify信息、配置或旧应用存在；旧ID仅可保留历史映射，不实际删除旧应用。
 
@@ -99,9 +101,9 @@ student-data 当前代码中，应用聊天凭据来自 `ai_agent.access_key`，
 仅针对历史知识库凭据来源的两个证据缺口（不是整批迁移仅剩事项）：历史生产 key 创建的所有者原始授权消息未找到；原始本机检索驱动的具体加载实现未保留在当前限定证据中。没有在途部署、Arthas watch 或待完成业务调用。本轮未读取明文凭据、未修改生产或 TEST 配置、未重复调用接口。
 
 
-详见[非知识库场景上线建议](artifacts/comparison/non-kb-readiness-2026-11-30.md)：服务SOP仅为优先验证候选；本批运行时不依赖Dify是待证明的验收目标，独立性未验证，不能建议直接开启。知识库场景继续待办。
+详见[非知识库场景上线建议](artifacts/comparison/non-kb-readiness-2026-11-30.md)：服务SOP为生产前置完成后的首选；本批已有样本范围的旧访问器不可用验证，局部隔离实测已通过，生产前置尚未完成，不能直接开启。知识库场景继续待办。
 
-## 增量运行前提（2026-11-30）
+## 前序运行前提（隔离结论以最终结果为准）
 
 测试页列表接口在 `test-gtbg-dev-1` 返回 `code=0`、24 项，trace `ab87e8e1-b660-414b-abc2-2ce48fb43a9f.0.3`；该结果只证明列表接口可用，不证明任何场景生成成功，且列表中的平台值不包含 Apollo 覆盖。脱敏明细见 [nonkb-page-list-evidence](artifacts/comparison/nonkb-page-list-evidence.json)。
 
@@ -112,3 +114,21 @@ TEST Pod `student-data-64fb9795f8-l59hj` 的只读运行时网关为 `https://te
 补全 context 后的独立 SOP 复验（保留上方原始缺字段样本）：trace `4af27f81-55d0-4217-a9a1-1d16a938356b.0.3`，code=0、10 项；trace_tree 共 127 span、错误 0，命中 LlmGatewayAccessor/LiteLLM。证据：[响应](artifacts/comparison/nonkb-page-sop-complete-context.json)、[链路摘要](artifacts/comparison/nonkb-sop-complete-trace-summary.json)。仅 TEST 页面同源 HTTP 与链路通过，未操作浏览器 UI，仍非旧 Dify 不可用验证，不能放行。
 
 静态审计 [nonkb-dependency-audit](artifacts/comparison/nonkb-dependency-audit.md) 已完成，13 项请求 [nonkb-replay-manifest](artifacts/comparison/nonkb-replay-manifest.json) 已备好；准备完成不代表运行。网关只读 Arthas 已 --stop 退出。
+
+## 生产前置实查与前序验收契约（隔离状态已更新）
+
+2026-11-30 20:11 生产只读实查：ees_data.ai_application 缺少 gateway_core_prompt 列；已发布 ai.agent.accessor.override.map 为 {}；llm.gateway.application-prompt-formats 未配置；独立 llm.gateway.api-key 非空（不记录明文）。域名及 chat path 可来自代码默认值，不能将未显式配置域名认定为配置缺陷。证据：artifacts/comparison/nonkb-prod-readiness-current.json、nonkb-prod-ddl-current.txt。13 项均不能直接在生产开启迁移，这不等同于原业务已关闭。
+
+SOP 补全 context 样本 trace 4af27f81-55d0-4217-a9a1-1d16a938356b.0.3 已取得同 trace、service=litellm 的真实 Chat_completion request/Stream response：system 1275 字符、user 26086 字符，usage 16737 tokens；模型 doubao-seed-2-0-lite-260428，stream=true、response_format=json_object、finish_reason=stop，返回 10 项。证据：artifacts/comparison/nonkb-sop-complete-trace-review.md 及 nonkb-sop-complete-trace-evidence/。127 span 中返回 110、错误 0；只能证明已观察缺字段异常消除，不将空数据视为业务完整。该 trace 的 student-data 精确 Pod/commit 未独立确认，47b3dcb7 仍仅为既有部署证据。
+
+上线条件按更新后的 tasks.md、verify.md 与逐场景 coverage 契约执行：13项局部隔离实测及落值已回读；仍须补齐生产表结构、完整提示词、应用格式及 agent 覆盖并回读，最终由所有者决定生产切换。13项局部隔离实测已通过；SOP为完成生产前置后的首选，当前生产不能直接开启。本次仅同步文档，未修改生产或 TEST 配置。
+
+## 最终13项隔离结果（2026-11-30）
+
+13/13 非知识库场景已完成 TEST 同 JVM 请求内隔离实测：局部 Executor/Router 的旧平台访问器不可用，13 项均去除显式 platformType 覆盖，真实 DB/Apollo、动态取数与网关依赖保留，逐项关联 LiteLLM 请求、响应和 usage。平台1/null/999负对照拒绝执行。不是全网断开 Dify，也未删除旧应用；插件直接 HTTP、Retriever、网关内部路由不由此机制阻断。
+
+推荐完成生产兼容 DDL、gateway_core_prompt 提示词数据及逐应用模型/thinking/格式/平台覆盖并回读后，优先开启服务 SOP；当前生产可直接开启为 0 项，不代表原业务关闭。知识库暂缓。SOP 隔离样本为 V2 显式 prompt，页面自动取数是另一独立证据；不外推全场景输出质量或历史 messages 恒等。摘要旧请求关联缺口保留，不作为本次独立新摘要测试失败。
+
+逐场景结果、trace、usage及清理最终状态见 artifacts/comparison/nonkb-isolation-results.md / .json；最终上线建议见 artifacts/comparison/non-kb-readiness-2026-11-30.md。最终数据库与清理回读已完成：TEST ees_data 的13个唯一entryKey各有1条任务及1条结果，13项应用绑定一致，call_status=1、result_type=1、isdel=0。Arthas strict已恢复true，stop后独立Pod exec确认8563 Connection refused，无在途操作。证据：artifacts/comparison/nonkb-isolation-evidence/db-verification.json、db-readback*.json、arthas-stop-readback.txt。
+
+NPS证据口径：11项数据库落值与返回原文完全一致；精品NPS与既有tryToGetJsonAnswer清理结果一致，该历史规则会删除含分析标记的正文片段，当前diff仅新增usage记录而未改清理规则，列为历史风险而非本次新缺陷。素养NPS数据库与LiteLLM原始content逐字一致；Arthas终端单字损坏不作为字面比较依据。两表没有messageId列，未声称数据库messageId比对。

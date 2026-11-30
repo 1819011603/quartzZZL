@@ -1,0 +1,7 @@
+@ArrayList[
+    @KeySet[
+        @Integer[1],
+        @Integer[2],
+    ],
+    @Boolean[true],
+]

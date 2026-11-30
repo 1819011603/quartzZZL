@@ -1,0 +1,773 @@
+{
+  "complete": true,
+  "verification_scope": "同JVM请求局部Executor/Router拒绝Dify模型访问；非HTTP断网",
+  "pod": {
+    "podName": "student-data-64fb9795f8-l59hj",
+    "podIP": "10.218.248.73",
+    "namespace": "test-gtbg-dev-1",
+    "nodeIp": "10.218.0.24",
+    "imageName": "feature-xuban-dify-offline-47b3dcb7-20261125005545",
+    "eciPod": false
+  },
+  "negative_controls": {
+    "platform1": "局部Router NullPointerException，未进入accessor",
+    "platformNull": "局部Router NullPointerException，未进入accessor",
+    "platform999": "局部Router NullPointerException，未进入accessor"
+  },
+  "mechanism": "Executor显式依赖引用复制；applicationPromptFormats新HashMap；独立Router新map仅2→真实gateway；difyAgentAccessor为空；所有命令去掉platformType由Apollo/DB选择",
+  "cleanup": {
+    "arthas_strict": "恢复true并回读",
+    "shared_router": "读回keySet=[1,2]且DifyAccessor非空",
+    "business_beans_modified": false,
+    "inflight": [],
+    "arthas_service": "stop后独立Pod exec确认8563 Connection refused"
+  },
+  "scenes": [
+    {
+      "index": 0,
+      "scene": "用户画像",
+      "entryKey": "nonkb-isolated-ef42d65ecfdf4bdf855bc06b4d2617fd",
+      "trace": [
+        "student-data.67911.17960407925010019"
+      ],
+      "result": "gateway_returned",
+      "answer_chars": 439,
+      "answer_format": "dict",
+      "message_id": "chatcmpl-efc6aba15b934ba4a2fed9400c740c4a",
+      "model": "doubao-seed-2-0-lite-260428",
+      "messages": [
+        {
+          "role": "user",
+          "chars": 3494,
+          "sha256": "7015cd89381788f6e8784642b98e8f463ce308992321428c5fedd3ce0f613afa"
+        }
+      ],
+      "usage": {
+        "completion_tokens": 1328,
+        "prompt_tokens": 2333,
+        "total_tokens": 3661,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 1073,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": null
+        },
+        "cost": 0.0060123
+      },
+      "evidence": "nonkb-isolation-evidence/evidence-0.json",
+      "database_readback": {
+        "id": 263913,
+        "entry_key": "nonkb-isolated-ef42d65ecfdf4bdf855bc06b4d2617fd",
+        "application_number": 255107395528688640,
+        "application_version_number": 261443454103465984,
+        "call_status": 1,
+        "result_type": 1,
+        "isdel": 0,
+        "result_chars": 439,
+        "result_sha256": "a5b208364f3dec13d2f6746ae9f54644810989850a200c4cf9c47f769d496fd0",
+        "actual_query_chars": 3494,
+        "index": 0,
+        "scene": "用户画像",
+        "result_match": "raw",
+        "task_id": 381416
+      }
+    },
+    {
+      "index": 1,
+      "scene": "沟通摘要",
+      "entryKey": "nonkb-isolated-65166c04547f4c57ae7e5c49f2add9ae",
+      "trace": [
+        "student-data.67911.17960408417150038"
+      ],
+      "result": "gateway_returned",
+      "answer_chars": 371,
+      "answer_format": "dict",
+      "message_id": "chatcmpl-b8f709555ff04f7fa34a106217e99c91",
+      "model": "doubao-seed-2-0-lite-260428",
+      "messages": [
+        {
+          "role": "user",
+          "chars": 2057,
+          "sha256": "672cba5db7fd9c6c14871f47c1fb52f759dbadfe7b960ccebbce1d3997ae7cff"
+        }
+      ],
+      "usage": {
+        "completion_tokens": 971,
+        "prompt_tokens": 1424,
+        "total_tokens": 2395,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 756,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": null
+        },
+        "cost": 0.00448392
+      },
+      "evidence": "nonkb-isolation-evidence/evidence-1.json",
+      "database_readback": {
+        "id": 263914,
+        "entry_key": "nonkb-isolated-65166c04547f4c57ae7e5c49f2add9ae",
+        "application_number": 255551371814636544,
+        "application_version_number": 256818373087741952,
+        "call_status": 1,
+        "result_type": 1,
+        "isdel": 0,
+        "result_chars": 371,
+        "result_sha256": "592e423a1ca16591e48fd6679896e538a2bddcd56b5ff202b6aadf5fd4d387e2",
+        "actual_query_chars": 2057,
+        "index": 1,
+        "scene": "沟通摘要",
+        "result_match": "raw",
+        "task_id": 381417
+      }
+    },
+    {
+      "index": 2,
+      "scene": "服务SOP",
+      "entryKey": "nonkb-isolated-5c0b304d2a54468782f7925079a237e1",
+      "trace": [
+        "student-data.67911.17960408742640055"
+      ],
+      "result": "gateway_returned",
+      "answer_chars": 1949,
+      "answer_format": "dict",
+      "message_id": "chatcmpl-2b137f013dc8416fb606249468d6da2b",
+      "model": "doubao-seed-2-0-lite-260428",
+      "messages": [
+        {
+          "role": "user",
+          "chars": 13647,
+          "sha256": "b5b586bba616545a271185809122c6306b181584203a836de55bd269cb858791"
+        }
+      ],
+      "usage": {
+        "completion_tokens": 2041,
+        "prompt_tokens": 7777,
+        "total_tokens": 9818,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 1126,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": null
+        },
+        "cost": 0.01015098
+      },
+      "evidence": "nonkb-isolation-evidence/evidence-2.json",
+      "database_readback": {
+        "id": 263915,
+        "entry_key": "nonkb-isolated-5c0b304d2a54468782f7925079a237e1",
+        "application_number": 256327049255322624,
+        "application_version_number": 256327049255322625,
+        "call_status": 1,
+        "result_type": 1,
+        "isdel": 0,
+        "result_chars": 1949,
+        "result_sha256": "b9c09647187c454ff1f7b38dbce252ae2ec86a77225ea993136ec9532b97ebe9",
+        "actual_query_chars": 13647,
+        "index": 2,
+        "scene": "服务SOP",
+        "result_match": "raw",
+        "task_id": 381418
+      }
+    },
+    {
+      "index": 3,
+      "scene": "高中分层",
+      "entryKey": "nonkb-isolated-e402ed13f0644bb9996672e6406c1a15",
+      "trace": [
+        "student-data.67911.17960409257320082"
+      ],
+      "result": "gateway_returned",
+      "answer_chars": 101,
+      "answer_format": "非JSON文本（保留原响应，不视为结构化字段验收）",
+      "message_id": "chatcmpl-82d386fae4e3400fa3401d7788fa4bba",
+      "model": "doubao-seed-2-0-lite-260428",
+      "messages": [
+        {
+          "role": "user",
+          "chars": 8414,
+          "sha256": "3f248fde80e0003f1bc60e6331ca1252dd0eae49a606cf4442862ee301bddc2f"
+        }
+      ],
+      "usage": {
+        "completion_tokens": 75,
+        "prompt_tokens": 4285,
+        "total_tokens": 4360,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": null
+        },
+        "cost": 0.0019887
+      },
+      "evidence": "nonkb-isolation-evidence/evidence-3.json",
+      "database_readback": {
+        "id": 263916,
+        "entry_key": "nonkb-isolated-e402ed13f0644bb9996672e6406c1a15",
+        "application_number": 262173928596712448,
+        "application_version_number": 262173928596712449,
+        "call_status": 1,
+        "result_type": 1,
+        "isdel": 0,
+        "result_chars": 101,
+        "result_sha256": "763e369b83dd2355c5fbcfc0de2525dfa7a3e88a78e970793a456a55fb447e4c",
+        "actual_query_chars": 8414,
+        "index": 3,
+        "scene": "高中分层",
+        "result_match": "raw",
+        "task_id": 381419
+      }
+    },
+    {
+      "index": 4,
+      "scene": "精品根因",
+      "entryKey": "nonkb-isolated-825dcf699e4d454daa49e0b3bbe0eee6",
+      "trace": [
+        "student-data.67911.17960409353860099"
+      ],
+      "result": "gateway_returned",
+      "answer_chars": 738,
+      "answer_format": "dict",
+      "message_id": "as-64cfvkahdu",
+      "model": "deepseek-flash",
+      "messages": [
+        {
+          "role": "system",
+          "chars": 2255,
+          "sha256": "2f39b80919d7aaf75b1174dd81aebb1dc223a5fdfd124e6cd30d3207ea97f1f1"
+        },
+        {
+          "role": "user",
+          "chars": 1158,
+          "sha256": "b65146b2fc63aa8aebcd5b6033d89492cfc25ec615771fb851f12f3e12cdfd97"
+        }
+      ],
+      "usage": {
+        "completion_tokens": 910,
+        "prompt_tokens": 1468,
+        "total_tokens": 2378,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 633,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 1280
+        },
+        "cost": 0.0018672640000000002
+      },
+      "evidence": "nonkb-isolation-evidence/evidence-4.json",
+      "database_readback": {
+        "id": 263917,
+        "entry_key": "nonkb-isolated-825dcf699e4d454daa49e0b3bbe0eee6",
+        "application_number": 255743373455931392,
+        "application_version_number": 255746919120254976,
+        "call_status": 1,
+        "result_type": 1,
+        "isdel": 0,
+        "result_chars": 738,
+        "result_sha256": "593b97a9cbb1733e0922b5d79f17e7fba6817090f35bafb137c5080ebc6c0d6e",
+        "actual_query_chars": 1158,
+        "index": 4,
+        "scene": "精品根因",
+        "result_match": "raw",
+        "task_id": 381420
+      }
+    },
+    {
+      "index": 5,
+      "scene": "精品旅程",
+      "entryKey": "nonkb-isolated-3f7e9c232b8e43ba8255a8fb77d476ac",
+      "trace": [
+        "student-data.67911.17960409476020116"
+      ],
+      "result": "gateway_returned",
+      "answer_chars": 1001,
+      "answer_format": "dict",
+      "message_id": "as-n46erukvsm",
+      "model": "deepseek-flash",
+      "messages": [
+        {
+          "role": "system",
+          "chars": 2483,
+          "sha256": "dc3d38cd1799f692bbd10e50f36257c8135f2f06331a2847b416b5425cdde6df"
+        },
+        {
+          "role": "user",
+          "chars": 410,
+          "sha256": "bafade6d7e0a9b5672c727bd45e22e8bbc89b4a06d6cc10e28e8d18951ebd920"
+        }
+      ],
+      "usage": {
+        "completion_tokens": 2875,
+        "prompt_tokens": 1588,
+        "total_tokens": 4463,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 2384,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 1280
+        },
+        "cost": 0.006316544
+      },
+      "evidence": "nonkb-isolation-evidence/evidence-5.json",
+      "database_readback": {
+        "id": 263918,
+        "entry_key": "nonkb-isolated-3f7e9c232b8e43ba8255a8fb77d476ac",
+        "application_number": 7530633600362874100,
+        "application_version_number": 7530633600362874101,
+        "call_status": 1,
+        "result_type": 1,
+        "isdel": 0,
+        "result_chars": 1001,
+        "result_sha256": "793ec1eb41126c8d833c0cbd2d6b77c62f957013041508d73fed3147e8131468",
+        "actual_query_chars": 410,
+        "index": 5,
+        "scene": "精品旅程",
+        "result_match": "raw",
+        "task_id": 381421
+      }
+    },
+    {
+      "index": 6,
+      "scene": "精品课程体验",
+      "entryKey": "nonkb-isolated-464c4d33003641e7a9bb64294f0c9ed2",
+      "trace": [
+        "student-data.67911.17960409728700133"
+      ],
+      "result": "gateway_returned",
+      "answer_chars": 313,
+      "answer_format": "dict",
+      "message_id": "as-64ayx4hqn6",
+      "model": "deepseek-flash",
+      "messages": [
+        {
+          "role": "system",
+          "chars": 2382,
+          "sha256": "1fb0047e3b84abbe0571fa988dd0171e34706454d25b09057bf884eb720401a7"
+        },
+        {
+          "role": "user",
+          "chars": 650,
+          "sha256": "4e21ceda90f3289a58c6d1dcf0dc9be1f5fcffaaa94a76bb63669f34bedeecb7"
+        }
+      ],
+      "usage": {
+        "completion_tokens": 941,
+        "prompt_tokens": 1799,
+        "total_tokens": 2740,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 776,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 1280
+        },
+        "cost": 0.002335104
+      },
+      "evidence": "nonkb-isolation-evidence/evidence-6.json",
+      "database_readback": {
+        "id": 263919,
+        "entry_key": "nonkb-isolated-464c4d33003641e7a9bb64294f0c9ed2",
+        "application_number": 255742588441606144,
+        "application_version_number": 261248439892845568,
+        "call_status": 1,
+        "result_type": 1,
+        "isdel": 0,
+        "result_chars": 313,
+        "result_sha256": "43c27950ce3f44a0623f27098c31a560608de1f3daca81f050ff4c771a50d734",
+        "actual_query_chars": 650,
+        "index": 6,
+        "scene": "精品课程体验",
+        "result_match": "raw",
+        "task_id": 381422
+      }
+    },
+    {
+      "index": 7,
+      "scene": "精品NPS",
+      "entryKey": "nonkb-isolated-2ba855ae5a1b411cbb2441b0f8958e48",
+      "trace": [
+        "student-data.67911.17960409873880150"
+      ],
+      "result": "gateway_returned",
+      "answer_chars": 202,
+      "answer_format": "非JSON文本（保留原响应，不视为结构化字段验收）",
+      "message_id": "as-685fj9fie2",
+      "model": "deepseek-flash",
+      "messages": [
+        {
+          "role": "system",
+          "chars": 474,
+          "sha256": "3c5461ed8066a93cc13b186e9f641f067bcbdef6498b92f68133d07757d5c171"
+        },
+        {
+          "role": "user",
+          "chars": 410,
+          "sha256": "bafade6d7e0a9b5672c727bd45e22e8bbc89b4a06d6cc10e28e8d18951ebd920"
+        }
+      ],
+      "usage": {
+        "completion_tokens": 746,
+        "prompt_tokens": 542,
+        "total_tokens": 1288,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 621,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 256
+        },
+        "cost": 0.0017760768
+      },
+      "evidence": "nonkb-isolation-evidence/evidence-7.json",
+      "database_readback": {
+        "id": 263920,
+        "entry_key": "nonkb-isolated-2ba855ae5a1b411cbb2441b0f8958e48",
+        "application_number": 255743873725249536,
+        "application_version_number": 255746750110775296,
+        "call_status": 1,
+        "result_type": 1,
+        "isdel": 0,
+        "result_chars": 145,
+        "result_sha256": "b8c84f1287e1be85781f898b0b0a02675f5e408240147acd468daed8e77d9885",
+        "actual_query_chars": 410,
+        "index": 7,
+        "scene": "精品NPS",
+        "result_match": "tryToGetJsonAnswer",
+        "task_id": 381423
+      }
+    },
+    {
+      "index": 8,
+      "scene": "素养分层",
+      "entryKey": "nonkb-isolated-694243cbabc84aca8752bfb926a47246",
+      "trace": [
+        "student-data.67911.17960409986460175"
+      ],
+      "result": "gateway_returned",
+      "answer_chars": 103,
+      "answer_format": "非JSON文本（保留原响应，不视为结构化字段验收）",
+      "message_id": "chatcmpl-5d97fe17321d47fa9f7de885534f9109",
+      "model": "doubao-seed-2-0-lite-260428",
+      "messages": [
+        {
+          "role": "user",
+          "chars": 8414,
+          "sha256": "3f248fde80e0003f1bc60e6331ca1252dd0eae49a606cf4442862ee301bddc2f"
+        }
+      ],
+      "usage": {
+        "completion_tokens": 78,
+        "prompt_tokens": 4285,
+        "total_tokens": 4363,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": null
+        },
+        "cost": 0.00199626
+      },
+      "evidence": "nonkb-isolation-evidence/evidence-8.json",
+      "database_readback": {
+        "id": 263921,
+        "entry_key": "nonkb-isolated-694243cbabc84aca8752bfb926a47246",
+        "application_number": 7530633600362874000,
+        "application_version_number": 7530633600362874003,
+        "call_status": 1,
+        "result_type": 1,
+        "isdel": 0,
+        "result_chars": 103,
+        "result_sha256": "ad4d60a2ed61f4d4fc94c02fcf05ae2c0281d182b24bc8503e24a8333aeb5dc4",
+        "actual_query_chars": 8414,
+        "index": 8,
+        "scene": "素养分层",
+        "result_match": "raw",
+        "task_id": 381424
+      }
+    },
+    {
+      "index": 9,
+      "scene": "素养根因",
+      "entryKey": "nonkb-isolated-997e614e5803468bb072d9c1685a5346",
+      "trace": [
+        "student-data.67911.17960410087180192"
+      ],
+      "result": "gateway_returned",
+      "answer_chars": 749,
+      "answer_format": "dict",
+      "message_id": "as-j9ew292qn8",
+      "model": "deepseek-flash",
+      "messages": [
+        {
+          "role": "system",
+          "chars": 2255,
+          "sha256": "2f39b80919d7aaf75b1174dd81aebb1dc223a5fdfd124e6cd30d3207ea97f1f1"
+        },
+        {
+          "role": "user",
+          "chars": 1158,
+          "sha256": "b65146b2fc63aa8aebcd5b6033d89492cfc25ec615771fb851f12f3e12cdfd97"
+        }
+      ],
+      "usage": {
+        "completion_tokens": 865,
+        "prompt_tokens": 1468,
+        "total_tokens": 2333,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 588,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 1280
+        },
+        "cost": 0.0017879040000000003
+      },
+      "evidence": "nonkb-isolation-evidence/evidence-9.json",
+      "database_readback": {
+        "id": 263922,
+        "entry_key": "nonkb-isolated-997e614e5803468bb072d9c1685a5346",
+        "application_number": 7530633600362874010,
+        "application_version_number": 7530633600362874013,
+        "call_status": 1,
+        "result_type": 1,
+        "isdel": 0,
+        "result_chars": 749,
+        "result_sha256": "c97572c5025168c6f98b535072fc36ce5ed2b5aefcd7273711ab4bb6ee232492",
+        "actual_query_chars": 1158,
+        "index": 9,
+        "scene": "素养根因",
+        "result_match": "raw",
+        "task_id": 381425
+      }
+    },
+    {
+      "index": 10,
+      "scene": "素养旅程",
+      "entryKey": "nonkb-isolated-69fe0dc8f1f14162a619fdd860816e14",
+      "trace": [
+        "student-data.67911.17960410211180209"
+      ],
+      "result": "gateway_returned",
+      "answer_chars": 1002,
+      "answer_format": "dict",
+      "message_id": "as-xiy8b8vfqa",
+      "model": "deepseek-flash",
+      "messages": [
+        {
+          "role": "system",
+          "chars": 2483,
+          "sha256": "dc3d38cd1799f692bbd10e50f36257c8135f2f06331a2847b416b5425cdde6df"
+        },
+        {
+          "role": "user",
+          "chars": 410,
+          "sha256": "bafade6d7e0a9b5672c727bd45e22e8bbc89b4a06d6cc10e28e8d18951ebd920"
+        }
+      ],
+      "usage": {
+        "completion_tokens": 2960,
+        "prompt_tokens": 1588,
+        "total_tokens": 4548,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 2470,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 1536
+        },
+        "cost": 0.0063761408
+      },
+      "evidence": "nonkb-isolation-evidence/evidence-10.json",
+      "database_readback": {
+        "id": 263923,
+        "entry_key": "nonkb-isolated-69fe0dc8f1f14162a619fdd860816e14",
+        "application_number": 7530633600362874020,
+        "application_version_number": 7530633600362874023,
+        "call_status": 1,
+        "result_type": 1,
+        "isdel": 0,
+        "result_chars": 1002,
+        "result_sha256": "200949a6f0b50e4549546990d3792f7040b2c87e56967b840bb0561cfe6d784f",
+        "actual_query_chars": 410,
+        "index": 10,
+        "scene": "素养旅程",
+        "result_match": "raw",
+        "task_id": 381426
+      }
+    },
+    {
+      "index": 11,
+      "scene": "素养课程体验",
+      "entryKey": "nonkb-isolated-584dfc92ae264135bd6778d63684fef7",
+      "trace": [
+        "student-data.67911.17960410465640226"
+      ],
+      "result": "gateway_returned",
+      "answer_chars": 284,
+      "answer_format": "非JSON文本（保留原响应，不视为结构化字段验收）",
+      "message_id": "as-hrwgb29vnc",
+      "model": "deepseek-flash",
+      "messages": [
+        {
+          "role": "system",
+          "chars": 2382,
+          "sha256": "1fb0047e3b84abbe0571fa988dd0171e34706454d25b09057bf884eb720401a7"
+        },
+        {
+          "role": "user",
+          "chars": 410,
+          "sha256": "bafade6d7e0a9b5672c727bd45e22e8bbc89b4a06d6cc10e28e8d18951ebd920"
+        }
+      ],
+      "usage": {
+        "completion_tokens": 1309,
+        "prompt_tokens": 1701,
+        "total_tokens": 3010,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 1128,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 1280
+        },
+        "cost": 0.003173504
+      },
+      "evidence": "nonkb-isolation-evidence/evidence-11.json",
+      "database_readback": {
+        "id": 263924,
+        "entry_key": "nonkb-isolated-584dfc92ae264135bd6778d63684fef7",
+        "application_number": 7530633600362874030,
+        "application_version_number": 7530633600362874033,
+        "call_status": 1,
+        "result_type": 1,
+        "isdel": 0,
+        "result_chars": 284,
+        "result_sha256": "b7d772702dee898498ff9736f4d58a35d5468a4e450f227f182a2b5fc90b9502",
+        "actual_query_chars": 410,
+        "index": 11,
+        "scene": "素养课程体验",
+        "result_match": "raw",
+        "task_id": 381427
+      }
+    },
+    {
+      "index": 12,
+      "scene": "素养NPS",
+      "entryKey": "nonkb-isolated-718a0a82dcd14334b5f617e8db32e2e9",
+      "trace": [
+        "student-data.67911.17960410634180243"
+      ],
+      "result": "gateway_returned",
+      "answer_chars": 2237,
+      "answer_format": "非JSON文本（保留原响应，不视为结构化字段验收）",
+      "message_id": "as-ei1um6sp95",
+      "model": "deepseek-v4-flash-0731",
+      "messages": [
+        {
+          "role": "system",
+          "chars": 322,
+          "sha256": "0ccaaa148b3c260e567e51e40811bb19f367a70a5739f236e8a74b355fd1a986"
+        },
+        {
+          "role": "user",
+          "chars": 412,
+          "sha256": "121ca024d1c7554fa117209ab08dfd4068ce2ef2bba895aa76951d19099d2827"
+        }
+      ],
+      "usage": {
+        "completion_tokens": 3347,
+        "prompt_tokens": 453,
+        "total_tokens": 3800,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 2041,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cached_tokens": 256
+        },
+        "cost": 0.0054746368
+      },
+      "evidence": "nonkb-isolation-evidence/evidence-12.json",
+      "database_readback": {
+        "id": 263925,
+        "entry_key": "nonkb-isolated-718a0a82dcd14334b5f617e8db32e2e9",
+        "application_number": 7530633600362872934,
+        "application_version_number": 7530633600362872935,
+        "call_status": 1,
+        "result_type": 1,
+        "isdel": 0,
+        "result_chars": 2235,
+        "result_sha256": "57e3781356eafb3ba45333b75da2c46089d4b42a6612064c9fbeecfc772a9f7c",
+        "actual_query_chars": 412,
+        "index": 12,
+        "scene": "素养NPS",
+        "result_match": "llm_response_exact_terminal_capture_corrupted",
+        "task_id": 381428
+      }
+    }
+  ],
+  "limitations": [
+    "SOP为历史V2显式prompt，页面自动取数已另有证据，不重跑页面",
+    "其他动态取数依赖当前数据，不声称与历史快照messages完全相等",
+    "根因弱样本未作输出质量验收；文本格式保留原返回",
+    "独立Router不阻断插件直接HTTP、知识库Retriever或模型网关内部路由；结合静态审计，不宣称全网络Dify断开",
+    "未实际删除旧应用；生产无变更",
+    "精品NPS既有tryToGetJsonAnswer清理会删除正文分析片段；未新增或修改该行为。素养NPS终端采集单字损坏，DB与LiteLLM正文完全一致。"
+  ],
+  "database_verification": {
+    "task_rows": 13,
+    "result_rows": 13,
+    "all_application_bindings_match": true,
+    "all_status_success": true,
+    "database": "TEST ees_data",
+    "message_id_column": false,
+    "status_code_source": "47b3dcb7 CallStatusEnum.SUCCESS=1、ResultTypeEnum.SUCCESS=1；实体注释过期"
+  }
+}

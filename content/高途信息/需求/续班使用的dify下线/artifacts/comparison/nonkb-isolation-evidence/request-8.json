@@ -1,0 +1,19 @@
+{
+  "scene": "素养分层",
+  "entryKey": "nonkb-isolated-694243cbabc84aca8752bfb926a47246",
+  "command": {
+    "aiApplicationName": "素养分层TEST独立验证20261124",
+    "userQuery": "",
+    "userTag": "nonkb-isolated-8-1b7ebc648269439b840b1c426d852f00",
+    "runUser": {
+      "email": "gongxuemeng@gaotu.cn"
+    }
+  },
+  "context": {
+    "clazzNumber": "500775385189890048",
+    "userId": "6761113627",
+    "commTag": 0,
+    "subClazzNumber": "31298462823089024"
+  },
+  "v2": false
+}

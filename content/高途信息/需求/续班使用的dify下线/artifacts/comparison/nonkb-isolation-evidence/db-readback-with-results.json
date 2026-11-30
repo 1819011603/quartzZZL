@@ -1,0 +1,307 @@
+{
+  "ai_application_call_task_columns": [
+    "id",
+    "entry_key",
+    "application_number",
+    "application_version_number",
+    "user_query",
+    "callback_type",
+    "async_callback_topic",
+    "async_callback_tag",
+    "isdel",
+    "create_time",
+    "update_time",
+    "sharding_key",
+    "extra_info"
+  ],
+  "ai_application_call_task": [
+    {
+      "id": 381423,
+      "entry_key": "nonkb-isolated-2ba855ae5a1b411cbb2441b0f8958e48",
+      "application_number": 255743873725249536,
+      "application_version_number": 255746750110775296,
+      "callback_type": 1,
+      "isdel": 0
+    },
+    {
+      "id": 381421,
+      "entry_key": "nonkb-isolated-3f7e9c232b8e43ba8255a8fb77d476ac",
+      "application_number": 7530633600362874100,
+      "application_version_number": 7530633600362874101,
+      "callback_type": 1,
+      "isdel": 0
+    },
+    {
+      "id": 381422,
+      "entry_key": "nonkb-isolated-464c4d33003641e7a9bb64294f0c9ed2",
+      "application_number": 255742588441606144,
+      "application_version_number": 261248439892845568,
+      "callback_type": 1,
+      "isdel": 0
+    },
+    {
+      "id": 381427,
+      "entry_key": "nonkb-isolated-584dfc92ae264135bd6778d63684fef7",
+      "application_number": 7530633600362874030,
+      "application_version_number": 7530633600362874033,
+      "callback_type": 1,
+      "isdel": 0
+    },
+    {
+      "id": 381418,
+      "entry_key": "nonkb-isolated-5c0b304d2a54468782f7925079a237e1",
+      "application_number": 256327049255322624,
+      "application_version_number": 256327049255322625,
+      "callback_type": 1,
+      "isdel": 0
+    },
+    {
+      "id": 381417,
+      "entry_key": "nonkb-isolated-65166c04547f4c57ae7e5c49f2add9ae",
+      "application_number": 255551371814636544,
+      "application_version_number": 256818373087741952,
+      "callback_type": 1,
+      "isdel": 0
+    },
+    {
+      "id": 381424,
+      "entry_key": "nonkb-isolated-694243cbabc84aca8752bfb926a47246",
+      "application_number": 7530633600362874000,
+      "application_version_number": 7530633600362874003,
+      "callback_type": 1,
+      "isdel": 0
+    },
+    {
+      "id": 381426,
+      "entry_key": "nonkb-isolated-69fe0dc8f1f14162a619fdd860816e14",
+      "application_number": 7530633600362874020,
+      "application_version_number": 7530633600362874023,
+      "callback_type": 1,
+      "isdel": 0
+    },
+    {
+      "id": 381428,
+      "entry_key": "nonkb-isolated-718a0a82dcd14334b5f617e8db32e2e9",
+      "application_number": 7530633600362872934,
+      "application_version_number": 7530633600362872935,
+      "callback_type": 1,
+      "isdel": 0
+    },
+    {
+      "id": 381420,
+      "entry_key": "nonkb-isolated-825dcf699e4d454daa49e0b3bbe0eee6",
+      "application_number": 255743373455931392,
+      "application_version_number": 255746919120254976,
+      "callback_type": 1,
+      "isdel": 0
+    },
+    {
+      "id": 381425,
+      "entry_key": "nonkb-isolated-997e614e5803468bb072d9c1685a5346",
+      "application_number": 7530633600362874010,
+      "application_version_number": 7530633600362874013,
+      "callback_type": 1,
+      "isdel": 0
+    },
+    {
+      "id": 381419,
+      "entry_key": "nonkb-isolated-e402ed13f0644bb9996672e6406c1a15",
+      "application_number": 262173928596712448,
+      "application_version_number": 262173928596712449,
+      "callback_type": 1,
+      "isdel": 0
+    },
+    {
+      "id": 381416,
+      "entry_key": "nonkb-isolated-ef42d65ecfdf4bdf855bc06b4d2617fd",
+      "application_number": 255107395528688640,
+      "application_version_number": 261443454103465984,
+      "callback_type": 1,
+      "isdel": 0
+    }
+  ],
+  "ai_application_call_task_result_columns": [
+    "id",
+    "entry_key",
+    "application_number",
+    "application_version_number",
+    "call_status",
+    "result_type",
+    "actual_query",
+    "result",
+    "isdel",
+    "create_time",
+    "update_time"
+  ],
+  "ai_application_call_task_result": [
+    {
+      "id": 263920,
+      "entry_key": "nonkb-isolated-2ba855ae5a1b411cbb2441b0f8958e48",
+      "application_number": 255743873725249536,
+      "application_version_number": 255746750110775296,
+      "call_status": 1,
+      "result_type": 1,
+      "isdel": 0,
+      "result": "总结本班级和其他班级nps评价情况：  \n本班级其他班级\n本班级退费潜在诱因推测：  \n1.作业反馈慢、个性化不足（原文同上）；  \n2.节奏快、互动少（原文“课程节奏快，互动少”）；  \n3.听懂但课后不会做，正确率85%降至62%；家长称增加答疑和针对性练习或可继续，否则“考虑退费”。",
+      "result_chars": 145,
+      "result_sha256": "b8c84f1287e1be85781f898b0b0a02675f5e408240147acd468daed8e77d9885",
+      "actual_query_chars": 410
+    },
+    {
+      "id": 263918,
+      "entry_key": "nonkb-isolated-3f7e9c232b8e43ba8255a8fb77d476ac",
+      "application_number": 7530633600362874100,
+      "application_version_number": 7530633600362874101,
+      "call_status": 1,
+      "result_type": 1,
+      "isdel": 0,
+      "result": "{\n  \"tutoringSummary\": \"本班为高中学部春季数学班，主讲王老师、当前辅导老师陈老师，数据未体现更换前辅导老师。旅程从2026-11-18家长反馈孩子近三次数学作业正确率由85%降至62%、直播课听懂但课后不会做开始，属潜在抱怨（2分）；老师提出下节课加强例题、每日错题整理。至2026-11-20家长升级为明确考虑退费，课程体验5/10、NPS3/10，反馈作业反馈慢、个性化不足，并称增加答疑和针对性练习可能继续，属犹豫权衡（3分）。风险学科为数学、学期为春；需及时闭环作业反馈、个性化练习与答疑，防止升级为坚决退费。\",\n  \"tutoringItems\": [\n    {\n      \"communicateId\": 0,\n      \"refundScore\": 2,\n      \"chatTopic\": \"潜在抱怨（2分）\",\n      \"chatSummary\": \"高中数学春季班：作业正确率下降、课后不会做，潜在抱怨2分；若不改善可能升级退费。\",\n      \"chatTime\": \"2026-11-18 19:20:00\",\n      \"customerWords\": \"孩子最近三次数学作业正确率从85%降到62%，直播课听懂但课后不会做；王老师回复说会在下节课加强例题，陈老师建议每天完成错题整理。\",\n      \"teacherWords\": \"王老师：会在下节课加强例题；陈老师：建议每天完成错题整理。\"\n    },\n    {\n      \"communicateId\": 0,\n      \"refundScore\": 3,\n      \"chatTopic\": \"犹豫权衡（3分）\",\n      \"chatSummary\": \"高中数学春季班：家长明确考虑退费，NPS3/10，作业反馈慢、个性化不足；提出增加答疑和针对性练习可继续，犹豫权衡3分。\",\n      \"chatTime\": \"2026-11-20 20:10:00\",\n      \"customerWords\": \"孩子觉得课程节奏快，互动少，最近考虑退费，给课程体验评分5/10；如果增加答疑和针对性练习可能继续。\",\n      \"teacherWords\": \"\"\n    }\n  ],\n  \"resolvedRefundReasonList\": []\n}",
+      "result_chars": 1001,
+      "result_sha256": "793ec1eb41126c8d833c0cbd2d6b77c62f957013041508d73fed3147e8131468",
+      "actual_query_chars": 410
+    },
+    {
+      "id": 263919,
+      "entry_key": "nonkb-isolated-464c4d33003641e7a9bb64294f0c9ed2",
+      "application_number": 255742588441606144,
+      "application_version_number": 261248439892845568,
+      "call_status": 1,
+      "result_type": 1,
+      "isdel": 0,
+      "result": "{\n  \"courseExperienceSummary\": \"李明近三次作业正确率85%降至62%，直播能懂但课后不会做；家长反馈节奏快、互动少、作业反馈慢、个性化不足，评分5/10、NPS3/10，明确考虑退费，增答疑和针对性练习或可继续。\",\n  \"courseExperienceRefundReasonOriginal\": \"2026-11-18家长：“孩子最近三次数学作业正确率从85%降到62%，直播课听懂但课后不会做”；2026-11-20家长：“孩子觉得课程节奏快，互动少，最近考虑退费，给课程体验评分5/10；如果增加答疑和针对性练习可能继续。”家长NPS评分3/10，原因是作业反馈慢、个性化不足。\"\n}",
+      "result_chars": 313,
+      "result_sha256": "43c27950ce3f44a0623f27098c31a560608de1f3daca81f050ff4c771a50d734",
+      "actual_query_chars": 650
+    },
+    {
+      "id": 263924,
+      "entry_key": "nonkb-isolated-584dfc92ae264135bd6778d63684fef7",
+      "application_number": 7530633600362874030,
+      "application_version_number": 7530633600362874033,
+      "call_status": 1,
+      "result_type": 1,
+      "isdel": 0,
+      "result": "- 学习整体总结：暂无听课练习数据，无法量化学习；沟通显示本班学员作业正确率85%→62%，家长反馈节奏快、互动少、反馈慢、个性化不足，NPS=3/10，11-20明确考虑退费。\n- 退本班级的原因：表象为作业正确率下滑、节奏快互动少、作业反馈慢与个性化不足；深层为课后答疑和针对性练习闭环不足，造成“听懂不会做”及学习信心下降。关键节点：11-18反馈，11-20退费意向明确。\n- 本班级学习总结：本班暂无系统听课练习数据；家长称近三次作业正确率85%→62%，直播听懂但课后不会做，评分5/10，NPS3/10。\n- 其他班级总结：未提供其他班级数据，无法分析。",
+      "result_chars": 284,
+      "result_sha256": "b7d772702dee898498ff9736f4d58a35d5468a4e450f227f182a2b5fc90b9502",
+      "actual_query_chars": 410
+    },
+    {
+      "id": 263915,
+      "entry_key": "nonkb-isolated-5c0b304d2a54468782f7925079a237e1",
+      "application_number": 256327049255322624,
+      "application_version_number": 256327049255322625,
+      "call_status": 1,
+      "result_type": 1,
+      "isdel": 0,
+      "result": "{\n  \"sopAnalysisItemList\": [\n    {\n      \"sopName\": \"发送续班调研问卷\",\n      \"strategy\": \"跟进问卷回访+挖掘续班意向\",\n      \"actionRecommend\": \"针对学员已提交的续班问卷内容开展回访，梳理用户潜在诉求，解答用户反馈的问题，同步后续课程的价值点，引导用户填写明确的预报名意向\",\n      \"score\": 5,\n      \"maxScore\": 10\n    },\n    {\n      \"sopName\": \"续班家长会提醒\",\n      \"strategy\": \"分层触达参会提醒+传递会议价值\",\n      \"actionRecommend\": \"结合学员多科基础薄弱的学情特点，按照报名优先的触达规则，给家长和学员发送续班家长会参会提醒，告知会议核心干货和提分福利，引导学员全程有效参会\",\n      \"score\": 0,\n      \"maxScore\": 10\n    },\n    {\n      \"sopName\": \"引导学员完成预报名\",\n      \"strategy\": \"讲解预报名权益+引导点击链接\",\n      \"actionRecommend\": \"梳理当前预报名阶段的早鸟优惠、专属赠课等权益，给学员发送专属预报名链接，清晰告知预报名的福利价值，引导用户尽快完成预报名操作\",\n      \"score\": 0,\n      \"maxScore\": 10\n    },\n    {\n      \"sopName\": \"学员学情同步反馈\",\n      \"strategy\": \"发送阶段报告+配套练习资料\",\n      \"actionRecommend\": \"整理学员过往的考试成绩数据，结合其多科薄弱的学习情况，给家长发送至少1次阶段学情报告和对应科目的每日一练习题，同步后续学习的注意要点\",\n      \"score\": 0,\n      \"maxScore\": 10\n    },\n    {\n      \"sopName\": \"学员学习检测沟通\",\n      \"strategy\": \"沟通学习感受+定制专属提分规划\",\n      \"actionRecommend\": \"主动联系学员开展学习沟通，询问近期在校学习感受，引导学员复述近期核心知识点，结合其薄弱科目情况，制定短期可落地的小体量提分方案，和家长达成学习共识\",\n      \"score\": 0,\n      \"maxScore\": 10\n    },\n    {\n      \"sopName\": \"添加学员家长微信好友\",\n      \"strategy\": \"发送好友申请+备注身份信息\",\n      \"actionRecommend\": \"当前和用户非微信好友，无法高效触达，发送微信好友申请备注清晰二讲老师身份，添加成功后可随时同步学情和续班通知，大幅提升触达效率\",\n      \"score\": 0,\n      \"maxScore\": 10\n    },\n    {\n      \"sopName\": \"生成学员专属考试分析报告\",\n      \"strategy\": \"梳理考试数据+输出专业解析\",\n      \"actionRecommend\": \"当前学员多份考试报告均未发送，整理历次考试的得分情况，标注知识掌握的薄弱点，发送给家长，让家长清晰感知学习效果，提升服务认可度\",\n      \"score\": 0,\n      \"maxScore\": 10\n    },\n    {\n      \"sopName\": \"校准完善学员学情档案\",\n      \"strategy\": \"核对学员信息+修正矛盾字段\",\n      \"actionRecommend\": \"当前学员基础信息存在年级等字段冲突的问题，主动和家长核对准确的年级、学科、在校情况等信息，完善学情档案，为后续提供适配学习方案打好基础\",\n      \"score\": 0,\n      \"maxScore\": 10\n    },\n    {\n      \"sopName\": \"传递续班专属优惠政策\",\n      \"strategy\": \"拆解优惠权益+突出性价比\",\n      \"actionRecommend\": \"当前用户暂未了解续班的专属福利，把续班的优惠折扣、赠资料赠课时等权益清晰拆解给家长，降低家长决策成本，有效刺激用户完成预报名，提升续班转化率\",\n      \"score\": 0,\n      \"maxScore\": 10\n    }\n  ]\n}",
+      "result_chars": 1949,
+      "result_sha256": "b9c09647187c454ff1f7b38dbce252ae2ec86a77225ea993136ec9532b97ebe9",
+      "actual_query_chars": 13647
+    },
+    {
+      "id": 263914,
+      "entry_key": "nonkb-isolated-65166c04547f4c57ae7e5c49f2add9ae",
+      "application_number": 255551371814636544,
+      "application_version_number": 256818373087741952,
+      "call_status": 1,
+      "result_type": 1,
+      "isdel": 0,
+      "result": "{\"commSummary\":\"同步秋季课程相关事宜，告知**语文秋季班型分为周日早八点上课的双一流班和周六下午四点上课的一本班，两类课程内容基本一致仅双一流班讲义额外增设拔高题**，提醒排查**课程时间冲突**问题，同步**讲义23号开始发货**，用户认可授课老师**幽默风趣**、课堂氛围轻松的教学风格，同时也存在相关顾虑：担忧**教材版本不一致**、全国版课程不匹配本地考情，担心同时报多科占用过多休息时间引发厌学情绪，对提前学习物理存在顾虑，另有部分用户因上课时间与校外安排冲突、学习后成绩未提升、不适应老师授课节奏风格、报名时承诺的每周单独答疑和学习报告等服务未落实暂不考虑续报，将在秋季开课前提醒确认最终课程选择，同步秋季课程的内容设置、班型安排、作业提交要求等规则，部分用户同意帮忙留意身边有补课需求的同学，具备转介绍意向。\"}",
+      "result_chars": 371,
+      "result_sha256": "592e423a1ca16591e48fd6679896e538a2bddcd56b5ff202b6aadf5fd4d387e2",
+      "actual_query_chars": 2057
+    },
+    {
+      "id": 263921,
+      "entry_key": "nonkb-isolated-694243cbabc84aca8752bfb926a47246",
+      "application_number": 7530633600362874000,
+      "application_version_number": 7530633600362874003,
+      "call_status": 1,
+      "result_type": 1,
+      "isdel": 0,
+      "result": "学员是同科目新学员，已进班108天，走读。非续班期正式课完成度仅31.82%，远低于平均水平。近7日微信互动频率处于较低水平，无预报名，小灶课几乎没听，也没有相关续班正向反馈，无购买相关意向，续班意愿极低。",
+      "result_chars": 103,
+      "result_sha256": "ad4d60a2ed61f4d4fc94c02fcf05ae2c0281d182b24bc8503e24a8333aeb5dc4",
+      "actual_query_chars": 8414
+    },
+    {
+      "id": 263923,
+      "entry_key": "nonkb-isolated-69fe0dc8f1f14162a619fdd860816e14",
+      "application_number": 7530633600362874020,
+      "application_version_number": 7530633600362874023,
+      "call_status": 1,
+      "result_type": 1,
+      "isdel": 0,
+      "result": "{\n  \"tutoringSummary\": \"本班为高中学部春季数学班，学员李明，主讲王老师，当前辅导老师陈老师，未提供更换前辅导老师信息。2026-11-18家长反馈三次数学作业正确率从85%降至62%，直播课能听懂但课后不会做，王老师拟下节课加强例题，陈老师建议每日错题整理；2026-11-20家长进一步表示课程节奏快、互动少，已考虑退费，课程体验5/10、NPS3/10，指出作业反馈慢、个性化不足，并称若增加答疑和针对性练习可能继续。风险集中在数学春季班，退费意愿由潜在抱怨升至犹豫权衡。\",\n  \"tutoringItems\": [\n    {\n      \"communicateId\": 0,\n      \"refundScore\": 2,\n      \"chatTopic\": \"潜在抱怨（2分）\",\n      \"chatSummary\": \"家长反馈春季数学作业正确率下降、听懂但不会做，已出现学习效果担忧；尚未明确提出退费，属潜在抱怨，风险学科数学、学期春。\",\n      \"chatTime\": \"2026-11-18 19:20:00\",\n      \"customerWords\": \"孩子最近三次数学作业正确率从85%降到62%，直播课听懂但课后不会做。\",\n      \"teacherWords\": \"王老师：会在下节课加强例题。陈老师：建议每天完成错题整理。\"\n    },\n    {\n      \"communicateId\": 0,\n      \"refundScore\": 3,\n      \"chatTopic\": \"犹豫权衡（3分）\",\n      \"chatSummary\": \"家长明确考虑退费，认为课程节奏快、互动少，体验5/10、NPS3/10；若增加答疑与针对性练习可能继续，属犹豫权衡，风险数学春季。\",\n      \"chatTime\": \"2026-11-20 20:10:00\",\n      \"customerWords\": \"孩子觉得课程节奏快，互动少，最近考虑退费，给课程体验评分5/10；如果增加答疑和针对性练习可能继续。家长NPS评分：3/10，原因是作业反馈慢、个性化不足。\",\n      \"teacherWords\": \"\"\n    }\n  ],\n  \"resolvedRefundReasonList\": []\n}",
+      "result_chars": 1002,
+      "result_sha256": "200949a6f0b50e4549546990d3792f7040b2c87e56967b840bb0561cfe6d784f",
+      "actual_query_chars": 410
+    },
+    {
+      "id": 263925,
+      "entry_key": "nonkb-isolated-718a0a82dcd14334b5f617e8db32e2e9",
+      "application_number": 7530633600362872934,
+      "application_version_number": 7530633600362872935,
+      "call_status": 1,
+      "result_type": 1,
+      "isdel": 0,
+      "result": "## 李明（userId=7404351741）春季数学班退费风险分析\n\n> 数据范围说明：本次仅基于提供的 2026-11-18、2026-11-20 沟通记录及 NPS 评分分析。未提供该学员近半年其他课程/班级的 NPS 评价明细，因此“其他班级特点”暂无法可靠对比，不作无依据推测。\n\n---\n\n### 一、听课学习情况整体总结\n\n**1. 学员与班级信息**  \n- 班级号：500775385189890048  \n- 学员：李明  \n- 学部/课程：高中学部，春季数学班  \n- 主讲老师：王老师  \n- 辅导老师：陈老师  \n\n**2. 2026-11-18 19:20 阶段：学习效果下滑，课后迁移困难**  \n家长反馈：“孩子最近三次数学作业正确率从85%降到62%，直播课听懂但课后不会做。”  \n说明学员存在明显的“听懂—会做”转化落差：课堂理解尚可，但课后独立练习、错题消化和知识迁移不足。当前练习表现已出现连续下滑信号。  \n老师已有干预：王老师回复“下节课加强例题”，陈老师建议“每天完成错题整理”。但这些措施属于常规教学动作，是否针对李明具体薄弱点、是否能形成答疑和针对性练习闭环，尚需验证。\n\n**3. 2026-11-20 20:10 阶段：体验下降，出现条件性退费意向**  \n家长再次反馈：“孩子觉得课程节奏快，互动少，最近考虑退费，给课程体验评分5/10；如果增加答疑和针对性练习可能继续。”  \n说明风险已从“作业正确率下降”扩展到“课程体验与服务支持不足”。家长已明确“考虑退费”，但并非立即决绝退费，提出“增加答疑和针对性练习可能继续”，存在可挽回窗口。  \nNPS评分：3/10，原因：“作业反馈慢、个性化不足。”\n\n**4. 听课与练习情况小结**  \n- 听课端：课堂能听懂，但近期感知为节奏快、互动少。  \n- 练习端：最近三次数学作业正确率由85%降至62%，课后不会做。  \n- 支持端：已有“加强例题”“错题整理”建议，但家长仍认为作业反馈慢、个性化不足、答疑不足。  \n- 风险阶段：已进入“考虑退费”阶段，且家长给出继续条件，属于中高退费风险、可干预可挽回状态。\n\n---\n\n### 二、本班特点和其他班级特点\n\n**1. 本班特点**  \n- 本班为高中学部春季数学班，主讲王老师、辅导陈老师。  \n- 核心特点：学员“直播课听懂但课后不会做”，作业正确率连续下降。  \n- 家长体验痛点集中在：课程节奏快、互动少、作业反馈慢、个性化不足、答疑不足、针对性练习不足。  \n- 退费意向为条件性退费：家长明确“如果增加答疑和针对性练习可能继续”，说明仍有留存可能。  \n- NPS 3/10、课程体验5/10，家长满意度偏低，服务感知风险明显。\n\n**2. 其他班级特点**  \n- 未提供近半年其他课程/班级的 NPS 评价数据，无法进行跨班级、跨课程横向对比。  \n- 因此其他班级特点暂标注为“数据不足，无法可靠推断”；建议补充近半年其他课程 NPS 评价后再做对比分析。\n\n---\n\n### 三、退费潜在诱因推测\n\n1. **学习效果转化不足（强信号）**  \n   作业正确率从85%降至62%，且“直播课听懂但课后不会做”，家长可能认为课程未有效转化为独立解题能力。\n\n2. **课程节奏与互动不匹配（强信号）**  \n   家长明确反馈“课程节奏快，互动少”，课程体验评分仅5/10，说明学员听课体验已明显下降。\n\n3. **个性化支持不足（强信号）**  \n   NPS原因明确为“个性化不足”，家长也提出需要“针对性练习”，说明现有教学支持未满足学员个体差异。\n\n4. **作业反馈时效不足（强信号）**  \n   NPS原因明确为“作业反馈慢”，影响错题纠正闭环和家长对教学服务的信任。\n\n5. **答疑供给不足（强信号）**  \n   家长将“增加答疑”作为继续学习条件，说明现有答疑频率或响应方式未达到家长期待。\n\n6. **干预措施感知不足或不够具体（中信号）**  \n   王老师“下节课加强例题”、陈老师“每天完成错题整理”属于通用干预；若未配套针对李明薄弱点的练习、答疑和反馈，家长可能认为问题未被真正解决。\n\n7. **退费意向处于可挽回早期，但窗口有限**  \n   家长说“可能继续”，说明尚未完全流失；若短期内在答疑、针对性练习、作业反馈上无明显改善，退费风险会上升。\n\n---\n\n### 四、退费潜在诱因的原文内容\n\n- **2026-11-18 19:20**：  \n  “孩子最近三次数学作业正确率从85%降到62%，直播课听懂但课后不会做；王老师回复说会在下节课加强例题，陈老师建议每天完成错题整理。”\n\n- **2026-11-20 20:10**：  \n  “孩子觉得课程节奏快，互动少，最近考虑退费，给课程体验评分5/10；如果增加答疑和针对性练习可能继续。”\n\n- **NPS评分原文**：  \n  “3/10，原因是作业反馈慢、个性化不足。”\n\n---\n\n**综合结论：**  \n李明当前退费风险为**中高**，核心诱因集中在“听懂但不会做、作业正确率下降、节奏快互动少、作业反馈慢、个性化不足、答疑和针对性练习不足”。家长已出现明确退费考虑，但给出了继续条件，建议优先围绕**针对性练习、答疑响应、作业反馈提速、个性化错题跟进**进行短期干预。",
+      "result_chars": 2235,
+      "result_sha256": "57e3781356eafb3ba45333b75da2c46089d4b42a6612064c9fbeecfc772a9f7c",
+      "actual_query_chars": 412
+    },
+    {
+      "id": 263917,
+      "entry_key": "nonkb-isolated-825dcf699e4d454daa49e0b3bbe0eee6",
+      "application_number": 255743373455931392,
+      "application_version_number": 255746919120254976,
+      "call_status": 1,
+      "result_type": 1,
+      "isdel": 0,
+      "result": "{\n  \"directReason\": \"家长表示课程时间与学校晚自习冲突，无法参加直播，申请退费。\",\n  \"rationales\": [\n    {\n      \"category\": \"1-11\",\n      \"categoryName\": \"课程时间冲突\",\n      \"refundSummary\": \"家长明确因直播课时间与学校晚自习冲突，无法参与直播，进而申请退费。核心矛盾为排课时间与校内安排不兼容，若无法提供回放、调课或其他替代学习方案，退费意向较强。\",\n      \"keywords\": [\n        \"时间冲突\",\n        \"晚自习\",\n        \"无法参加直播\",\n        \"申请退费\"\n      ],\n      \"originalText\": \"沟通时间：未提供；客户原文：家长表示课程时间与学校晚自习冲突，无法参加直播，申请退费。；老师原文：未提供。\",\n      \"coreReason\": \"是\",\n      \"reasonJudgeType\": \"1\",\n      \"reasonJudgeCommOriginalList\": [\n        {\n          \"communicateId\": 0,\n          \"chatTime\": \"\",\n          \"customerWords\": \"家长表示课程时间与学校晚自习冲突，无法参加直播，申请退费。\",\n          \"teacherWords\": \"\"\n        }\n      ],\n      \"reasonJudgeNpsOrExperienceOriginal\": \"\"\n    }\n  ]\n}",
+      "result_chars": 738,
+      "result_sha256": "593b97a9cbb1733e0922b5d79f17e7fba6817090f35bafb137c5080ebc6c0d6e",
+      "actual_query_chars": 1158
+    },
+    {
+      "id": 263922,
+      "entry_key": "nonkb-isolated-997e614e5803468bb072d9c1685a5346",
+      "application_number": 7530633600362874010,
+      "application_version_number": 7530633600362874013,
+      "call_status": 1,
+      "result_type": 1,
+      "isdel": 0,
+      "result": "{\n  \"directReason\": \"课程时间与学校晚自习冲突，无法参加直播，家长申请退费\",\n  \"rationales\": [\n    {\n      \"category\": \"课程时间冲突\",\n      \"categoryName\": \"课程时间冲突\",\n      \"refundSummary\": \"家长明确表示课程直播时间与学校晚自习冲突，导致学生无法参加直播学习，进而提出退费申请。当前样本中未提供老师回应及后续沟通记录，需进一步确认是否可通过回放、调班或调整学习安排解决。\",\n      \"keywords\": [\n        \"时间冲突\",\n        \"晚自习\",\n        \"无法参加直播\",\n        \"申请退费\"\n      ],\n      \"originalText\": \"沟通时间：未提供；客户原文：家长表示课程时间与学校晚自习冲突，无法参加直播，申请退费。；老师：未提供老师原文\",\n      \"coreReason\": \"是\",\n      \"reasonJudgeType\": \"1\",\n      \"reasonJudgeCommOriginalList\": [\n        {\n          \"communicateId\": 0,\n          \"chatTime\": \"\",\n          \"customerWords\": \"家长表示课程时间与学校晚自习冲突，无法参加直播，申请退费。\",\n          \"teacherWords\": \"\"\n        }\n      ],\n      \"reasonJudgeNpsOrExperienceOriginal\": \"\"\n    }\n  ]\n}",
+      "result_chars": 749,
+      "result_sha256": "c97572c5025168c6f98b535072fc36ce5ed2b5aefcd7273711ab4bb6ee232492",
+      "actual_query_chars": 1158
+    },
+    {
+      "id": 263916,
+      "entry_key": "nonkb-isolated-e402ed13f0644bb9996672e6406c1a15",
+      "application_number": 262173928596712448,
+      "application_version_number": 262173928596712449,
+      "call_status": 1,
+      "result_type": 1,
+      "isdel": 0,
+      "result": "学员是同科目新学员，进班接受服务共108天，走读。非续班期正式课节完成度仅0.3182，远低于平均水平，近7日微信互动频率、小灶课学习时长均处于较低水平，无预报名记录，暂未产生任何续班相关正向意向反馈。",
+      "result_chars": 101,
+      "result_sha256": "763e369b83dd2355c5fbcfc0de2525dfa7a3e88a78e970793a456a55fb447e4c",
+      "actual_query_chars": 8414
+    },
+    {
+      "id": 263913,
+      "entry_key": "nonkb-isolated-ef42d65ecfdf4bdf855bc06b4d2617fd",
+      "application_number": 255107395528688640,
+      "application_version_number": 261443454103465984,
+      "call_status": 1,
+      "result_type": 1,
+      "isdel": 0,
+      "result": "{\n    \"renewalInterest\": \"**来自对话**：无\\n**来自问卷**：1、认可二讲老师同步学情、督学、紧密家校沟通的服务；2、对主讲、课程、二讲的满意度均达7分及以上，评价正向；3、有中考物理专题复习、真题训练、押题类课程需求，想系统复习冲刺重高\",\n    \"renewalResistance\": \"**来自对话**：无\\n**来自问卷**：1、孩子物理存在课上听懂课后做题不对、学习主动性差、学习效果不佳的问题；2、家长对续班相关事项尚存未解决的疑虑\",\n    \"portraitSummary\": \"学员为准中考生，目前物理学习存在课上听懂课后做题不对、学习习惯较差缺乏主动性、学习效果不理想的问题。**家长续班意向为有报名意愿但仍有疑虑需要咨询老师**。家长对二讲、主讲满意度为7分，课程满意度为8分，认可度较高。家长后续希望获得学情同步反馈、督学、针对性查漏补缺、定期测评、紧密家校沟通服务，期待通过系统中考物理复习助力孩子冲刺重高。\"\n}",
+      "result_chars": 439,
+      "result_sha256": "a5b208364f3dec13d2f6746ae9f54644810989850a200c4cf9c47f769d496fd0",
+      "actual_query_chars": 3494
+    }
+  ]
+}

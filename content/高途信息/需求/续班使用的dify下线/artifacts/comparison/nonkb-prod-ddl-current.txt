@@ -1,0 +1,6 @@
+查询日期：2026-11-30，约20:11 +0800
+环境prod；工具mysql_query mysql_query；table=ees_data.ai_application
+SQL: SHOW COLUMNS FROM ees_data.ai_application LIKE "gateway_core_prompt"
+原始返回：[]
+-- total_count: 0
+结论：当前生产该列不存在。未执行DDL。
