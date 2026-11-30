@@ -1,0 +1,393 @@
+{
+  "complete": false,
+  "source": "final-15-comparisons.json",
+  "code_ref": "47b3dcb7e5c6bdb4c908821cfe6ddf20d01e476e",
+  "repo": "/Users/gaotu/IdeaProjects/JavaProject/student-data",
+  "progress": "仅确认源文件及git对象存在，尚未核对入口和转换",
+  "inventory": [
+    {
+      "index": 0,
+      "scene": "用户画像",
+      "version": "47b3dcb7 TEST",
+      "fields": [
+        "scene",
+        "version",
+        "input",
+        "old_request",
+        "new_request",
+        "old_response",
+        "new_response",
+        "old_trace",
+        "new_trace",
+        "differences",
+        "evidence",
+        "missing",
+        "notes",
+        "new_llm_response",
+        "old_llm_response"
+      ],
+      "input_fields": [
+        "old",
+        "new"
+      ]
+    },
+    {
+      "index": 1,
+      "scene": "沟通摘要",
+      "version": "47b3dcb7 TEST",
+      "fields": [
+        "scene",
+        "version",
+        "input",
+        "old_request",
+        "new_request",
+        "old_response",
+        "new_response",
+        "old_trace",
+        "new_trace",
+        "differences",
+        "evidence",
+        "missing",
+        "notes",
+        "new_llm_response",
+        "old_llm_response"
+      ],
+      "input_fields": [
+        "old",
+        "new"
+      ]
+    },
+    {
+      "index": 2,
+      "scene": "服务SOP",
+      "version": "263ba48a",
+      "fields": [
+        "scene",
+        "version",
+        "input",
+        "old_request",
+        "new_request",
+        "old_response",
+        "new_response",
+        "old_trace",
+        "new_trace",
+        "differences",
+        "evidence",
+        "missing",
+        "notes"
+      ],
+      "input_fields": [
+        "serviceNameAndMethodName",
+        "params"
+      ]
+    },
+    {
+      "index": 3,
+      "scene": "高中分层",
+      "version": "47b3dcb7 TEST",
+      "fields": [
+        "scene",
+        "version",
+        "input",
+        "old_request",
+        "new_request",
+        "old_response",
+        "new_response",
+        "old_trace",
+        "new_trace",
+        "differences",
+        "evidence",
+        "missing",
+        "notes",
+        "old_llm_response",
+        "new_llm_response"
+      ],
+      "input_fields": [
+        "old",
+        "new"
+      ]
+    },
+    {
+      "index": 4,
+      "scene": "精品根因",
+      "version": "263ba48a",
+      "fields": [
+        "scene",
+        "version",
+        "input",
+        "old_request",
+        "new_request",
+        "old_response",
+        "new_response",
+        "old_trace",
+        "new_trace",
+        "differences",
+        "evidence",
+        "missing",
+        "notes"
+      ],
+      "input_fields": [
+        "serviceNameAndMethodName",
+        "params"
+      ]
+    },
+    {
+      "index": 5,
+      "scene": "精品旅程",
+      "version": "47b3dcb7",
+      "fields": [
+        "scene",
+        "version",
+        "input",
+        "old_request",
+        "new_request",
+        "old_response",
+        "new_response",
+        "old_trace",
+        "new_trace",
+        "differences",
+        "evidence",
+        "missing",
+        "notes"
+      ],
+      "input_fields": [
+        "inputs",
+        "query",
+        "response_mode",
+        "user",
+        "run_user"
+      ]
+    },
+    {
+      "index": 6,
+      "scene": "精品课程体验",
+      "version": "263ba48a",
+      "fields": [
+        "scene",
+        "version",
+        "input",
+        "old_request",
+        "new_request",
+        "old_response",
+        "new_response",
+        "old_trace",
+        "new_trace",
+        "differences",
+        "evidence",
+        "missing",
+        "notes"
+      ],
+      "input_fields": [
+        "serviceNameAndMethodName",
+        "params"
+      ]
+    },
+    {
+      "index": 7,
+      "scene": "精品NPS",
+      "version": "263ba48a",
+      "fields": [
+        "scene",
+        "version",
+        "input",
+        "old_request",
+        "new_request",
+        "old_response",
+        "new_response",
+        "old_trace",
+        "new_trace",
+        "differences",
+        "evidence",
+        "missing",
+        "notes"
+      ],
+      "input_fields": [
+        "serviceNameAndMethodName",
+        "params"
+      ]
+    },
+    {
+      "index": 8,
+      "scene": "素养分层",
+      "version": "47b3dcb7 TEST；素养分层旧基线历史实收复用",
+      "fields": [
+        "scene",
+        "version",
+        "input",
+        "old_request",
+        "new_request",
+        "old_response",
+        "new_response",
+        "old_trace",
+        "new_trace",
+        "differences",
+        "evidence",
+        "missing",
+        "notes",
+        "old_llm_response",
+        "new_llm_response"
+      ],
+      "input_fields": [
+        "old",
+        "new"
+      ]
+    },
+    {
+      "index": 9,
+      "scene": "素养根因",
+      "version": "263ba48a",
+      "fields": [
+        "scene",
+        "version",
+        "input",
+        "old_request",
+        "new_request",
+        "old_response",
+        "new_response",
+        "old_trace",
+        "new_trace",
+        "differences",
+        "evidence",
+        "missing",
+        "notes"
+      ],
+      "input_fields": [
+        "serviceNameAndMethodName",
+        "params"
+      ]
+    },
+    {
+      "index": 10,
+      "scene": "素养旅程",
+      "version": "263ba48a",
+      "fields": [
+        "scene",
+        "version",
+        "input",
+        "old_request",
+        "new_request",
+        "old_response",
+        "new_response",
+        "old_trace",
+        "new_trace",
+        "differences",
+        "evidence",
+        "missing",
+        "notes"
+      ],
+      "input_fields": [
+        "serviceNameAndMethodName",
+        "params"
+      ]
+    },
+    {
+      "index": 11,
+      "scene": "素养课程体验",
+      "version": "263ba48a",
+      "fields": [
+        "scene",
+        "version",
+        "input",
+        "old_request",
+        "new_request",
+        "old_response",
+        "new_response",
+        "old_trace",
+        "new_trace",
+        "differences",
+        "evidence",
+        "missing",
+        "notes"
+      ],
+      "input_fields": [
+        "serviceNameAndMethodName",
+        "params"
+      ]
+    },
+    {
+      "index": 12,
+      "scene": "素养NPS",
+      "version": "47b3dcb7",
+      "fields": [
+        "scene",
+        "version",
+        "input",
+        "old_request",
+        "new_request",
+        "old_response",
+        "new_response",
+        "old_trace",
+        "new_trace",
+        "differences",
+        "evidence",
+        "missing",
+        "notes"
+      ],
+      "input_fields": [
+        "serviceNameAndMethodName",
+        "params"
+      ]
+    },
+    {
+      "index": 13,
+      "scene": "高中降退费",
+      "version": "47b3dcb7",
+      "fields": [
+        "scene",
+        "version",
+        "input",
+        "old_request",
+        "new_request",
+        "old_response",
+        "new_response",
+        "old_trace",
+        "new_trace",
+        "differences",
+        "evidence",
+        "missing",
+        "notes"
+      ],
+      "input_fields": [
+        "old",
+        "new"
+      ]
+    },
+    {
+      "index": 14,
+      "scene": "素养降退费",
+      "version": "47b3dcb7",
+      "fields": [
+        "scene",
+        "version",
+        "input",
+        "old_request",
+        "new_request",
+        "old_response",
+        "new_response",
+        "old_trace",
+        "new_trace",
+        "differences",
+        "evidence",
+        "missing",
+        "notes"
+      ],
+      "input_fields": [
+        "old",
+        "new"
+      ]
+    }
+  ],
+  "constraints": [
+    "只读源码及文件，仅写清单",
+    "不调用业务，不重发摘要",
+    "摘要原请求关联未知，不能直接重放",
+    "精品旅程input为Dify体，必须沿源码确认新入口转换"
+  ],
+  "remaining": [
+    "用git show 47b3dcb7核对新链路入口及参数",
+    "逐项提取13非知识库应用绑定、历史trace、请求原文及版本",
+    "区分Dify体、桥body、V2显式prompt等形态，不能直接混用",
+    "生成nonkb-replay-manifest.json，缺证据项标不可执行"
+  ],
+  "inflight": []
+}

@@ -1,0 +1,40 @@
+{
+  "traceId": "4af27f81-55d0-4217-a9a1-1d16a938356b.0.3",
+  "spanCount": 127,
+  "errorSpanCount": 0,
+  "returned": 110,
+  "gateway": [
+    {
+      "service": "student-data",
+      "env": "test-gtbg-dev-1",
+      "type": "spring_bean",
+      "operation": "spring/LlmGatewayAccessor/query/AiPromptPayload;AiModelCallOption [LlmGatewayAccessor#query]",
+      "cost": 38369,
+      "error": false,
+      "trafficMarker": "test-gtbg-dev-1",
+      "statusCode": 0,
+      "count": 1
+    },
+    {
+      "service": "litellm",
+      "env": "test",
+      "type": "http_api",
+      "operation": "/chat/completions",
+      "cost": 38285,
+      "error": false,
+      "statusCode": 200,
+      "count": 1
+    },
+    {
+      "service": "litellm",
+      "env": "test",
+      "type": "Unknown",
+      "operation": "/v1/chat/completions",
+      "cost": 2229,
+      "error": false,
+      "statusCode": 200,
+      "count": 1
+    }
+  ],
+  "errors": []
+}

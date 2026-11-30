@@ -1,0 +1,55 @@
+{
+  "trace": "4af27f81-55d0-4217-a9a1-1d16a938356b.0.3",
+  "environment": "test-gtbg-dev-1",
+  "error_span_count": 0,
+  "span_count": 127,
+  "returned_spans": 110,
+  "parameters": {
+    "model": "doubao-seed-2-0-lite-260428",
+    "response_format": {
+      "type": "json_object"
+    },
+    "stream": true
+  },
+  "messages": [
+    {
+      "role": "system",
+      "chars": 1275,
+      "sha256": "b7672e84ba64feeff9b6404ba8d1952a394f217df4c7a21b204e28b057662be6"
+    },
+    {
+      "role": "user",
+      "chars": 26086,
+      "sha256": "4a388e3d7c4341a0602ed96d95032c9978d0a5812189220dcf9156904a79379a"
+    }
+  ],
+  "usage": {
+    "completion_tokens": 1912,
+    "prompt_tokens": 14825,
+    "total_tokens": 16737,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 1022,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": null
+    },
+    "cost": 0.01302294
+  },
+  "finish_reason": "stop",
+  "sop_count": 10,
+  "litellm_pod": "litellm-b8996755-np2vw",
+  "litellm_image": "acr.baijia.com/uqun/litellm:release-537b62fc-20261124182947",
+  "system_equal_to_incomplete_context": true,
+  "user_equal_to_incomplete_context": false,
+  "claimer_errors": [],
+  "limitations": [
+    "trace_tree不含student-data精确Pod/commit，不把交接版本视为本trace实例证据",
+    "零错误span证明本次观测取数无显式异常，不证明所有业务字段均非空",
+    "页面自动取数与历史V2显式prompt不可机械判等",
+    "非Dify断网测试，不作为13项隔离完成证据"
+  ]
+}

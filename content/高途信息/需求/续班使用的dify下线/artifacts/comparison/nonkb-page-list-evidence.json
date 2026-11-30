@@ -1,0 +1,226 @@
+{
+  "environment": "test-gtbg-dev-1",
+  "deployedCommitFromHandoff": "47b3dcb7",
+  "traceId": "ab87e8e1-b660-414b-abc2-2ce48fb43a9f.0.3",
+  "code": 0,
+  "count": 24,
+  "scope": "仅测试页列表接口，不证明生成成功；库平台值不包含Apollo覆盖",
+  "applications": [
+    {
+      "applicationNumber": "1795457739670157",
+      "name": "TEST-KB-ServiceAPI-20261124",
+      "agentNumber": "1795457739670155",
+      "databasePlatformType": 2,
+      "promptConfigNumber": "1795457739670159",
+      "dependencyMetadataConfig": "",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "254695955487523840",
+      "name": "演示应用",
+      "agentNumber": "254695647117050880",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "254695901152412672",
+      "dependencyMetadataConfig": "学员基本信息;班级基础信息",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "255107395528688640",
+      "name": "用户画像-test",
+      "agentNumber": "255107338300556288",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "255106804638288896",
+      "dependencyMetadataConfig": "沟通记录的用户画像信息;续班问卷填写内容",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "255550776790748160",
+      "name": "测试新品类哦",
+      "agentNumber": "254695647117050880",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "254695901152412672",
+      "dependencyMetadataConfig": "学员基本信息;班级基础信息",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "255551371814636544",
+      "name": "沟通摘要-test",
+      "agentNumber": "255107338300556288",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "255541832994262016",
+      "dependencyMetadataConfig": "沟通记录的摘要信息",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "255642596260449280",
+      "name": "生成沟通建议-高中",
+      "agentNumber": "255465773531663360",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "255465865609219072",
+      "dependencyMetadataConfig": "学员基本信息;班级基础信息;学员课节学习情况;学情信息;学员班级学习概况",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "255733517892204544",
+      "name": "退费旅程分析",
+      "agentNumber": "255733061835044864",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "255732761706379264",
+      "dependencyMetadataConfig": "",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "255742588441606144",
+      "name": "退费课程体验分析",
+      "agentNumber": "255742622136547328",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "261248376600798208",
+      "dependencyMetadataConfig": "",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "255743373455931392",
+      "name": "退费根因分析",
+      "agentNumber": "255743333766281216",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "255746898733840384",
+      "dependencyMetadataConfig": "",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "255743654696597504",
+      "name": "降退费服务建议",
+      "agentNumber": "255743632420648960",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "255746685990352896",
+      "dependencyMetadataConfig": "",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "255743873725249536",
+      "name": "退费NPS分析",
+      "agentNumber": "255743847351465984",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "255746467812096000",
+      "dependencyMetadataConfig": "",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "256080467474785280",
+      "name": "问题建议-高中-豆包-永诗",
+      "agentNumber": "255465773531663360",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "256080420429374464",
+      "dependencyMetadataConfig": "学员基本信息;班级基础信息;班级课节信息;学情信息;学员班级学习概况",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "256327049255322624",
+      "name": "服务SOP分析",
+      "agentNumber": "256325360053917696",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "256326986445620224",
+      "dependencyMetadataConfig": "学员基本信息;班级基础信息;学员课节学习情况;学情信息;学员班级学习概况;学员考试信息;学员沟通信息;用户画像信息;触达历史信息;续班计划;续费和预报名信息;首call任务信息;特征值信息",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "261424322528162816",
+      "name": "素养服务建议",
+      "agentNumber": "261423990261694464",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "255746685990352896",
+      "dependencyMetadataConfig": "",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "262173928596712448",
+      "name": "预测分层原因",
+      "agentNumber": "262172718139452416",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "262173587986721792",
+      "dependencyMetadataConfig": "特征值信息",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "286798108900218880",
+      "name": "续班归因-未续跟进",
+      "agentNumber": "286798016992532480",
+      "databasePlatformType": 2,
+      "promptConfigNumber": "286798042008410112",
+      "dependencyMetadataConfig": "",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "286798109309163520",
+      "name": "续班归因-已续总结",
+      "agentNumber": "286798016992532480",
+      "databasePlatformType": 2,
+      "promptConfigNumber": "286798082390120448",
+      "dependencyMetadataConfig": "",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "299910000000000003",
+      "name": "生成沟通建议-素养",
+      "agentNumber": "255465673062353920",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "255465865609219072",
+      "dependencyMetadataConfig": "学员基本信息;班级基础信息;学员课节学习情况;学情信息;学员班级学习概况",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "7530633600362872934",
+      "name": "退费NPS分析-素养TEST迁移副本",
+      "agentNumber": "7530633600362872933",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "255746467812096000",
+      "dependencyMetadataConfig": "",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "7530633600362874000",
+      "name": "素养分层TEST独立验证20261124",
+      "agentNumber": "262172718139452416",
+      "databasePlatformType": 1,
+      "promptConfigNumber": "7530633600362874001",
+      "dependencyMetadataConfig": "特征值信息",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "7530633600362874010",
+      "name": "素养根因TEST独立验证20261124",
+      "agentNumber": "7530633600362874014",
+      "databasePlatformType": 2,
+      "promptConfigNumber": "7530633600362874011",
+      "dependencyMetadataConfig": "",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "7530633600362874020",
+      "name": "素养旅程TEST独立验证20261124",
+      "agentNumber": "7530633600362874024",
+      "databasePlatformType": 2,
+      "promptConfigNumber": "7530633600362874021",
+      "dependencyMetadataConfig": "",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "7530633600362874030",
+      "name": "素养体验TEST独立验证20261124",
+      "agentNumber": "7530633600362874034",
+      "databasePlatformType": 2,
+      "promptConfigNumber": "7530633600362874031",
+      "dependencyMetadataConfig": "",
+      "afterPluginConfig": ""
+    },
+    {
+      "applicationNumber": "7530633600362874100",
+      "name": "精品旅程正式当前TEST独立验证",
+      "agentNumber": "7530633600362874024",
+      "databasePlatformType": 2,
+      "promptConfigNumber": "7530633600362874021",
+      "dependencyMetadataConfig": "",
+      "afterPluginConfig": ""
+    }
+  ]
+}

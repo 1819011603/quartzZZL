@@ -1,0 +1,177 @@
+{
+  "environment": "test-gtbg-dev-1",
+  "deploymentEvidence": "47b3dcb7（部署交接，尚待本trace路由核实）",
+  "request": {
+    "aiApplicationName": "服务SOP分析",
+    "userQuery": "",
+    "userTag": "nonkb-page-sop-20261130-2004",
+    "context": "{\"clazzNumber\": \"500775385189890048\", \"userId\": \"7404351741\"}"
+  },
+  "traceId": "55ec8dc5-ad04-4b58-92d2-284dd79ed82c.0.3",
+  "response": {
+    "code": 0,
+    "data": {
+      "aiApplicationName": "服务SOP分析",
+      "userQuery": "",
+      "userTag": "nonkb-page-sop-20261130-2004",
+      "event": "litellm_proxy/doubao-seed-2.0-lite",
+      "answer": "{\n    \"sopAnalysisItemList\": [\n        {\n            \"sopName\": \"每周专属单独答疑服务\",\n            \"strategy\": \"补做缺失答疑+建立答疑台账\",\n            \"actionRecommend\": \"因家长反馈报名时承诺的每周单独答疑未落实，主动致歉后为学员定制专属答疑计划，每周固定15-20分钟专属答疑时段，留存答疑记录，快速恢复家长服务信任。\",\n            \"score\": 2,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"定期学情学习报告推送\",\n            \"strategy\": \"梳理过往学情+按周推送定制报告\",\n            \"actionRecommend\": \"因家长反馈承诺的学习报告未落实，后续每周整理学员当周学习数据、薄弱知识点及提升建议，生成专属学习报告同步给家长，让家长清晰感知学习进度。\",\n            \"score\": 1,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"授课节奏互动优化调整\",\n            \"strategy\": \"对接主讲优化节奏+增加课堂互动\",\n            \"actionRecommend\": \"因学员反馈讲课节奏太快、互动少易走神，二讲老师同步学员诉求给主讲，后续课堂增加答题互动、停顿留白，适配高二学员接受节奏，提升听课专注度。\",\n            \"score\": 3,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"成绩提升专属跟踪辅导\",\n            \"strategy\": \"定制提分计划+同步阶段成果\",\n            \"actionRecommend\": \"因家长反馈学期结束成绩无提升，结合学员现有英语基础制定阶段性可量化提分目标，每半个月同步学员知识点掌握情况和提分进度，打消学习效果顾虑。\",\n            \"score\": 2,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"上课时间冲突协调适配\",\n            \"strategy\": \"排查可选班型+匹配学员空闲时段\",\n            \"actionRecommend\": \"因学员周六固定篮球训练与课程时间冲突，给家长推荐其他非周六时间段的同难度班型，或提供录播加专属答疑的适配方案，解决上课时间矛盾。\",\n            \"score\": 2,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"秋季开课前科目确认提醒\",\n            \"strategy\": \"按约定时间主动联系+确认最终选科\",\n            \"actionRecommend\": \"因家长明确诉求开课前提醒确认最终学习科目，按约定月底主动联系家长核对选科安排，避免后续选课冲突，提升家长服务感知度。\",\n            \"score\": 0,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"本地版教材考情适配服务\",\n            \"strategy\": \"整理本地考情资料+补充专属讲义内容\",\n            \"actionRecommend\": \"因家长担心全国版课程和本地教材版本不匹配，收集学员所在地历年本地考情，同步适配的补充学习资料，匹配本地学习需求，打消版本适配顾虑。\",\n            \"score\": 0,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"多科上课时间冲突校验\",\n            \"strategy\": \"核对已报科目时间+匹配合适班型\",\n            \"actionRecommend\": \"因家长担心多科连排无休息引发厌学，为学员梳理所有已报科目的时间排布，合理匹配留足休息间隔的班型，优化学员整体学习体验。\",\n            \"score\": 0,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"转介绍意向落地对接\",\n            \"strategy\": \"维护学员关系+配套转介绍福利\",\n            \"actionRecommend\": \"因学员明确有转介绍意向，后续持续输出优质服务，告知学员转介绍对应的专属福利，引导学员推荐身边有补课需求的同学，扩大生源规模。\",\n            \"score\": 0,\n            \"maxScore\": 10\n        }\n    ]\n}",
+      "messageId": "chatcmpl-07eb6cbec4cc464aa7f267f554ce2bc4"
+    },
+    "msg": ""
+  },
+  "assertions": {
+    "code0": true,
+    "validJson": true,
+    "itemCount": 9,
+    "requiredFieldsPresent": true
+  },
+  "limitations": [
+    "未禁用Dify",
+    "待关联下游模型实收",
+    "页面同源HTTP接口验证，未操作浏览器UI",
+    "动态取数缺subClazzNumber等字段，输入不完整；仅网关和响应结构通过，不是完整业务验收"
+  ],
+  "traceSummary": {
+    "source": "/var/folders/fn/g8y_kqcx68zggzsfknmzdkrm0000gn/T/mcpcli-20261130-200341-25543.txt",
+    "gatewayAccessorObserved": true,
+    "litellmObserved": true,
+    "errorSpans": [
+      {
+        "service": "student-data",
+        "env": "test-gtbg-dev-1",
+        "type": "spring_bean",
+        "operation": "spring/AiLearningSituationClaimer/getValueDescribe/Object [AiLearningSituationClaimer#getValueDescribe]",
+        "cost": 0,
+        "error": true,
+        "trafficMarker": "test-gtbg-dev-1",
+        "statusCode": 0,
+        "errorKind": "BusinessException",
+        "count": 1,
+        "errorMsgs": [
+          "无法从context中获取字段值: accountId"
+        ]
+      },
+      {
+        "service": "student-data",
+        "env": "test-gtbg-dev-1",
+        "type": "spring_bean",
+        "operation": "spring/AiLearningSituationClaimer/claimData/Object [AiLearningSituationClaimer#claimData]",
+        "cost": 0,
+        "error": true,
+        "trafficMarker": "test-gtbg-dev-1",
+        "statusCode": 0,
+        "errorKind": "BusinessException",
+        "count": 1,
+        "errorMsgs": [
+          "无法从context中获取字段值: accountId"
+        ]
+      },
+      {
+        "service": "student-data",
+        "env": "test-gtbg-dev-1",
+        "type": "spring_bean",
+        "operation": "spring/AiLearningSituationClaimer/claimOriginData/Object [AiLearningSituationClaimer#claimOriginData]",
+        "cost": 0,
+        "error": true,
+        "trafficMarker": "test-gtbg-dev-1",
+        "statusCode": 0,
+        "errorKind": "BusinessException",
+        "count": 1,
+        "errorMsgs": [
+          "无法从context中获取字段值: accountId"
+        ]
+      },
+      {
+        "service": "student-data",
+        "env": "test-gtbg-dev-1",
+        "type": "spring_bean",
+        "operation": "spring/StudentExamInfoClaimer/getValueDescribe/Object [StudentExamInfoClaimer#getValueDescribe]",
+        "cost": 1,
+        "error": true,
+        "trafficMarker": "test-gtbg-dev-1",
+        "statusCode": 0,
+        "errorKind": "BusinessException",
+        "count": 1,
+        "errorMsgs": [
+          "无法从context中获取字段值: subClazzNumber"
+        ]
+      },
+      {
+        "service": "student-data",
+        "env": "test-gtbg-dev-1",
+        "type": "spring_bean",
+        "operation": "spring/StudentExamInfoClaimer/claimData/Object [StudentExamInfoClaimer#claimData]",
+        "cost": 1,
+        "error": true,
+        "trafficMarker": "test-gtbg-dev-1",
+        "statusCode": 0,
+        "errorKind": "BusinessException",
+        "count": 1,
+        "errorMsgs": [
+          "无法从context中获取字段值: subClazzNumber"
+        ]
+      },
+      {
+        "service": "student-data",
+        "env": "test-gtbg-dev-1",
+        "type": "spring_bean",
+        "operation": "spring/FirstCallTaskClaimer/getValueDescribe/Object [FirstCallTaskClaimer#getValueDescribe]",
+        "cost": 1,
+        "error": true,
+        "trafficMarker": "test-gtbg-dev-1",
+        "statusCode": 0,
+        "errorKind": "BusinessException",
+        "count": 1,
+        "errorMsgs": [
+          "无法从context中获取字段值: subClazzNumber"
+        ]
+      },
+      {
+        "service": "student-data",
+        "env": "test-gtbg-dev-1",
+        "type": "spring_bean",
+        "operation": "spring/FirstCallTaskClaimer/claimData/Object [FirstCallTaskClaimer#claimData]",
+        "cost": 1,
+        "error": true,
+        "trafficMarker": "test-gtbg-dev-1",
+        "statusCode": 0,
+        "errorKind": "BusinessException",
+        "count": 1,
+        "errorMsgs": [
+          "无法从context中获取字段值: subClazzNumber"
+        ]
+      },
+      {
+        "service": "student-data",
+        "env": "test-gtbg-dev-1",
+        "type": "spring_bean",
+        "operation": "spring/RenewalFeaturePromptDataClaimer/getValueDescribe/Object [RenewalFeaturePromptDataClaimer#getValueDescribe]",
+        "cost": 0,
+        "error": true,
+        "trafficMarker": "test-gtbg-dev-1",
+        "statusCode": 0,
+        "errorKind": "BusinessException",
+        "count": 1,
+        "errorMsgs": [
+          "无法从context中获取字段值: subClazzNumber"
+        ]
+      },
+      {
+        "service": "student-data",
+        "env": "test-gtbg-dev-1",
+        "type": "spring_bean",
+        "operation": "spring/RenewalFeaturePromptDataClaimer/claimData/Object [RenewalFeaturePromptDataClaimer#claimData]",
+        "cost": 0,
+        "error": true,
+        "trafficMarker": "test-gtbg-dev-1",
+        "statusCode": 0,
+        "errorKind": "BusinessException",
+        "count": 1,
+        "errorMsgs": [
+          "无法从context中获取字段值: subClazzNumber"
+        ]
+      }
+    ]
+  }
+}

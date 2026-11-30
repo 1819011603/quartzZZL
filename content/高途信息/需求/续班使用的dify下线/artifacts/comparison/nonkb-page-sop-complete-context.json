@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "url": "https://test-fuwu.baijia.com/bgwApi/student-data/ai/aiApplicationTest/quickTest/base/test",
+  "trafficEnv": "test-gtbg-dev-1",
+  "httpStatus": 200,
+  "resolvedRoute": {
+    "appId": "student-data",
+    "pathInfo": "/student-data",
+    "rewriteInfo": "StripPrefix = 1",
+    "statusInfo": "正常",
+    "routeId": 421
+  },
+  "request": {
+    "aiApplicationName": "服务SOP分析",
+    "userQuery": "",
+    "userTag": "nonkb-page-sop-complete-context-20261130",
+    "context": "{\"clazzNumber\": \"500775385189890048\", \"userId\": \"7404351741\", \"subClazzNumber\": \"31298462823089024\", \"accountId\": \"177071\"}"
+  },
+  "traceId": "4af27f81-55d0-4217-a9a1-1d16a938356b.0.3",
+  "gapmApp": "student-data",
+  "response": {
+    "code": 0,
+    "data": {
+      "aiApplicationName": "服务SOP分析",
+      "userQuery": "",
+      "userTag": "nonkb-page-sop-complete-context-20261130",
+      "event": "litellm_proxy/doubao-seed-2.0-lite",
+      "answer": "{\n    \"sopAnalysisItemList\": [\n        {\n            \"sopName\": \"首call任务完成执行\",\n            \"strategy\": \"核实信息同步课程安排\",\n            \"actionRecommend\": \"在首call任务有效期内联系学员及家长，补全性别、年级、学情等基础信息，告知后续课程相关安排，确认联系方式有效性\",\n            \"score\": 0,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"服务异议专项处理\",\n            \"strategy\": \"致歉补做承诺服务内容\",\n            \"actionRecommend\": \"针对家长反馈未落实每周单独答疑和学习报告的问题主动致歉，立即补发对应缺失的学习报告，后续严格按承诺提供专属答疑服务，消解家长不满\",\n            \"score\": 0,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"主讲授课风格适配调整\",\n            \"strategy\": \"协调优化授课节奏互动性\",\n            \"actionRecommend\": \"收集学员觉得节奏快、互动少的反馈，同步给主讲老师调整后续授课节奏，增加随堂互动环节，降低走神概率，提升听课体验\",\n            \"score\": 2,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"学习效果提升方案制定\",\n            \"strategy\": \"定制提分计划追踪成绩变化\",\n            \"actionRecommend\": \"结合学员当前高二英语学情，制定阶段针对性提分计划，定期同步学员学习成果，向家长展示阶段性进步，消解成绩未提升的顾虑\",\n            \"score\": 1,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"时间冲突问题协调\",\n            \"strategy\": \"匹配适配的可选班型\",\n            \"actionRecommend\": \"针对学员周六打篮球时间冲突的问题，为学员推荐其他时间段的同难度适配班型，解决上课时间和课外安排的冲突\",\n            \"score\": 0,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"低完成度听课引导\",\n            \"strategy\": \"提前做好课前预习提醒\",\n            \"actionRecommend\": \"因为当前课程尚未开课，提前向学员发放预习资料，设置上课提醒，引导学员开课当天准时进入直播间听课，提升听课完成率\",\n            \"score\": 0,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"教材版本适配说明\",\n            \"strategy\": \"展示本地化教研内容\",\n            \"actionRecommend\": \"向担忧版本不一致的家长，展示课程中适配本地考情的本地化教研模块内容，打消家长全国版课程不匹配的顾虑\",\n            \"score\": 0,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"续班意向确认跟进\",\n            \"strategy\": \"主动跟进确认最终科目选择\",\n            \"actionRecommend\": \"在约定的秋季开课前联系家长，确认最终选报科目，同步班型剩余名额信息，协助家长完成续报流程\",\n            \"score\": 3,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"微信好友关系添加\",\n            \"strategy\": \"建立双向好友触达通道\",\n            \"actionRecommend\": \"主动发送好友申请，备注学员姓名+课程信息，添加家长和学员为微信好友，打通日常触达的沟通渠道\",\n            \"score\": 0,\n            \"maxScore\": 10\n        },\n        {\n            \"sopName\": \"转介绍意向维护\",\n            \"strategy\": \"保留学员转介绍动力\",\n            \"actionRecommend\": \"针对学员明确有转介绍意向的情况，后续可告知学员转介绍对应福利，提醒学员有同学需求时优先推荐本课程\",\n            \"score\": 0,\n            \"maxScore\": 10\n        }\n    ]\n}",
+      "messageId": "chatcmpl-dfb8a9f6314b4d41abb1a1a738943cb8"
+    },
+    "msg": ""
+  }
+}

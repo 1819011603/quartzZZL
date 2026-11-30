@@ -1,0 +1,31 @@
+{
+  "trace": "55ec8dc5-ad04-4b58-92d2-284dd79ed82c.0.3",
+  "service": "litellm",
+  "pod": "litellm-b8996755-thv6n",
+  "image": "acr.baijia.com/uqun/litellm:release-537b62fc-20261124182947",
+  "timestamp": "2026-11-30 20:02:16,640",
+  "parameters": {
+    "model": "doubao-seed-2-0-lite-260428",
+    "response_format": {
+      "type": "json_object"
+    },
+    "stream": true
+  },
+  "messages": [
+    {
+      "role": "system",
+      "chars": 1275,
+      "sha256": "b7672e84ba64feeff9b6404ba8d1952a394f217df4c7a21b204e28b057662be6"
+    },
+    {
+      "role": "user",
+      "chars": 21950,
+      "sha256": "09f21cc794949802dc7630594585ed83d88a5d3561f8b7f2b99922077fd24546"
+    }
+  ],
+  "student_data_instance": "未从本次SLS/TLS日志取得；trace_tree仅证明test-gtbg-dev-1，不能把交接Pod/版本冒充本trace实例证据",
+  "source_raw": "/var/folders/fn/g8y_kqcx68zggzsfknmzdkrm0000gn/T/mcpcli-20261130-200505-25966.txt",
+  "sample_complete": false,
+  "missing_context": "subClazzNumber；原trace9个error spans属于4类claimer，未发现其他明确缺字段证据",
+  "worker_followup": "主worker只读接口确认当前学员subClazzNumber=31298462823089024、assistant accountId=177071，见/tmp/nonkb-sop-subclazz.json和/tmp/nonkb-sop-assistant.json；新context复验为另一请求，不归入本trace"
+}
