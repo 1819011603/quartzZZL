@@ -11,3 +11,5 @@
 |发布计划|退课残留24313|https://qingzhou.baijia.com/#/publishArrangement/subPublishArrangement/publishPlan/detail?id=24313|2026-11-26|
 
 本地工单来源：高途信息/工单中的续班问卷绑定、续班保障、续班关系配置、续班问卷状态、续班看板指标，以及数据与索引/小班课花名册ES。关联判断及稳定ID见coverage.md。
+|技术反讲|【技术方案】秋季续班问题优化（暂在个人知识库，node P2ZwwyA9FiKw2ckc1nac8cW5nEc；无权移入「续班二期」Ijkow00AVilbMqklSG4cLSJGnzg，待节点管理员授权）|https://gaotuedu.feishu.cn/docx/CN99dYPjSolrBhxSwhLcfj1LnLc|2026-11-30|
+|代码|序号6删除计划级联解绑 + 49文案（product-server feature-renewal-autumn-optimization）|1599199c8|2026-11-30|
