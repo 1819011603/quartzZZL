@@ -105,19 +105,70 @@ student-data 当前代码中，应用聊天凭据来自 `ai_agent.access_key`，
 
 ## 上线前前置核对（2026-12-01 实查）
 
-**结论：不能上线。四项生产前置全部未完成，当前可直接开启 0 项。**
+**当前口径：Apollo 保持空 `{}` 全走老链路；其余前置按「Apollo 作为唯一开关」准备。**
 
 ### 实查状态
 
 | # | 前置项 | 要求 | 当前实查 | 状态 |
 |:-:|---|---|---|:-:|
-| 1 | `ees_data.ai_application.gateway_core_prompt` 列 | 存在（nullable MEDIUMTEXT） | `SHOW COLUMNS` 返回 0 行，列缺失 | ❌ 未完成 |
-| 2 | 提示词数据 | 应用 261425336093323264 写入 2482 字外 system | 列不存在，无法写入 | ❌ 未完成 |
-| 3 | Apollo `ai.agent.accessor.override.map` | 该 agent 键写入 platformType=2 + deepseek-flash + thinking | 已发布值仍为 `{}` | ❌ 未完成 |
-| 4 | Apollo `llm.gateway.application-prompt-formats` | 该 application 键写入 `SYSTEM_USER_FLAT` | 未配置 | ❌ 未完成 |
-| 5 | 代码 | 分支 `feature-xuban-dify-offline`（47b3dcb7）合入 release 并部署 | 仅存在于 feature 分支，未合入 release/master | ❌ 未完成 |
+| 1 | `ees_data.ai_application.gateway_core_prompt` 列 | 存在（nullable MEDIUMTEXT） | 工单 **149272 已 EXECUTED**，回读列存在 `mediumtext NULL` | ✅ 完成 |
+| 2 | 提示词数据（首批） | 应用 261425336093323264 写入 2482 字外 system | 工单 **149273 已提交**，待审批执行；该应用当前仍为 NULL | ⏳ 待审批 |
+| 3 | Apollo `ai.agent.accessor.override.map` | 保持 `{}` | 已发布值 `{}` | ✅ 符合口径 |
+| 4 | Apollo `llm.gateway.application-prompt-formats` | 保持未配置 | 未配置 | ✅ 符合口径 |
+| 5 | 代码 | 分支并入 release 并部署 | 已推送 `cb39cb11d`（含 merge origin/release），**尚未合入 release**；MR !1796 AICR 有 1 个 blocking | ❌ 未完成 |
 
 已就绪项：`llm.gateway.api-key` 已发布且非空（不记录明文）；`domain`/`chat-path`/`default-model` 未配置但代码有默认值，不算阻塞。
+
+### 后端代码覆盖率卡点：不是卡死，是「泳道分支不匹配」（2026-12-01 实查）
+
+发布编排 24636 的强卡 `后端代码覆盖率` 一直显示「暂无结果·执行中」，实查结论：
+
+| 环节 | 事实 | 证据 |
+|---|---|---|
+| 青舟发起 | 14:26:51 对 3 个服务发覆盖率任务，env=`test`、branch=`feature-xuban-dify-offline` | qa-pipelining-service 日志，`resultId=2466066` |
+| 执行方判定 | **376ms 就返回**，3 条全 `taskStatus=-1`、`failMsg="泳道分支不匹配"`、覆盖率 0 | qa-jacoco-service `CcmReportsServiceImpl` |
+| 结果上报 | `acknowledged=0 rejected=3 affectedUniqueKeys=0`，**失败结果被整批丢弃** | qa-abilities-manage-service `CoverageCallbackAppServiceImpl` |
+| 青舟侧 | `quality_ac_result.result_running` 永久停在 `2`，编排永远「进行中」 | 该行 14:26:52 起未再更新 |
+| 根因 | env=test 里在跑的镜像是 `release-fa10d604` / `release-5ac13dfb`，本分支未部署到该环境 | getServicePods 实查 |
+
+即：覆盖率执行方按「环境 + 分支」匹配 pod，匹配不上就逐条失败，失败结果又不回写青舟 → 表面像卡死，重跑也一样。
+
+**已给工具加硬校验**（`qingzhou_deploy.py::qingzhou_run_quality_jobs`）：含覆盖率类 job 时，触发前先查该环境下的运行 pod，
+① 没部署（无运行 pod）或 ② 在跑镜像分支 ≠ 计划提测分支 `serviceSubmitBranch`，**直接拒绝触发**并报出各服务的实际分支；
+确需跳过要显式传 `force=true`。`qingzhou-release-plan` skill 的 SKILL.md / `code-coverage.md` / `stuck-quality-job.md` 同步写明该前置。
+
+**要过这道卡只有一条正路**：把 `feature-xuban-dify-offline` 部署到覆盖率要跑的环境并确认 pod UP，再跑覆盖率。
+本计划当前 `stepInControlEnv=test`（共享测试环境，现跑 release），隔离做法是把提测/准出环境改到泳道 `test-gtbg-dev-1`、
+只在该泳道部署本分支再跑覆盖率；不建议把特性分支铺到共享 test 环境。重跑前需先把卡住的 result（id 2466066）
+用 `submitCustomJobResult` 置结束（`resultDetailList` 不能传空，否则会算成 100% 假通过）。
+
+### 13 个应用的提示词覆盖（2026-12-01）
+
+8 个退费应用走 B 格式（Dify 外 system），需要写 `gateway_core_prompt`；5 个续班应用走 A / A-V2 格式（单 user flat），**不写该列**——写了会命中 `USER_FLAT` 的「单user格式不能丢弃已配置的系统提示词」校验而报错，它们继续用自身 `core_prompt` 拼 flat。
+
+| 应用 | 应用号 | 提示词素材 | 字符数 | 状态 |
+|---|---|---:|---:|:---:|
+| 退费旅程分析(素养) | 261425336093323264 | `素养退费旅程.pre_prompt.txt` | 2482 | ✅ 149273 已执行，回读 SHA256=34bef270… |
+| 退费旅程分析(精品) | 256995767298823168 | `精品退费旅程.pre_prompt.txt` | 2482 | ✅ 149274 已执行，回读 SHA256=34bef270… |
+| 退费根因分析(素养) | 261425035474903040 | `素养退费根因.pre_prompt.txt` | 2254 | ✅ 149274 已执行，回读 SHA256=5594013e… |
+| 退费根因分析(精品) | 256995936629163008 | `精品退费根因.pre_prompt.txt` | 2254 | ✅ 149274 已执行，回读 SHA256=5594013e… |
+| 退费课程体验(素养) | 261425205028651008 | `素养课程体验.pre_prompt.txt` | 2381 | ✅ 149274 已执行，回读 SHA256=b61548f2… |
+| 退费课程体验(精品) | 256995860148134912 | `精品课程体验.pre_prompt.txt` | 2381 | ✅ 149274 已执行，回读 SHA256=b61548f2… |
+| 退费NPS(素养) | 261424803504732160 | `素养课程NPS.pre_prompt.txt` | 321 | ✅ 149274 已执行，回读 SHA256=79236795… |
+| 退费NPS(精品) | 256996044560210944 | `精品课程NPS.pre_prompt.txt` | 473 | ✅ 149274 已执行，回读 SHA256=ad64c970… |
+| 用户画像 | 256923739884667904 | A 格式，自带 core_prompt（2043 字） | — | 无需写列 |
+| 沟通摘要 | 256923816171717632 | A 格式，自带 core_prompt（305 字） | — | 无需写列 |
+| 服务SOP分析 | 256919189386740736 | A-V2，调用方直传 prompt | — | 无需写列 |
+| 续班分层-高中 | 263057935240821760 | A 格式，自带 core_prompt（2641 字） | — | 无需写列 |
+| 续班分层-素养 | 263080132187550720 | A 格式，自带 core_prompt（2641 字） | — | 无需写列 |
+
+> 一致性口径：素养旅程已按 12-01 生产 Console 复核（2482 字、SHA256 34bef270…）。其余 7 个退费应用使用 10-27 归档快照，**未逐个与生产 Dify 复核**；因 Apollo 保持空 `{}`，这些列当前不被读取，不影响线上；后续真正切换前建议逐个复核。A 格式 5 个应用不依赖该列。
+
+### 代码发布对现有 platform_type=2 应用的影响（2026-12-01）
+
+生产存在 1 个已经是 `platform_type=2` 的 agent：`LLM网关-claude-sonnet-5`（288169334962948096），挂着 2 个应用：续班归因-未续跟进、续班归因-已续总结。新代码改了 `LlmGatewayAccessor`（移除 `fallbackUser`、增加流式），会作用于它。
+
+实查 `llm.gateway.fallback-user` 在生产未配置 → master 上该字段本来就是空串，移除等价于原行为，**不构成回归**。流式仅在 `extraParams.stream=true` 时启用，这两个应用不传则不生效。因此代码发布后仍需回归这 2 个应用，但不预期行为变化。
 
 ### 执行顺序（强依赖，不可调换）
 
