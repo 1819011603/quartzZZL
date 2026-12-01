@@ -103,6 +103,103 @@ student-data 当前代码中，应用聊天凭据来自 `ai_agent.access_key`，
 
 详见[非知识库场景上线建议](artifacts/comparison/non-kb-readiness-2026-11-30.md)：首批场景待生产调用量统计后从非知识库候选中选择；服务SOP不再固定首批。本批已有样本范围的旧访问器不可用验证，局部隔离实测已通过，生产前置尚未完成，不能直接开启。知识库场景继续待办。
 
+## 上线前前置核对（2026-12-01 实查）
+
+**结论：不能上线。四项生产前置全部未完成，当前可直接开启 0 项。**
+
+### 实查状态
+
+| # | 前置项 | 要求 | 当前实查 | 状态 |
+|:-:|---|---|---|:-:|
+| 1 | `ees_data.ai_application.gateway_core_prompt` 列 | 存在（nullable MEDIUMTEXT） | `SHOW COLUMNS` 返回 0 行，列缺失 | ❌ 未完成 |
+| 2 | 提示词数据 | 应用 261425336093323264 写入 2482 字外 system | 列不存在，无法写入 | ❌ 未完成 |
+| 3 | Apollo `ai.agent.accessor.override.map` | 该 agent 键写入 platformType=2 + deepseek-flash + thinking | 已发布值仍为 `{}` | ❌ 未完成 |
+| 4 | Apollo `llm.gateway.application-prompt-formats` | 该 application 键写入 `SYSTEM_USER_FLAT` | 未配置 | ❌ 未完成 |
+| 5 | 代码 | 分支 `feature-xuban-dify-offline`（47b3dcb7）合入 release 并部署 | 仅存在于 feature 分支，未合入 release/master | ❌ 未完成 |
+
+已就绪项：`llm.gateway.api-key` 已发布且非空（不记录明文）；`domain`/`chat-path`/`default-model` 未配置但代码有默认值，不算阻塞。
+
+### 执行顺序（强依赖，不可调换）
+
+```
+1. DDL 工单    补齐 gateway_core_prompt 列（Mapper 无条件读该列，跳过会直接报错）
+      ↓
+2. 提示词 DML    写入素养旅程 2482 字外 system，回读校验 SHA256
+      ↓
+3. 代码发布      feature 分支合 release → 发镜像（必须先于配置切换）
+      ↓
+4. Apollo 发布   override.map 按 agent 键合并 + application-prompt-formats 按 application 键合并
+      ↓
+5. 逐项回读 + 真链路验证 → 5.1 观察无异常后再考虑扩大
+```
+
+顺序理由：DDL 必须最先（Mapper 无条件读列，代码先上会 NPE）；提示词必须在 Apollo 切换前（切了 platformType=2 但提示词为空会导致 system 为空）；Apollo 必须最后（是唯一真正的开关，写完即生效，是回滚的抓手）。
+
+### 各项材料与校验值
+
+| 步骤 | 材料文件 | 关键校验 |
+|---|---|---|
+| DDL | `01-schema.sql` | `ALTER TABLE ... ADD COLUMN gateway_core_prompt MEDIUMTEXT NULL`，列已存在则不重复 ADD |
+| 前置核对 | `00-precheck.sql` | 确认应用绑定唯一、列缺失、旧值为 NULL |
+| DML | `02-prompt-data.sql` | 十六进制写入 UTF-8 原文；事务内要求影响 1 行 + 目标哈希，否则 ROLLBACK |
+| 回读 | `04-postcheck.sql` | 期望恰好 1 行，`chars=2482`，`sha256=34bef27068183572d86519a72e49fa55bba3873947618f9ca0b0f8786fde0592` |
+| Apollo 覆盖 | `03-apollo-override-target.json` | agent `261425291830803456` → platformType 2、deepseek-flash、thinking.enabled、stream、omitMaxTokens |
+| Apollo 格式 | `03-apollo-format-patch.json` | application `261425336093323264` → `SYSTEM_USER_FLAT` |
+| 回滚 | `05-rollback.sql` + `05-rollback-apollo-instructions.json` | 先撤 Apollo 目标条目（按键，保留其他并发配置），再按哈希保护恢复 NULL；兼容列不删 |
+
+### 两个必须注意的口径
+
+- **Apollo 必须按键合并，不能整张 map 覆盖**：`override.map` 会持续被其他需求追加键，整张覆盖会误删别人的配置。发布前先读最新已发布值再合并。
+- **回滚顺序与代码回滚边界**：回滚要先撤 Apollo（把该 agent 键移除），业务即回落 platformType=1 走 Dify；代码回滚不会恢复 Apollo 值和已写入的提示词数据，也不会删除兼容列。旧路回退的前提是 Dify 应用/平台/凭据仍存在——本阶段不删旧应用。
+
+### 前置工作对老链路的影响（2026-12-01 代码核对）
+
+结论：**DDL 和提示词 DML 对老代码零影响；代码发布是真正改动，但已设计为按平台门控；Apollo 是唯一生效开关。**
+
+| 步骤 | 对老代码影响 | 依据 |
+|---|:-:|---|
+| ① DDL 加列 | **无** | 只加 nullable 列。老代码 `AiApplication` 实体无该字段，MyBatis-Plus 生成的 SELECT/INSERT 物理上不包含该列：老 SELECT 显式列出列名（多余列自动忽略），老 INSERT 不含该列（自动取 NULL） |
+| ② 提示词 DML | **无** | 只写 `gateway_core_prompt`，老代码从不读该列。老代码 `aiApplicationMapper.updateById()` 的 SQL 由实体字段生成，实体里没有该字段，**不可能把它冲成 NULL** |
+| ③ 代码发布 | **有改动，但门控** | 见下方 |
+| ④ Apollo 发布 | **仅目标 agent** | key 按 agent 编号，其他应用读不到该键，仍然走 DB 的 platformType |
+| ⑤ 回读验证 | 无 | 只读 |
+
+#### 代码发布的门控逻辑（`AiApplicationExecutor`）
+
+平台类型解析优先级：`命令级覆盖 > Apollo override.map > ai_agent.platform_type`
+
+- Apollo 为 `{}`、库值 platform_type=1 时 → `platformType=1` → 走 `generatePayload(..., null)`，与老代码完全同路径
+- 老方法签名全部保留，`DynamicPromptGenerator.buildSystemPrompt` 新增的覆盖参数传 null 时等价于原逻辑
+- 新增的 `generateGatewayPayload`、`context` 覆盖分支只在 `platformType==2` 时进入，其他 20+ 应用不会碰到
+
+#### 不配 Apollo 会发生什么（2026-12-01 三层验证）
+
+**结论：功能上完全等价于老链路，前提是 DDL 已完成。**
+
+| 层级 | 验证结果 |
+|---|---|
+| Apollo | `ai.agent.accessor.override.map` 已发布值 = `{}`；resolver 中 `overrideMap.isEmpty()` 直接返回 null |
+| 代码 | `resolvePlatformType` 三级回落到 DB 值；`Integer.valueOf(2).equals(platformType)` 不成立 → 走老分支 |
+| 数据库 | PROD `ai_agent` 逐条核对，**13/13 目标 agent 的 `platform_type` 均为 1** |
+
+因此：DDL + 代码发布 + 不配 Apollo = 全部应用继续走 Dify，业务无变化。这也正是"带开关发版"的标准形态——Apollo 是开关，不配就是永久停在老链路，随时可择期再配。
+
+**唯一硬前提：DDL 必须先执行。** 新代码的 `Base_Column_List` 包含 `gateway_core_prompt`，列不存在时任何读取 `ai_application` 的场景都会报 `Unknown column`，与 Apollo 配不配无关。只发代码不配 DDL = 全崩，不是"无影响"。
+
+#### 唯一真实的顺序风险
+
+**代码先上、DDL 后上会炸**：新代码的 `Base_Column_List` 包含 `gateway_core_prompt`，列不存在时报 `Unknown column 'gateway_core_prompt'`。这与"影响老代码"无关，是发布顺序问题——因此 DDL 必须排在代码发布之前，且 `01-schema.sql` 必须落实。
+
+#### 回归范围
+
+- DDL/DML 阶段：无需回归，老链路行为未变（生产可观察正常）
+- 代码发布后、Apollo 未发布前：**需要普通链路回归**（发版本身是全量替换），重点验证画像/摘要/SOP 等大流量场景正常
+- Apollo 发布后：只影响素养旅程一个应用，重点观察该应用 7d 约 3,252 次的调用是否正常
+
+### 未决项（上线前需确认，非阻塞）
+
+- 素养旅程 B 级风险：新提示词含 `resolvedRefundReasonList` 等字段，需确认下游消费方兼容。
+
 ## 生产调用量实查（2026-12-01）
 
 > **查询方法**：`ees_data.ai_application_call_task_result FORCE INDEX (idx_application_number)` 串行逐条查询（result 表约 2500 万行，比 task 表 4500 万行更轻）。task 表并发超时，改用 result 表；两表数量差距在个位数百分点，用于相对排序结论不变。  
