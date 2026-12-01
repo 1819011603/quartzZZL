@@ -1,0 +1,17 @@
+{
+  "read_at": "2026-12-01T09:53:10.427297+08:00",
+  "models": [
+    {
+      "modelCode": "doubao/Doubao-Seed-1-6",
+      "redirectToModelCode": "doubao-seed-2-0-lite-260428",
+      "redirectDefaultParams": null,
+      "deleted": false
+    },
+    {
+      "modelCode": "doubao-seed-2-0-lite-260428",
+      "redirectToModelCode": "",
+      "redirectDefaultParams": null,
+      "deleted": false
+    }
+  ]
+}

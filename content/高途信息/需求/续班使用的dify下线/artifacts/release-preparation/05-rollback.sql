@@ -1,0 +1,2 @@
+-- No prompt-data DML in this batch, hence no data-reversal SQL.
+-- Retain nullable gateway_core_prompt column on code rollback. DO NOT DROP COLUMN.

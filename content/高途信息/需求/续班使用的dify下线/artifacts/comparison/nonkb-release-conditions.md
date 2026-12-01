@@ -1,15 +1,16 @@
 # 13非知识库上线条件核对
 
-2026-11-30，只读本地既有证据；未修改生产、未调用生产推理、未重查配置。代码审计基准47b3dcb7。本报告完成的是条件核对，不是生产已就绪证明。
+## 当前有效状态（2026-12-01）
 
-## 证据时间与有效性
+本报告当前口径已覆盖此前 11 月 30 日历史快照：13/13 TEST 请求内隔离及下游/数据库回读已完成，Arthas strict 已恢复且 stop 后 8563 端口拒绝连接；这证明样本范围内旧模型访问器不可用时仍可走真实网关，不是全网断开 Dify。生产尚未执行 DDL、提示词数据、Apollo 覆盖、发布回读或生产推理，当前可直接开启 0 项。
 
-- expanded-scope/prod-enable.txt：student-data PROD/application七项Apollo快照。文件mtime 2026-11-23 19:21:44 +0800；正文无查询时间/releaseKey，所以这是落盘时间，不冒充服务端生效时间。renewal/refund模块map均{}，按既有语义未禁用；renewal实时true、T+N false。
-- expanded-scope/refund-prod-enable.txt：mtime 2026-11-23 19:22:13 +0800；预测change、async、task-fast均true；fuwu.refund.reason.realtime.switch未命中，不能当false。
-- expanded-scope/prod-ddl-check.txt明确查询时间2026-11-23：gateway_core_prompt列不存在。未找到后续生产加列证明；这是历史缺列证据，不断言11月30仍缺，也不得默认已补。
-- comparison/format-application-map.md日期2026-11-24，记录13应用/agent映射与格式。SOP生产应用号未给出，agent号已知，仍需补齐生产应用号才能设置应用格式（V2本身不依赖该格式覆盖）。
-- comparison/thinking-effective-alignment.md、thinking-related-verification.md：生产配置复制到TEST后的模型/thinking证据；正文无精确采集时间，不能标成当前生产实测。画像摘要开启、两分层关闭已明确，覆盖旧报告结论。
-- 本轮主Worker提供独立gateway apiKey非空的Arthas证明属于TEST Pod，已stop；不是PROD凭据证明。未发现可复用PROD gateway凭据独立来源/非空及生效版本证明，不读取或输出任何凭据。
+首批不再固定为服务 SOP。正在统计生产调用量后从 13 个非知识库场景选择低量候选；服务 SOP 的历史页面/V2证据仅作为候选材料，不构成最终选型。知识库四应用继续暂缓。
+
+生产前置按场景执行：Mapper 无条件读取 `gateway_core_prompt` 时，兼容 DDL 必须先于代码；再准备目标场景完整本地提示词/动态依赖，按 PROD agent 配置 `ai.agent.accessor.override.map` 及需要的 `llm.gateway.application-prompt-formats`，发布后逐项回读并验证真实链路。首批 SOP 材料的 `02-prompt-data.sql` 无 DML、format patch 为空增量，不得误写成需执行的 DML或整键覆盖；其他 12 项仍需各自数据与格式核对。
+
+生产模型基准已闭合：2026-12-01 09:53 只读确认服务 SOP 当前 model 为 `doubao-seed-2-0-lite-260428`，与已验收迁移基准一致；原 params `stop=[]`，新增 `json_object` 属结构约束差异，旧别名仍重定向同目标且无 `redirectDefaultParams`。不再将模型来源列为待确认。
+
+证据与发布准备：`artifacts/release-preparation/materials.md`、`requirements-and-scope.md`、`00-precheck.sql`~`05-rollback.sql`；TAPD story [1122531521001399615](https://www.tapd.cn/22531521/story/detail/1122531521001399615)，任务 [1122531521001399616](https://www.tapd.cn/22531521/task/detail/1122531521001399616)；青舟免测编排 [24636](https://qingzhou.baijia.com/#/publishArrangement/subPublishArrangement/publishPlan/detail?storyId=&pageNum=1&id=24636&action=edit) 已创建，包含 student-data 三部署、feature 分支提测、release 上线分支。免测创建不等于审批通过；回滚镜像仍须上线前按生产当前实例重新核对，计划默认回滚值不作为生产证据。
 
 ## 逐场景清单
 

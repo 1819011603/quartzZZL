@@ -1,0 +1,10 @@
+{
+  "time": "2026-12-01T09:50:13.183270+08:00",
+  "error": null,
+  "values": {
+    "AiSopAnalysisGenerator.departmentAiApplicationConfig": "{\n\"default\":\"服务SOP分析\"\n}",
+    "AiSopAnalysisGenerator.knowledgeBase": "{\n\"default\":\"tblxQolUnEQwMH6cQz4-viwpPPfcGxXKjlzaVRG\",\n\"高中\":\"tblTHPNFm9faTAkOw9N-viwXBjBHxyAvI94FlCn\",\n\"素养\":\"tblxQolUnEQwMH6cQz4-viwpPPfcGxXKjlzaVRG\",\n\"10013518\":\"tblTHPNFm9faTAkOw9N-viwXBjBHxyAvI94FlCn\"\n}",
+    "ai.agent.accessor.override.map": "{}",
+    "llm.gateway.application-prompt-formats": null
+  }
+}

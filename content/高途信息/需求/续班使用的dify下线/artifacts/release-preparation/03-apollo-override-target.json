@@ -1,0 +1,14 @@
+{
+  "256919048417231872": {
+    "name": "服务SOP分析",
+    "platformType": 2,
+    "model": "doubao-seed-2-0-lite-260428",
+    "params": {
+      "response_format": {
+        "type": "json_object"
+      },
+      "stream": true
+    },
+    "omitMaxTokens": true
+  }
+}

@@ -1,0 +1,8 @@
+[
+  {
+    "Table": "ai_application",
+    "Create Table": "CREATE TABLE `ai_application` (\n  `number` bigint(20) NOT NULL COMMENT '主键 雪花',\n  `name` varchar(255) NOT NULL COMMENT 'AI应用名称 全局唯一',\n  `version_name` varchar(255) NOT NULL COMMENT '应用版本',\n  `version_number` bigint(20) NOT NULL COMMENT '应用版本编号',\n  `ai_agent_number` bigint(20) NOT NULL COMMENT 'agent编号',\n  `prompt_regulation_type` int(11) NOT NULL DEFAULT '1' COMMENT '提示词调控方式 1正常',\n  `prompt_config_number` bigint(20) NOT NULL COMMENT '提示词配置编号',\n  `auto_use_current_version` tinyint(1) NOT NULL DEFAULT '0' COMMENT '自动使用最新版本',\n  `prompt_config_version_number` bigint(20) NOT NULL COMMENT '提示词版本编号',\n  `after_plugin_config` text COMMENT '后置处理器配置',\n  `retry_times` int(11) NOT NULL COMMENT '重试次数',\n  `create_account_id` bigint(20) DEFAULT NULL COMMENT '创建人id',\n  `isdel` tinyint(1) NOT NULL DEFAULT '0' COMMENT '0正常 1删除',\n  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',\n  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',\n  PRIMARY KEY (`number`),\n  KEY `idx_name` (`name`),\n  KEY `idx_version_name` (`version_name`),\n  KEY `idx_version_number` (`version_number`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='ai应用配置表'"
+  }
+]
+
+-- total_count: 1

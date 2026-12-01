@@ -1,0 +1,15 @@
+{
+  "read_at": "2026-12-01T09:53:10.427297+08:00",
+  "app_id": "spcAm3oupwKuWRMD8UV_3efa158f-2ee6-4b39-b9ca-a064c34310b2",
+  "name": "服务SOP分析",
+  "updated_at": 1789971957,
+  "model_config_id": null,
+  "model": {
+    "provider": "langgenius/openai_api_compatible/openai_api_compatible",
+    "name": "doubao-seed-2-0-lite-260428",
+    "mode": "chat",
+    "completion_params": {
+      "stop": []
+    }
+  }
+}

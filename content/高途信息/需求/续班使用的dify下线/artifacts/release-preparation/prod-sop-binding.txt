@@ -1,0 +1,13 @@
+[
+  {
+    "number": "256919189386740736",
+    "name": "服务SOP分析",
+    "ai_agent_number": "256919048417231872",
+    "prompt_config_number": "256919141614666752",
+    "prompt_config_version_number": "256919141614666753",
+    "auto_use_current_version": "1",
+    "isdel": "0"
+  }
+]
+
+-- total_count: 1

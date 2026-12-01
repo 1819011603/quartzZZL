@@ -1,0 +1,2 @@
+-- SOP V2: no INSERT/UPDATE required. Preserve existing prompt_config and dynamic metadata.
+-- Do not copy TEST prompt or add gateway_core_prompt content for this batch.

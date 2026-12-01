@@ -101,7 +101,7 @@ student-data 当前代码中，应用聊天凭据来自 `ai_agent.access_key`，
 仅针对历史知识库凭据来源的两个证据缺口（不是整批迁移仅剩事项）：历史生产 key 创建的所有者原始授权消息未找到；原始本机检索驱动的具体加载实现未保留在当前限定证据中。没有在途部署、Arthas watch 或待完成业务调用。本轮未读取明文凭据、未修改生产或 TEST 配置、未重复调用接口。
 
 
-详见[非知识库场景上线建议](artifacts/comparison/non-kb-readiness-2026-11-30.md)：服务SOP为生产前置完成后的首选；本批已有样本范围的旧访问器不可用验证，局部隔离实测已通过，生产前置尚未完成，不能直接开启。知识库场景继续待办。
+详见[非知识库场景上线建议](artifacts/comparison/non-kb-readiness-2026-11-30.md)：首批场景待生产调用量统计后从非知识库候选中选择；服务SOP仅为候选。本批已有样本范围的旧访问器不可用验证，局部隔离实测已通过，生产前置尚未完成，不能直接开启。知识库场景继续待办。
 
 ## 前序运行前提（隔离结论以最终结果为准）
 
@@ -121,13 +121,13 @@ TEST Pod `student-data-64fb9795f8-l59hj` 的只读运行时网关为 `https://te
 
 SOP 补全 context 样本 trace 4af27f81-55d0-4217-a9a1-1d16a938356b.0.3 已取得同 trace、service=litellm 的真实 Chat_completion request/Stream response：system 1275 字符、user 26086 字符，usage 16737 tokens；模型 doubao-seed-2-0-lite-260428，stream=true、response_format=json_object、finish_reason=stop，返回 10 项。证据：artifacts/comparison/nonkb-sop-complete-trace-review.md 及 nonkb-sop-complete-trace-evidence/。127 span 中返回 110、错误 0；只能证明已观察缺字段异常消除，不将空数据视为业务完整。该 trace 的 student-data 精确 Pod/commit 未独立确认，47b3dcb7 仍仅为既有部署证据。
 
-上线条件按更新后的 tasks.md、verify.md 与逐场景 coverage 契约执行：13项局部隔离实测及落值已回读；仍须补齐生产表结构、完整提示词、应用格式及 agent 覆盖并回读，最终由所有者决定生产切换。13项局部隔离实测已通过；SOP为完成生产前置后的首选，当前生产不能直接开启。本次仅同步文档，未修改生产或 TEST 配置。
+上线条件按更新后的 tasks.md、verify.md 与逐场景 coverage 契约执行：13项局部隔离实测及落值已回读；仍须补齐生产表结构、完整提示词、应用格式及 agent 覆盖并回读，最终由所有者决定生产切换。13项局部隔离实测已通过；首批待生产调用量统计，当前生产不能直接开启。本次仅同步文档，未修改生产或 TEST 配置。
 
 ## 最终13项隔离结果（2026-11-30）
 
 13/13 非知识库场景已完成 TEST 同 JVM 请求内隔离实测：局部 Executor/Router 的旧平台访问器不可用，13 项均去除显式 platformType 覆盖，真实 DB/Apollo、动态取数与网关依赖保留，逐项关联 LiteLLM 请求、响应和 usage。平台1/null/999负对照拒绝执行。不是全网断开 Dify，也未删除旧应用；插件直接 HTTP、Retriever、网关内部路由不由此机制阻断。
 
-推荐完成生产兼容 DDL、gateway_core_prompt 提示词数据及逐应用模型/thinking/格式/平台覆盖并回读后，优先开启服务 SOP；当前生产可直接开启为 0 项，不代表原业务关闭。知识库暂缓。SOP 隔离样本为 V2 显式 prompt，页面自动取数是另一独立证据；不外推全场景输出质量或历史 messages 恒等。摘要旧请求关联缺口保留，不作为本次独立新摘要测试失败。
+推荐完成对应场景的生产兼容DDL、提示词数据及逐应用模型/thinking/格式/平台覆盖并回读后，再按调用量选择首批场景；服务SOP仅为候选；当前生产可直接开启为 0 项，不代表原业务关闭。知识库暂缓。SOP 隔离样本为 V2 显式 prompt，页面自动取数是另一独立证据；不外推全场景输出质量或历史 messages 恒等。摘要旧请求关联缺口保留，不作为本次独立新摘要测试失败。
 
 逐场景结果、trace、usage及清理最终状态见 artifacts/comparison/nonkb-isolation-results.md / .json；最终上线建议见 artifacts/comparison/non-kb-readiness-2026-11-30.md。最终数据库与清理回读已完成：TEST ees_data 的13个唯一entryKey各有1条任务及1条结果，13项应用绑定一致，call_status=1、result_type=1、isdel=0。Arthas strict已恢复true，stop后独立Pod exec确认8563 Connection refused，无在途操作。证据：artifacts/comparison/nonkb-isolation-evidence/db-verification.json、db-readback*.json、arthas-stop-readback.txt。
 
