@@ -1,13 +1,13 @@
 ---
 title: 续班使用的dify下线
 aliases: [续班dify下线, 退费dify下线]
-status: 开发中
+status: 已上线（Apollo 开关未开，仍走老链路）
 owner: zhangzeling
 branches:
   - student-data:feature-xuban-dify-offline
 repos:
   - student-data
-updated: 2026-11-25
+updated: 2026-12-01
 tags: [需求]
 ---
 
@@ -115,9 +115,41 @@ student-data 当前代码中，应用聊天凭据来自 `ai_agent.access_key`，
 | 2 | 提示词数据（首批） | 应用 261425336093323264 写入 2482 字外 system | 工单 **149273 已提交**，待审批执行；该应用当前仍为 NULL | ⏳ 待审批 |
 | 3 | Apollo `ai.agent.accessor.override.map` | 保持 `{}` | 已发布值 `{}` | ✅ 符合口径 |
 | 4 | Apollo `llm.gateway.application-prompt-formats` | 保持未配置 | 未配置 | ✅ 符合口径 |
-| 5 | 代码 | 分支并入 release 并部署 | 已推送 `cb39cb11d`（含 merge origin/release），**尚未合入 release**；MR !1796 AICR 有 1 个 blocking | ❌ 未完成 |
+| 5 | 代码 | 分支并入 release 并部署 | 已合入 release `101393140`，全量发布到 prod（student-data prod/prod-1、student-data-dws、student-data-gps） | ✅ 完成 |
 
 已就绪项：`llm.gateway.api-key` 已发布且非空（不记录明文）；`domain`/`chat-path`/`default-model` 未配置但代码有默认值，不算阻塞。
+
+### 上线执行记录：已做 / 待办（2026-12-01）
+
+#### 已做（均已读回验证）
+
+| 项 | 结果 | 证据 |
+|---|---|---|
+| 代码合入 release | `feature-xuban-dify-offline` 已并入 release，merge 提交 `101393140` | `git log origin/release` |
+| 合并 master | `7df90a42a Merge branch 'cd-delivery-10139314-1375457' into 'master'`，其父含 `101393140` | `git log origin/master` |
+| 后端覆盖率卡点 | 行覆盖 **80.19%（336/419）**、分支 61.44%（145/236），阈值 70，强卡全通过 | ccmId **43725**，result_number 8000 |
+| 集成镜像 | `release-10139314-20261201153222`（student-data）、`…153237`（dws）、`…153707`（gps），commit `101393140` | `imageBuildRecord.status=2` |
+| test 主泳道 | 三服务均发布并跑到新镜像 `eureka=UP` | `getServicePods(test)` |
+| prod 灰度 | 4 条灰度流水线：student-data `1375457`(14)/`1375458`(100)、dws `1375456`、gps `1375454`，部署记录 `status=17` | `deployRecordList` |
+| prod 全量 | 三服务全量受理（`code=200`）；student-data prod-1 补发 `data=1784086` | `serviceDeploy` 回包 |
+| 发布后 pod 就绪 | student-data prod 18/18 eureka UP、prod-1 2/2 Running（该泳道无 eureka）；dws 16/16 UP；gps 9/9 UP | `getServicePods(prod)` |
+| DDL 前置 | `ees_data.ai_application.gateway_core_prompt` 存在（`mediumtext NULL`） | `information_schema.columns` |
+| Apollo 开关 | `ai.agent.accessor.override.map` 已发布值 `{}`；`llm.gateway.application-prompt-formats` 未配置 | `apollo_get_key` PROD |
+| 链路现状 | `ees_data.ai_agent` 中 `platform_type=1` 共 **18** 个（走 Dify 老链路），`platform_type=2` 共 **1** 个（`LLM网关-claude-sonnet-5`，历史既有，与本开关无关） | `GROUP BY platform_type` |
+| 线上报错核验 | 发布后无任何 `dify/gateway/llm/agent` 相关报错；窗口内仅 1 条新镜像 readiness 探测 WARN + 19 条旧镜像 `RenewalLevelDownNotifyService 发送失败`（滚动前） | `get_log_v2` prod error |
+| 提示词数据（首批 8 个应用） | 工单 149273 **已执行**：8 个应用 `gateway_core_prompt` 全部非空；目标应用 `261425336093323264`（退费旅程分析(素养学部)）= **2482 字**，更新于 14:16 | `ees_data.ai_application` 实查 |
+
+**口径确认：Apollo 为空 `{}` → 解析链路为 `命令级覆盖 > Apollo override.map > ai_agent.platform_type`，命中 DB 的 `platform_type=1` → 走 Dify 老链路，本次发布没有打开任何新链路。**
+
+#### 待办（只剩 3 项，且都不是「代码/配置没做完」）
+
+| # | 事项 | 为什么还没做 | 触发条件 |
+|:-:|---|---|---|
+| 1 | Apollo 切换（`override.map` 按 agent 键合并 + `application-prompt-formats` 按 application 键合并） | **口径就是现在不开**：Apollo 是唯一生效开关，保持 `{}` 即永久停在老链路，属择期动作 | 业务方确认切换时间；切换前先复核下面第 2 项 |
+| 2 | 其余 7 个应用提示词内容复核（现用 10-27 归档快照） | 只有切到 `platform_type=2` 才会被读取，当前为空配置下不参与线上 | 第 1 项切换之前 |
+| 3 | 业务回归：画像 / 摘要 / SOP 等大流量场景、以及 `platform_type=2` 的 `LLM网关-claude-sonnet-5` | 需要真实业务流量或业务方触发；发布后窗口内 app 日志没有相关调用样本，无法据此判定 | 有流量后（或业务方验收时） |
+
+已闭环、不再是待办：DDL 列 ✅、提示词 DML ✅、代码发布 ✅、合并 master ✅、开关口径 ✅、线上无相关报错 ✅。
 
 ### 后端代码覆盖率卡点：不是卡死，是「泳道分支不匹配」（2026-12-01 实查）
 
