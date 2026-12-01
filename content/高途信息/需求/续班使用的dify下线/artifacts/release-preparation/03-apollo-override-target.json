@@ -1,13 +1,13 @@
 {
-  "256919048417231872": {
-    "name": "服务SOP分析",
+  "261425291830803456": {
+    "name": "退费旅程分析(素养学部)",
     "platformType": 2,
-    "model": "doubao-seed-2-0-lite-260428",
+    "model": "deepseek-flash",
     "params": {
-      "response_format": {
-        "type": "json_object"
-      },
-      "stream": true
+      "stream": true,
+      "thinking": {
+        "type": "enabled"
+      }
     },
     "omitMaxTokens": true
   }

@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": {
+    "document": {
+      "document_id": "USkTdOfPkoD7pcxbBlGcLqUGnnb",
+      "revision_id": 4,
+      "url": "https://gaotuedu.feishu.cn/docx/USkTdOfPkoD7pcxbBlGcLqUGnnb"
+    }
+  },
+  "_notice": {
+    "update": {
+      "command": "lark-cli update",
+      "current": "1.0.70",
+      "latest": "1.0.100",
+      "message": "lark-cli 1.0.100 available, current 1.0.70, run: lark-cli update"
+    }
+  }
+}

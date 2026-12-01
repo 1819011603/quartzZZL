@@ -1,5 +1,39 @@
 {
-  "tapd": {"storyId":"1122531521001399615","storyUrl":"https://www.tapd.cn/22531521/story/detail/1122531521001399615","taskId":"1122531521001399616","taskUrl":"https://www.tapd.cn/22531521/task/detail/1122531521001399616","reviewTime":"2026-12-01"},
-  "releasePlan": {"id":24636,"url":"https://qingzhou.baijia.com/#/publishArrangement/subPublishArrangement/publishPlan/detail?storyId=&pageNum=1&id=24636&action=edit","name":"【Dify迁移】续班首批服务SOP-final","isNeedTest":0,"env":"test-gtbg-dev-1","services":["baijia.gaotu.Business.operation-workbench.student-data","baijia.gaotu.Business.counseling-workbench.student-data-dws","baijia.gt.jiaoyan.ees-be.student-data-gps"],"submitBranch":"feature-xuban-dify-offline","onlineBranch":"release","selection":"首批场景待生产调用量统计；不将SOP固定为首批"},
-  "status":"免测编排已创建，未审批、未执行生产发布；回滚镜像需上线前按生产当前实例重新核对"
+  "tapd": {
+    "storyId": "1122531521001399615",
+    "storyUrl": "https://www.tapd.cn/22531521/story/detail/1122531521001399615",
+    "taskId": "1122531521001399616",
+    "taskUrl": "https://www.tapd.cn/22531521/task/detail/1122531521001399616",
+    "reviewTime": "2026-12-01"
+  },
+  "releasePlan": {
+    "id": 24636,
+    "url": "https://qingzhou.baijia.com/#/publishArrangement/subPublishArrangement/publishPlan/detail?storyId=&pageNum=1&id=24636&action=edit",
+    "name": "【Dify迁移】首批素养学部退费旅程分析",
+    "isNeedTest": 0,
+    "env": "test-gtbg-dev-1",
+    "services": [
+      "baijia.gaotu.Business.operation-workbench.student-data",
+      "baijia.gaotu.Business.counseling-workbench.student-data-dws",
+      "baijia.gt.jiaoyan.ees-be.student-data-gps"
+    ],
+    "submitBranch": "feature-xuban-dify-offline",
+    "onlineBranch": "release",
+    "selection": "首批确定：退费旅程分析（素养学部）；PROD application=261425336093323264, agent=261425291830803456",
+    "materialsStatus": "最终素养旅程材料已合流，方案回读一致",
+    "changeSolution": "已在24636登记首批素养旅程对象、外system DML/SYSTEM_USER_FLAT、仅目标agent平台补丁及目标application格式；回滚需按生产当前实例核对",
+    "rollbackEvidence": "2026-12-01 10:08生产Pod及Deployment一致，已登记并回读，见rollback-plan-readback.json",
+    "stepInControlEnv": "test",
+    "stepOutControlEnv": "test-gtbg-dev-1"
+  },
+  "status": "已创建并回读TAPD、免测计划、关联上线方案；生产未执行",
+  "wikiChild": {
+    "status": "not_required",
+    "reason": "主Worker决定链接关联独立文档"
+  },
+  "releaseDocument": {
+    "url": "https://gaotuedu.feishu.cn/docx/USkTdOfPkoD7pcxbBlGcLqUGnnb",
+    "revision": 4,
+    "relationship": "独立文档双向链接，非Wiki子节点"
+  }
 }

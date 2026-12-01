@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "releasePlanId": 24636,
+  "releasePlanName": "【Dify迁移】首批素养学部退费旅程分析",
+  "detailUrl": "https://qingzhou.baijia.com/#/publishArrangement/subPublishArrangement/publishPlan/detail?storyId=&pageNum=1&id=24636&action=edit",
+  "unitName": "续班使用的Dify下线",
+  "before": [
+    {
+      "serviceCode": "baijia.gaotu.Business.operation-workbench.student-data",
+      "onlineRank": 1,
+      "submitBranch": "feature-xuban-dify-offline",
+      "onlineBranch": "release"
+    },
+    {
+      "serviceCode": "baijia.gaotu.Business.counseling-workbench.student-data-dws",
+      "onlineRank": 2,
+      "submitBranch": "feature-xuban-dify-offline",
+      "onlineBranch": "release"
+    },
+    {
+      "serviceCode": "baijia.gt.jiaoyan.ees-be.student-data-gps",
+      "onlineRank": 3,
+      "submitBranch": "feature-xuban-dify-offline",
+      "onlineBranch": "release"
+    }
+  ],
+  "after": [
+    {
+      "serviceCode": "baijia.gaotu.Business.operation-workbench.student-data",
+      "onlineRank": 1,
+      "submitBranch": "feature-xuban-dify-offline",
+      "onlineBranch": "release",
+      "crReviewers": "hanzhuang"
+    },
+    {
+      "serviceCode": "baijia.gaotu.Business.counseling-workbench.student-data-dws",
+      "onlineRank": 2,
+      "submitBranch": "feature-xuban-dify-offline",
+      "onlineBranch": "release",
+      "crReviewers": "hanzhuang"
+    },
+    {
+      "serviceCode": "baijia.gt.jiaoyan.ees-be.student-data-gps",
+      "onlineRank": 3,
+      "submitBranch": "feature-xuban-dify-offline",
+      "onlineBranch": "release",
+      "crReviewers": "hanzhuang"
+    }
+  ],
+  "added": [],
+  "removed": [],
+  "changeSolutionWritten": true,
+  "dryRun": true,
+  "nextAction": "confirm: 经用户确认后带 confirm=true 重跑才会真正写入青舟"
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "modelCode": "deepseek-v4-flash-0731",
+    "redirectToModelCode": "deepseek-flash",
+    "redirectDefaultParams": null,
+    "deleted": false
+  },
+  {
+    "modelCode": "deepseek-flash",
+    "redirectToModelCode": "",
+    "redirectDefaultParams": null,
+    "deleted": false
+  }
+]

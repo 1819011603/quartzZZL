@@ -1,0 +1,13 @@
+{
+  "current_sha256": "34bef27068183572d86519a72e49fa55bba3873947618f9ca0b0f8786fde0592",
+  "historical_prod_prompt_equal": true,
+  "tested_old_system_equal_current_plus_newline": true,
+  "tested_old_model": "deepseek-flash",
+  "tested_new_model": "deepseek-flash",
+  "old_thinking": {
+    "type": "enabled"
+  },
+  "new_thinking": {
+    "type": "enabled"
+  }
+}

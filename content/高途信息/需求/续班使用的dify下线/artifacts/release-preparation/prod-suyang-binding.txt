@@ -1,0 +1,13 @@
+[
+  {
+    "number": "261425336093323264",
+    "name": "退费旅程分析(素养学部)",
+    "ai_agent_number": "261425291830803456",
+    "prompt_config_number": "256995455496404992",
+    "prompt_config_version_number": "256995455496404993",
+    "auto_use_current_version": "1",
+    "isdel": "0"
+  }
+]
+
+-- total_count: 1

@@ -1,0 +1,485 @@
+{
+  "read_at": "2026-12-01T10:08:28.247962+08:00",
+  "source": "getServicePods environment=prod",
+  "services": [
+    {
+      "serviceCode": "baijia.gaotu.Business.operation-workbench.student-data",
+      "query_environment": "prod",
+      "groups": [
+        {
+          "namespace": "prod-1",
+          "pod_count": 2
+        },
+        {
+          "namespace": "prod",
+          "pod_count": 18
+        }
+      ],
+      "pods": [
+        {
+          "namespace": "prod-1",
+          "podName": "student-data-5479d67b94-rlg5w",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "createTime": 1796051808000
+        },
+        {
+          "namespace": "prod-1",
+          "podName": "student-data-5479d67b94-zsk75",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "createTime": 1796052009000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-5nrkz",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796051958000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-7fqgl",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796051958000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-86lj5",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796051958000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-bsqxc",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796051958000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-nwrhj",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796051958000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-pdcck",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796051958000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-psgh8",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796051958000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-v95xh",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796051958000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-zktrx",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796051958000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-2drjt",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796052096000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-6dd2n",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796052096000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-pd529",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796052096000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-d5d6m",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796052098000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-2cpsj",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796052099000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-bnp28",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796052099000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-dxssl",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796052099000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-b8p62",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796052100000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-775c5c4847-h7xz4",
+          "imageName": "release-fa10d604-20261130231258",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796052101000
+        }
+      ]
+    },
+    {
+      "serviceCode": "baijia.gaotu.Business.counseling-workbench.student-data-dws",
+      "query_environment": "prod",
+      "groups": [
+        {
+          "namespace": "prod",
+          "pod_count": 16
+        }
+      ],
+      "pods": [
+        {
+          "namespace": "prod",
+          "podName": "student-data-dws-9449b88fc-7tvz8",
+          "imageName": "release-5ac13dfb-20261130215842",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796047900000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-dws-9449b88fc-d6bnx",
+          "imageName": "release-5ac13dfb-20261130215842",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796047900000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-dws-9449b88fc-d7cdn",
+          "imageName": "release-5ac13dfb-20261130215842",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796047900000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-dws-9449b88fc-kt2sc",
+          "imageName": "release-5ac13dfb-20261130215842",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796047900000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-dws-9449b88fc-nmwc7",
+          "imageName": "release-5ac13dfb-20261130215842",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796047900000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-dws-9449b88fc-plj6h",
+          "imageName": "release-5ac13dfb-20261130215842",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796047900000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-dws-9449b88fc-r9qrt",
+          "imageName": "release-5ac13dfb-20261130215842",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796047900000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-dws-9449b88fc-w8mrq",
+          "imageName": "release-5ac13dfb-20261130215842",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796047900000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-dws-9449b88fc-gxm7s",
+          "imageName": "release-5ac13dfb-20261130215842",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796048045000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-dws-9449b88fc-mgxd2",
+          "imageName": "release-5ac13dfb-20261130215842",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796048047000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-dws-9449b88fc-cx7hz",
+          "imageName": "release-5ac13dfb-20261130215842",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796048048000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-dws-9449b88fc-dsvcg",
+          "imageName": "release-5ac13dfb-20261130215842",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796048050000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-dws-9449b88fc-sl9zn",
+          "imageName": "release-5ac13dfb-20261130215842",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796048051000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-dws-9449b88fc-8g488",
+          "imageName": "release-5ac13dfb-20261130215842",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796048052000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-dws-9449b88fc-cfpf8",
+          "imageName": "release-5ac13dfb-20261130215842",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796048053000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-dws-9449b88fc-f8bps",
+          "imageName": "release-5ac13dfb-20261130215842",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796048053000
+        }
+      ]
+    },
+    {
+      "serviceCode": "baijia.gt.jiaoyan.ees-be.student-data-gps",
+      "query_environment": "prod",
+      "groups": [
+        {
+          "namespace": "prod",
+          "pod_count": 3
+        }
+      ],
+      "pods": [
+        {
+          "namespace": "prod",
+          "podName": "student-data-gps-6df6759c96-fs5pc",
+          "imageName": "release-fa10d604-20261201091237",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796088561000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-gps-6df6759c96-nnsbs",
+          "imageName": "release-fa10d604-20261201091237",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796088708000
+        },
+        {
+          "namespace": "prod",
+          "podName": "student-data-gps-6df6759c96-x8bqb",
+          "imageName": "release-fa10d604-20261201091237",
+          "status": "Running",
+          "eurekaStatus": "UP",
+          "createTime": 1796088843000
+        }
+      ]
+    }
+  ],
+  "deployment_readback": [
+    {
+      "serviceCode": "baijia.gaotu.Business.operation-workbench.student-data",
+      "namespace": "prod",
+      "code": 200,
+      "deployments": [
+        {
+          "name": "student-data",
+          "namespace": "prod",
+          "mainImage": "release-fa10d604-20261130231258"
+        }
+      ]
+    },
+    {
+      "serviceCode": "baijia.gaotu.Business.operation-workbench.student-data",
+      "namespace": "prod-1",
+      "code": 200,
+      "deployments": [
+        {
+          "name": "student-data",
+          "namespace": "prod-1",
+          "mainImage": "release-fa10d604-20261130231258"
+        }
+      ]
+    },
+    {
+      "serviceCode": "baijia.gaotu.Business.counseling-workbench.student-data-dws",
+      "namespace": "prod",
+      "code": 200,
+      "deployments": [
+        {
+          "name": "student-data-dws",
+          "namespace": "prod",
+          "mainImage": "release-5ac13dfb-20261130215842"
+        }
+      ]
+    },
+    {
+      "serviceCode": "baijia.gaotu.Business.counseling-workbench.student-data-dws",
+      "namespace": "prod-1",
+      "code": 200,
+      "deployments": []
+    },
+    {
+      "serviceCode": "baijia.gt.jiaoyan.ees-be.student-data-gps",
+      "namespace": "prod",
+      "code": 200,
+      "deployments": [
+        {
+          "name": "student-data-gps",
+          "namespace": "prod",
+          "mainImage": "release-fa10d604-20261201091237"
+        }
+      ]
+    },
+    {
+      "serviceCode": "baijia.gt.jiaoyan.ees-be.student-data-gps",
+      "namespace": "prod-1",
+      "code": 200,
+      "deployments": []
+    }
+  ],
+  "deployment_read_at": "2026-12-01T10:08:41.905969+08:00",
+  "registration_candidates": [
+    {
+      "serviceCode": "baijia.gaotu.Business.operation-workbench.student-data",
+      "namespace": "prod",
+      "pod_count": 18,
+      "image_tags": [
+        "release-fa10d604-20261130231258"
+      ],
+      "main_images": [
+        "release-fa10d604-20261130231258"
+      ],
+      "consistent": true
+    },
+    {
+      "serviceCode": "baijia.gaotu.Business.operation-workbench.student-data",
+      "namespace": "prod-1",
+      "pod_count": 2,
+      "image_tags": [
+        "release-fa10d604-20261130231258"
+      ],
+      "main_images": [
+        "release-fa10d604-20261130231258"
+      ],
+      "consistent": true
+    },
+    {
+      "serviceCode": "baijia.gaotu.Business.counseling-workbench.student-data-dws",
+      "namespace": "prod",
+      "pod_count": 16,
+      "image_tags": [
+        "release-5ac13dfb-20261130215842"
+      ],
+      "main_images": [
+        "release-5ac13dfb-20261130215842"
+      ],
+      "consistent": true
+    },
+    {
+      "serviceCode": "baijia.gaotu.Business.counseling-workbench.student-data-dws",
+      "namespace": "prod-1",
+      "pod_count": 0,
+      "image_tags": [],
+      "main_images": [],
+      "consistent": true
+    },
+    {
+      "serviceCode": "baijia.gt.jiaoyan.ees-be.student-data-gps",
+      "namespace": "prod",
+      "pod_count": 3,
+      "image_tags": [
+        "release-fa10d604-20261201091237"
+      ],
+      "main_images": [
+        "release-fa10d604-20261201091237"
+      ],
+      "consistent": true
+    },
+    {
+      "serviceCode": "baijia.gt.jiaoyan.ees-be.student-data-gps",
+      "namespace": "prod-1",
+      "pod_count": 0,
+      "image_tags": [],
+      "main_images": [],
+      "consistent": true
+    }
+  ]
+}

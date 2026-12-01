@@ -1,0 +1,8 @@
+[
+  {
+    "Table": "ai_application_call_task_result",
+    "Create Table": "CREATE TABLE `ai_application_call_task_result` (\n  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键 自增',\n  `entry_key` varchar(256) NOT NULL COMMENT '调用句柄 全局唯一',\n  `application_number` bigint(20) NOT NULL COMMENT '应用编号',\n  `application_version_number` bigint(20) NOT NULL COMMENT '应用版本编号',\n  `call_status` int(11) NOT NULL COMMENT '调用状态 0未调用 1成功 2失败',\n  `result_type` int(11) DEFAULT NULL COMMENT '0未调用 1成功 2生成actualQuery失败 3访问大模型失败 4后置校验失败',\n  `actual_query` mediumtext COMMENT '实际给agent的提示词',\n  `result` text COMMENT '返回结果',\n  `isdel` tinyint(1) NOT NULL DEFAULT '0' COMMENT '0正常 1删除',\n  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',\n  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `unq_entry_key` (`entry_key`),\n  KEY `idx_application_number` (`application_number`),\n  KEY `idx_application_version_number` (`application_version_number`)\n) ENGINE=InnoDB AUTO_INCREMENT=83351430 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='ai应用调用记录结果表'"
+  }
+]
+
+-- total_count: 1

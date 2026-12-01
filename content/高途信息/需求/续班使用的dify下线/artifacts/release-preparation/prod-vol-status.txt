@@ -1,0 +1,226 @@
+[
+  {
+    "application_number": "261424650482886656",
+    "call_status": "1",
+    "rows_7d": "39748",
+    "latest": "2026-11-30 23:53:29"
+  },
+  {
+    "application_number": "256923739884667904",
+    "call_status": "1",
+    "rows_7d": "137196",
+    "latest": "2026-11-30 23:58:31"
+  },
+  {
+    "application_number": "256995860148134912",
+    "call_status": "1",
+    "rows_7d": "48767",
+    "latest": "2026-11-30 23:57:01"
+  },
+  {
+    "application_number": "256923816171717632",
+    "call_status": "1",
+    "rows_7d": "187309",
+    "latest": "2026-11-30 23:57:51"
+  },
+  {
+    "application_number": "256919247659254784",
+    "call_status": "1",
+    "rows_7d": "72707",
+    "latest": "2026-11-30 23:57:44"
+  },
+  {
+    "application_number": "256995936629163008",
+    "call_status": "1",
+    "rows_7d": "53400",
+    "latest": "2026-11-30 23:57:12"
+  },
+  {
+    "application_number": "256995990719977472",
+    "call_status": "1",
+    "rows_7d": "53526",
+    "latest": "2026-11-30 23:57:39"
+  },
+  {
+    "application_number": "261425336093323264",
+    "call_status": "1",
+    "rows_7d": "3224",
+    "latest": "2026-11-30 22:52:20"
+  },
+  {
+    "application_number": "261425205028651008",
+    "call_status": "1",
+    "rows_7d": "31250",
+    "latest": "2026-11-30 23:52:33"
+  },
+  {
+    "application_number": "261425035474903040",
+    "call_status": "1",
+    "rows_7d": "39696",
+    "latest": "2026-11-30 23:52:52"
+  },
+  {
+    "application_number": "288169360792524800",
+    "call_status": "1",
+    "rows_7d": "9494",
+    "latest": "2026-11-30 22:57:41"
+  },
+  {
+    "application_number": "288169360313290752",
+    "call_status": "1",
+    "rows_7d": "4818",
+    "latest": "2026-11-30 22:57:41"
+  },
+  {
+    "application_number": "261424803504732160",
+    "call_status": "1",
+    "rows_7d": "6082",
+    "latest": "2026-11-30 23:25:18"
+  },
+  {
+    "application_number": "256995767298823168",
+    "call_status": "1",
+    "rows_7d": "5537",
+    "latest": "2026-11-30 23:35:19"
+  },
+  {
+    "application_number": "256996044560210944",
+    "call_status": "1",
+    "rows_7d": "3506",
+    "latest": "2026-11-30 23:36:02"
+  },
+  {
+    "application_number": "256919189386740736",
+    "call_status": "1",
+    "rows_7d": "212937",
+    "latest": "2026-11-30 23:59:45"
+  },
+  {
+    "application_number": "261424650482886656",
+    "call_status": "0",
+    "rows_7d": "13",
+    "latest": "2026-11-29 22:50:19"
+  },
+  {
+    "application_number": "256995990719977472",
+    "call_status": "0",
+    "rows_7d": "22",
+    "latest": "2026-11-30 22:18:33"
+  },
+  {
+    "application_number": "256919189386740736",
+    "call_status": "2",
+    "rows_7d": "7054",
+    "latest": "2026-11-30 23:59:57"
+  },
+  {
+    "application_number": "256919247659254784",
+    "call_status": "0",
+    "rows_7d": "142",
+    "latest": "2026-11-30 22:18:22"
+  },
+  {
+    "application_number": "256919189386740736",
+    "call_status": "0",
+    "rows_7d": "341",
+    "latest": "2026-11-30 23:25:24"
+  },
+  {
+    "application_number": "256923739884667904",
+    "call_status": "2",
+    "rows_7d": "2",
+    "latest": "2026-11-27 19:20:18"
+  },
+  {
+    "application_number": "261424803504732160",
+    "call_status": "2",
+    "rows_7d": "1",
+    "latest": "2026-11-27 18:36:22"
+  },
+  {
+    "application_number": "256919247659254784",
+    "call_status": "2",
+    "rows_7d": "2",
+    "latest": "2026-11-29 07:31:05"
+  },
+  {
+    "application_number": "288169360313290752",
+    "call_status": "0",
+    "rows_7d": "9",
+    "latest": "2026-11-28 21:11:08"
+  },
+  {
+    "application_number": "256923739884667904",
+    "call_status": "0",
+    "rows_7d": "59",
+    "latest": "2026-11-30 22:18:17"
+  },
+  {
+    "application_number": "256995936629163008",
+    "call_status": "0",
+    "rows_7d": "45",
+    "latest": "2026-11-30 22:18:23"
+  },
+  {
+    "application_number": "256923816171717632",
+    "call_status": "0",
+    "rows_7d": "89",
+    "latest": "2026-11-30 22:18:22"
+  },
+  {
+    "application_number": "261425035474903040",
+    "call_status": "2",
+    "rows_7d": "15",
+    "latest": "2026-11-27 21:48:56"
+  },
+  {
+    "application_number": "261425035474903040",
+    "call_status": "0",
+    "rows_7d": "20",
+    "latest": "2026-11-30 23:25:14"
+  },
+  {
+    "application_number": "261425205028651008",
+    "call_status": "0",
+    "rows_7d": "9",
+    "latest": "2026-11-29 23:20:39"
+  },
+  {
+    "application_number": "288169360792524800",
+    "call_status": "0",
+    "rows_7d": "14",
+    "latest": "2026-11-28 21:11:08"
+  },
+  {
+    "application_number": "256995860148134912",
+    "call_status": "0",
+    "rows_7d": "82",
+    "latest": "2026-11-29 23:43:35"
+  },
+  {
+    "application_number": "256923816171717632",
+    "call_status": "2",
+    "rows_7d": "2",
+    "latest": "2026-11-30 07:21:14"
+  },
+  {
+    "application_number": "261425205028651008",
+    "call_status": "2",
+    "rows_7d": "18",
+    "latest": "2026-11-29 14:17:00"
+  },
+  {
+    "application_number": "256995767298823168",
+    "call_status": "0",
+    "rows_7d": "1",
+    "latest": "2026-11-29 15:16:25"
+  },
+  {
+    "application_number": "261424803504732160",
+    "call_status": "0",
+    "rows_7d": "1",
+    "latest": "2026-11-30 22:15:55"
+  }
+]
+
+-- total_count: 37

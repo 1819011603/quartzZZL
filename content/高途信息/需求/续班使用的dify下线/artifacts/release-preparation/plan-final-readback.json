@@ -1,0 +1,34 @@
+{
+  "id": 24636,
+  "releasePlanName": "【Dify迁移】首批素养学部退费旅程分析",
+  "isNeedTest": 0,
+  "releasePlanStep": 2,
+  "stepInControlEnv": "test",
+  "stepOutControlEnv": "test-gtbg-dev-1",
+  "changeSolutionList": [
+    {
+      "changeDesc": "首批仅素养退费旅程：application261425336093323264，agent261425291830803456。先兼容DDL，再2482字外system DML（SHA256 34bef27068183572d86519a72e49fa55bba3873947618f9ca0b0f8786fde0592），再兼容代码，再按目标键合并平台2/deepseek-flash/thinking.enabled/stream/omitMaxTokens及SYSTEM_USER_FLAT。详见需求artifacts/release-preparation/materials.md与00~05。",
+      "affection": "只切素养旅程，不切SOP/精品旅程/其他12项或知识库。免测依据47b3dcb7 TEST13项局部Router隔离、下游及13任务/13结果回读；非全网断开、非质量等价或审批通过。",
+      "grayScheme": "生产未执行。七日有界任务3224成功3224失败0，24h1562；不是全库流量。最终合并产物及依赖定版、生产发布验证待完成。",
+      "rollbackScheme": "执行前备份最新配置与数据。撤回两个目标map条目且保留并发变更，按目标哈希保护恢复原NULL，兼容列保留；旧路需Dify仍可用。现登记镜像未经生产当前实例核实，不可作为生产回滚依据，须发布前重核。"
+    }
+  ],
+  "releaseRollbackPlan": "[{\"changeDesc\":\"首批仅素养退费旅程：application261425336093323264，agent261425291830803456。先兼容DDL，再2482字外system DML（SHA256 34bef27068183572d86519a72e49fa55bba3873947618f9ca0b0f8786fde0592），再兼容代码，再按目标键合并平台2/deepseek-flash/thinking.enabled/stream/omitMaxTokens及SYSTEM_USER_FLAT。详见需求artifacts/release-preparation/materials.md与00~05。\",\"affection\":\"只切素养旅程，不切SOP/精品旅程/其他12项或知识库。免测依据47b3dcb7 TEST13项局部Router隔离、下游及13任务/13结果回读；非全网断开、非质量等价或审批通过。\",\"grayScheme\":\"生产未执行。七日有界任务3224成功3224失败0，24h1562；不是全库流量。最终合并产物及依赖定版、生产发布验证待完成。\",\"rollbackScheme\":\"执行前备份最新配置与数据。撤回两个目标map条目且保留并发变更，按目标哈希保护恢复原NULL，兼容列保留；旧路需Dify仍可用。现登记镜像未经生产当前实例核实，不可作为生产回滚依据，须发布前重核。\"}]",
+  "services": [
+    {
+      "serviceCode": "baijia.gaotu.Business.operation-workbench.student-data",
+      "serviceSubmitBranch": "feature-xuban-dify-offline",
+      "serviceBranch": "release"
+    },
+    {
+      "serviceCode": "baijia.gaotu.Business.counseling-workbench.student-data-dws",
+      "serviceSubmitBranch": "feature-xuban-dify-offline",
+      "serviceBranch": "release"
+    },
+    {
+      "serviceCode": "baijia.gt.jiaoyan.ees-be.student-data-gps",
+      "serviceSubmitBranch": "feature-xuban-dify-offline",
+      "serviceBranch": "release"
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "queried_date": "2026-12-01",
+  "window_7d": [
+    "2026-11-24 00:00:00",
+    "2026-12-01 00:00:00"
+  ],
+  "window_24h": [
+    "2026-11-30 09:57:59",
+    "2026-12-01 09:57:59"
+  ],
+  "timezone": "Asia/Shanghai",
+  "task_id_range": [
+    82398084,
+    83398084
+  ],
+  "result_id_range": [
+    82300000,
+    83351429
+  ],
+  "boundary": "主键有界队列内精确计数，未证明更早id无回填/改时间记录；不是无界全平台总量。",
+  "rows": [
+    {
+      "scene": "画像",
+      "application": "256923739884667904",
+      "task_7d": 137257,
+      "distinct_entry_7d": 137257,
+      "task_24h": 9557,
+      "latest_in_cohort": "2026-12-01 09:48:48",
+      "success_7d": 137196,
+      "failed_7d": 2,
+      "not_called_7d": 59
+    },
+    {
+      "scene": "摘要",
+      "application": "256923816171717632",
+      "task_7d": 187400,
+      "distinct_entry_7d": 187400,
+      "task_24h": 18688,
+      "latest_in_cohort": "2026-12-01 09:45:19",
+      "success_7d": 187309,
+      "failed_7d": 2,
+      "not_called_7d": 89
+    },
+    {
+      "scene": "SOP",
+      "application": "256919189386740736",
+      "task_7d": 220332,
+      "distinct_entry_7d": 220332,
+      "task_24h": 43442,
+      "latest_in_cohort": "2026-12-01 00:20:18",
+      "success_7d": 212937,
+      "failed_7d": 7054,
+      "not_called_7d": 341
+    },
+    {
+      "scene": "分层高中",
+      "application": "263057935240821760",
+      "task_7d": 0,
+      "distinct_entry_7d": 0,
+      "task_24h": 0,
+      "latest_in_cohort": null,
+      "success_7d": 0,
+      "failed_7d": 0,
+      "not_called_7d": 0
+    },
+    {
+      "scene": "分层素养",
+      "application": "263080132187550720",
+      "task_7d": 0,
+      "distinct_entry_7d": 0,
+      "task_24h": 0,
+      "latest_in_cohort": null,
+      "success_7d": 0,
+      "failed_7d": 0,
+      "not_called_7d": 0
+    },
+    {
+      "scene": "根因精品",
+      "application": "256995936629163008",
+      "task_7d": 53445,
+      "distinct_entry_7d": 53445,
+      "task_24h": 9652,
+      "latest_in_cohort": "2026-12-01 09:33:42",
+      "success_7d": 53400,
+      "failed_7d": 0,
+      "not_called_7d": 45
+    },
+    {
+      "scene": "根因素养",
+      "application": "261425035474903040",
+      "task_7d": 39731,
+      "distinct_entry_7d": 39731,
+      "task_24h": 8087,
+      "latest_in_cohort": "2026-12-01 09:24:43",
+      "success_7d": 39696,
+      "failed_7d": 15,
+      "not_called_7d": 20
+    },
+    {
+      "scene": "旅程精品",
+      "application": "256995767298823168",
+      "task_7d": 5538,
+      "distinct_entry_7d": 5538,
+      "task_24h": 1418,
+      "latest_in_cohort": "2026-11-30 23:35:19",
+      "success_7d": 5537,
+      "failed_7d": 0,
+      "not_called_7d": 1
+    },
+    {
+      "scene": "旅程素养",
+      "application": "261425336093323264",
+      "task_7d": 3224,
+      "distinct_entry_7d": 3224,
+      "task_24h": 1562,
+      "latest_in_cohort": "2026-11-30 22:52:20",
+      "success_7d": 3224,
+      "failed_7d": 0,
+      "not_called_7d": 0
+    },
+    {
+      "scene": "体验精品",
+      "application": "256995860148134912",
+      "task_7d": 48849,
+      "distinct_entry_7d": 48849,
+      "task_24h": 9314,
+      "latest_in_cohort": "2026-12-01 09:33:28",
+      "success_7d": 48767,
+      "failed_7d": 0,
+      "not_called_7d": 82
+    },
+    {
+      "scene": "体验素养",
+      "application": "261425205028651008",
+      "task_7d": 31277,
+      "distinct_entry_7d": 31277,
+      "task_24h": 7989,
+      "latest_in_cohort": "2026-12-01 09:24:33",
+      "success_7d": 31250,
+      "failed_7d": 18,
+      "not_called_7d": 9
+    },
+    {
+      "scene": "NPS精品",
+      "application": "256996044560210944",
+      "task_7d": 3506,
+      "distinct_entry_7d": 3506,
+      "task_24h": 881,
+      "latest_in_cohort": "2026-12-01 06:05:25",
+      "success_7d": 3506,
+      "failed_7d": 0,
+      "not_called_7d": 0
+    },
+    {
+      "scene": "NPS素养",
+      "application": "261424803504732160",
+      "task_7d": 6084,
+      "distinct_entry_7d": 6084,
+      "task_24h": 1812,
+      "latest_in_cohort": "2026-12-01 01:31:35",
+      "success_7d": 6082,
+      "failed_7d": 1,
+      "not_called_7d": 1
+    }
+  ],
+  "recommendation": {
+    "application": "261425336093323264",
+    "agent": "261425291830803456",
+    "scene": "退费旅程分析(素养学部)",
+    "shared_application_count": 1
+  },
+  "status_source": "47b3dcb7 CallStatusEnum: 0 NOT_CALLED,1 SUCCESS,2 FAILED",
+  "latest_time_definition": "max(create_time) across scanned task ID cohort, not restricted to seven-day window"
+}

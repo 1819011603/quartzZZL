@@ -1,0 +1,11 @@
+{
+  "override_key": "ai.agent.accessor.override.map",
+  "remove_only_agent": "261425291830803456",
+  "format_key": "llm.gateway.application-prompt-formats",
+  "remove_only_application": "261425336093323264",
+  "restore_from": "execution-time saved released values; preserve concurrent entries",
+  "prepared_snapshot": {
+    "override": "{}",
+    "formats": "absent"
+  }
+}

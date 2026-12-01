@@ -1,0 +1,19 @@
+{
+  "read_at": "2026-12-01T10:02:39.451144+08:00",
+  "id": "spcAm3oupwKuWRMD8UV_38394780-f10a-4ca2-a7cd-1bc384bcc660",
+  "name": "【素养】退费旅程分析",
+  "version": 3,
+  "updated_at": 1789972800,
+  "model": {
+    "provider": "langgenius/openai_api_compatible/openai_api_compatible",
+    "name": "deepseek-v4-flash-0731",
+    "mode": "chat",
+    "completion_params": {
+      "enable_thinking": true,
+      "stop": []
+    }
+  },
+  "prompt_sha256": "34bef27068183572d86519a72e49fa55bba3873947618f9ca0b0f8786fde0592",
+  "prompt_chars": 2482,
+  "equals_historical_suyang": true
+}

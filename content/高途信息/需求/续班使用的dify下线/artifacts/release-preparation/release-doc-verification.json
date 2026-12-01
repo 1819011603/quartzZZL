@@ -1,0 +1,14 @@
+{
+  "revision": 4,
+  "codeBlocksExact": {
+    "04-postcheck.sql": true,
+    "05-rollback.sql": true,
+    "03-apollo-override-target.json": true,
+    "00-precheck.sql": true,
+    "05-rollback-apollo-instructions.json": true,
+    "02-prompt-data.sql": true,
+    "01-schema.sql": true,
+    "03-apollo-format-patch.json": true
+  },
+  "backlinkPresent": true
+}
