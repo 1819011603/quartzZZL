@@ -142,6 +142,29 @@ student-data 当前代码中，应用聊天凭据来自 `ai_agent.access_key`，
 只在该泳道部署本分支再跑覆盖率；不建议把特性分支铺到共享 test 环境。重跑前需先把卡住的 result（id 2466066）
 用 `submitCustomJobResult` 置结束（`resultDetailList` 不能传空，否则会算成 100% 假通过）。
 
+#### 最终结果（2026-12-01，已验证）
+
+`后端代码覆盖率` 强卡 **80.0%，达标通过**（阈值 70）。回读证据：
+
+| 项 | 值 |
+|---|---|
+| `quality_ac_result.id=2466066` | `result_running=0`，`result_number=8000`，`result_reach_standard=1` |
+| 行覆盖率 | **80.19%（336/419 行）** |
+| 分支覆盖率 | 61.44%（145/236） |
+| 报告 | ccmReports `id=43725`（419 条真实差异行，不再是 0/0） |
+| 三个服务 | student-data / student-data-dws / student-data-gps 共用同一报告（同仓多部署） |
+
+**过程中发现并处理的三层问题（按暴露顺序）**：
+
+1. **泳道分支不匹配**：`env=test` 里跑的是 `release` 镜像，与提测分支不一致 → 部署 `cb39cb11` 到 `test-gtbg-dev-1`。
+2. **abilities 的 in-flight 短路**：上一轮失败的 3 条占位 `run_status` 停在 0，之后每次触发都被短路，任务根本没下发
+   （`有 3 条 in-flight 任务 (run_status=0) 且非刷新, 直接返回 ok`）→ 调 `/api/abilities/open/coverage/job.ajax` 带 `isRefresh=true`。
+3. **排除项清空了全部差异**：student-data / dws 的排除清单里 `domain/ai/core`、`domain/ai/manager`、
+   `domain/ai/business/fulfillProblem/service` 正好覆盖本次全部改动类，导致 `0/0` 被补成 100% 假通过
+   （`CovPipelineHelper: executePipeline exclusion cleared all diff`）→ 摘掉这 3 条（原值已备份），其余保留。
+
+处理后强卡全绿：`allBlockingPassed=True`，`blockingFailures=[]`；仅剩 `单测覆盖率 0.0%`，该项为**不卡**。
+
 ### 13 个应用的提示词覆盖（2026-12-01）
 
 8 个退费应用走 B 格式（Dify 外 system），需要写 `gateway_core_prompt`；5 个续班应用走 A / A-V2 格式（单 user flat），**不写该列**——写了会命中 `USER_FLAT` 的「单user格式不能丢弃已配置的系统提示词」校验而报错，它们继续用自身 `core_prompt` 拼 flat。
