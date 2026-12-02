@@ -6,7 +6,7 @@ owner: zhangzeling
 branches:
   - student-data:feature-renewal-autumn-optimization
   - product-server:feature-renewal-autumn-optimization
-updated: 2026-11-30
+updated: 2026-12-02
 tags: [需求]
 ---
 # 秋季续班问题优化
@@ -17,7 +17,7 @@ tags: [需求]
 ## 现在什么情况
 | 阶段 | 开发中 |
 |---|---|
-| 进度 | T 3/7 · R 0/0 · C 0/0 |
+| 进度 | T 3/8 · R 0/0 · C 0/0 |
 
 已授权范围及独立worktree保持不变。65在test-eco-2/b53b2e27完成同维度剩余在读、最后退出、重复退出的真实消费者到ES验证，数据已清理；不含上游退课发MQ。49在test-eco-2/1c481323完成合法导入、删除、混合冲突、全部冲突、同计划重导5/5真实Excel验收，计划DB与课程关系回读均无重复写入；TEST通知已获所有者授权，测试计划、绑定和Pod工件已清理。52按所有者最新要求本轮先不做，仅保留既有四单源库与ES一致子集证据。6安全来源归属、68前后端分页契约、25 BI鉴权、44写入审计仍有缺口；3/4仅登记。无新增代码提交/部署、无生产写；旧编排24313停止使用但未删除。详情见verify.md与coverage.md。
 
@@ -33,7 +33,9 @@ tags: [需求]
 4. 3/4：先拿到速搭接口、百川流程编码、权限 tag、前端承接人。
 
 ## 待确认
-- 3/4：速搭班级可续回溯/业绩回溯的后端接口、百川流程编码、订单回溯现有权限 tag、OES 前端承接人。
+- 3/4 需产品确认（详见飞书技术方案「待确认与待办」）：可续回溯审批期间是否互斥；部分行校验失败是部分提交还是整份退回；驳回后能否原单重发；班级/业绩回溯审批申请人（当前=上传人）；审批人是否看明细；业绩回溯是否纳入。
+- 3/4 外部依赖：百川两个流程编码；两个新页面门神 tag 与 OES 前端承接人。订单回溯现有 tag 已确认 `gaotu_judge_Order_Backtracking`；速搭两页接口已确认为 `/performance/management/snowball/back/{list,upload,create,trigger}`（backType 2 可续 / 1 判单）。
+- 3/4 待开发：处理完成汇总邮件、回溯状态多选筛选、班级/业绩回溯「处理完成」文案对齐 PRD「处理成功」。
 
 ## 导航
 - [逐项核查与验收](coverage.md)
