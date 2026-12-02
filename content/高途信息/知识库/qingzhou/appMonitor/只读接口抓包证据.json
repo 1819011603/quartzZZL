@@ -1,0 +1,377 @@
+{
+  "verifiedAt": "2026-12-02",
+  "source": "Chrome DevTools --autoConnect;本人Chrome登录态",
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/collector/callTrace/getPearServiceNameList",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"startTime\":1796194800000,\"endTime\":1796198400000,\"timeRange\":0,\"selectTime\":1796196266049,\"callType\":0}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/collector/callTrace/getCallTraceL1",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"startTime\":1796194800000,\"endTime\":1796198400000,\"timeRange\":0,\"callType\":0}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/api/performance/list",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"dimension\":0,\"timestamp\":1796194800000}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/api/performance/ipList",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"dimension\":0,\"timestamp\":1796194800000}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/collector/callTrace/getPearServiceNameList",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"startTime\":1796194800000,\"endTime\":1796198400000,\"timeRange\":0,\"selectTime\":1796196266049,\"callType\":1}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/collector/callTrace/getCallTraceL1",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"startTime\":1796194800000,\"endTime\":1796198400000,\"timeRange\":0,\"callType\":1}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/agent/config/searchFeConfig",
+      "query": {},
+      "body": "{\"serviceId\":\"baijia.gaotu.Business.operation-workbench.student-data\",\"eurekaName\":\"student-data\"}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/api/problem/ipDistributed",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"dimension\":0,\"timestamp\":1796194800000,\"startTimestamp\":1796194800000,\"endTimestamp\":1796198400000}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/api/problem/timeDistributed",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"dimension\":0,\"timestamp\":1796194800000,\"startTimestamp\":1796194800000,\"endTimestamp\":1796198400000}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/api/problem/ipList",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"filter\":true,\"dimension\":0,\"timestamp\":1796194800000,\"startTimestamp\":1796194800000,\"endTimestamp\":1796198400000}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "GET",
+      "path": "/qingzhou/gapm/api/trace/open/propertiesMapping",
+      "query": {
+        "serviceName": [
+          "student-data"
+        ]
+      },
+      "body": null,
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/api/problem/fulltopo",
+      "query": {},
+      "body": "{\"dimension\":0,\"startTimestamp\":1796194800000,\"endTimestamp\":1796198399000,\"serviceName\":\"student-data\",\"filter\":true}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/api/performance/ipList",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"startTime\":1796194800000,\"endTime\":1796198400000,\"timeRange\":0,\"selectTime\":1796196266049,\"dimension\":0,\"timestamp\":1796194800000}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/api/chain/list",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"startTime\":1796194800000,\"endTime\":1796198400000,\"timeRange\":0,\"selectTime\":1796196266049,\"dimension\":0,\"timestamp\":1796194800000}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "GET",
+      "path": "/qingzhou/gapm/api/trace/open/propertiesMapping",
+      "query": {},
+      "body": null,
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/api/selfHelp/performance/list",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"aggregateName\":false,\"startTime\":1796195400000,\"endTime\":1796196360000}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/api/selfHelp/performance/ipList",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"aggregateName\":false,\"startTime\":1796195400000,\"endTime\":1796196360000}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "GET",
+      "path": "/qingzhou/gapm/agent/heartbeat/getEnvNameList",
+      "query": {},
+      "body": null,
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/mc/green/topology/list",
+      "query": {},
+      "body": "{\"id\":\"defaultstudent-data\",\"serviceEnv\":\"default\",\"serviceName\":\"student-data\",\"recentHours\":1,\"layerCount\":1,\"entryName\":\"\"}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "GET",
+      "path": "/qingzhou/gapm/api/trace/open/traceConfig",
+      "query": {
+        "serviceName": [
+          "student-data"
+        ]
+      },
+      "body": null,
+      "httpStatus": "200"
+    },
+    {
+      "method": "GET",
+      "path": "/qingzhou/gapm/api/trace/open/propertiesMapping",
+      "query": {},
+      "body": null,
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/collector/basic/open/ipList",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"startTime\":1796195400000,\"endTime\":1796196360000,\"metricType\":1}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/collector/basic/open/connection/dbSourceList",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"startTime\":1796195400000,\"endTime\":1796196360000,\"ip\":\"10.243.0.39\"}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/collector/basic/open/ipList",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"startTime\":1796195400000,\"endTime\":1796196360000,\"metricType\":2}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/agent/config/searchConfig",
+      "query": {},
+      "body": "{\"serviceId\":\"baijia.gaotu.Business.operation-workbench.student-data\",\"eurekaName\":\"student-data\"}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/api/performance/listTrend",
+      "query": {},
+      "body": "{\"dimension\":0,\"timestamp\":1796194800000,\"serviceName\":\"student-data\",\"type\":\"biz_trace\"}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/collector/callTrace/getTrendList",
+      "query": {},
+      "body": "{\"serviceName\":\"student-data\",\"callType\":0,\"pearServiceName\":\"汇总\",\"url\":\"汇总\",\"startTime\":1796194800000,\"timeRange\":0}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/tianyan/logsys/bizlogalarm/rule/query",
+      "query": {},
+      "body": "{\"appId\":\"baijia.gaotu.Business.operation-workbench.student-data\",\"username\":\"zhangzeling\"}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "GET",
+      "path": "/qingzhou/gapm/alarm/rule/green/getRuleList",
+      "query": {
+        "appId": [
+          "baijia.gaotu.Business.operation-workbench.student-data"
+        ]
+      },
+      "body": null,
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/tianyan/logsys/thirdparty/alarm/model/query",
+      "query": {},
+      "body": "{\"subSys\":\"prometheusAlarmSys\",\"pageDto\":{\"pageNum\":1,\"pageSize\":10}}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/cmdb/green/alarm/queryMqAlarmRuleByCond",
+      "query": {},
+      "body": "{\"appNid\":\"baijia.gaotu.Business.operation-workbench.student-data\",\"env\":\"prod\"}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/tianyan/alarmcenter/alarminfo/query",
+      "query": {},
+      "body": "{\"appIds\":[\"baijia.gaotu.Business.operation-workbench.student-data\"],\"alarmLevel\":\"standard;important;highPriority\",\"startTime\":1796140800000,\"endTime\":1796227200000,\"pageDto\":{\"pageNum\":1,\"pageSize\":10},\"appNid\":\"baijia.gaotu.Business.operation-workbench.student-data\",\"environment\":\"prod\",\"activeName\":\"alarmQuery\"}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "GET",
+      "path": "/qingzhou/tianyan/alarmcenter/action/alarm/group/alarm/count",
+      "query": {
+        "startTime": [
+          "1796140800000"
+        ],
+        "endTime": [
+          "1796227200000"
+        ],
+        "appNid": [
+          "baijia.gaotu.Business.operation-workbench.student-data"
+        ]
+      },
+      "body": null,
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/tianyan/alarmcenter/action/alarm/group/focus/level",
+      "query": {},
+      "body": "{\"startTime\":1796140800000,\"endTime\":1796227200000,\"appIds\":[\"baijia.gaotu.Business.operation-workbench.student-data\"],\"alarmLevel\":\"standard;important;highPriority\"}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/tianyan/alarmcenter/action/alarm/group/focus/sys",
+      "query": {},
+      "body": "{\"startTime\":1796140800000,\"endTime\":1796227200000,\"appIds\":[\"baijia.gaotu.Business.operation-workbench.student-data\"],\"alarmLevel\":\"standard;important;highPriority\"}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/tianyan/alarmcenter/action/alarm/group/focus/rule",
+      "query": {},
+      "body": "{\"startTime\":1796140800000,\"endTime\":1796227200000,\"appIds\":[\"baijia.gaotu.Business.operation-workbench.student-data\"],\"alarmLevel\":\"standard;important;highPriority\"}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/tianyan/alarmcenter/earlywarning/query",
+      "query": {},
+      "body": "{\"appIds\":[\"baijia.gaotu.Business.operation-workbench.student-data\"],\"alarmLevel\":\"standard;important;highPriority\",\"startTime\":1796140800000,\"endTime\":1796227200000,\"pageDto\":{\"pageNum\":1,\"pageSize\":10},\"appNid\":\"baijia.gaotu.Business.operation-workbench.student-data\",\"environment\":\"prod\",\"activeName\":\"earlyAlarmQuery\"}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/tianyan/alarmcenter/alarmtype/config/query",
+      "query": {},
+      "body": "{\"username\":\"zhangzeling\",\"appIds\":[\"baijia.gaotu.Business.operation-workbench.student-data\"]}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/tianyan/logsys/error/block/query",
+      "query": {},
+      "body": "{\"appId\":\"baijia.gaotu.Business.operation-workbench.student-data\",\"subSysList\":[],\"blockKeyword\":\"\",\"username\":\"zhangzeling\"}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/tianyan/alarmcenter/alarmblock/config/query",
+      "query": {},
+      "body": "{\"username\":\"zhangzeling\",\"appIds\":[\"baijia.gaotu.Business.operation-workbench.student-data\"],\"subSysList\":[],\"blockKeyword\":\"\"}",
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/tianyan/alarmcenter/alarmCheck/selfCheck",
+      "query": {},
+      "body": "[\"baijia.gaotu.Business.operation-workbench.student-data\"]",
+      "httpStatus": "200"
+    },
+    {
+      "method": "GET",
+      "path": "/qingzhou/events/event/alarmUserAction",
+      "query": {
+        "size": [
+          "10"
+        ],
+        "num": [
+          "1"
+        ],
+        "startTime": [
+          "1796140800000"
+        ],
+        "endTime": [
+          "1796227200000"
+        ],
+        "appNid": [
+          "baijia.gaotu.Business.operation-workbench.student-data"
+        ]
+      },
+      "body": null,
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/tianyan/alarmcenter/alarmCheck/selfCheck",
+      "query": {},
+      "body": "[\"baijia.gaotu.Business.operation-workbench.student-data\"]",
+      "httpStatus": "200"
+    },
+    {
+      "method": "GET",
+      "path": "/qingzhou/gapm/api/common/getFeNidList",
+      "query": {},
+      "body": null,
+      "httpStatus": "200"
+    },
+    {
+      "method": "GET",
+      "path": "/qingzhou/gapm/api/trace/open/traceConfig",
+      "query": {
+        "serviceName": [
+          "student-data"
+        ]
+      },
+      "body": null,
+      "httpStatus": "200"
+    },
+    {
+      "method": "GET",
+      "path": "/qingzhou/gapm/api/trace/open/propertiesMapping",
+      "query": {},
+      "body": null,
+      "httpStatus": "200"
+    },
+    {
+      "method": "POST",
+      "path": "/qingzhou/gapm/api/trace/open/traceTree",
+      "query": {},
+      "body": "{\"traceId\":\"arch-qingzhou-gateway.60.17961950715033950\",\"serviceName\":\"student-data\",\"serviceRelatedOnly\":false,\"slowOrErrorOnly\":true,\"costTime\":50,\"excludeMq\":true}",
+      "httpStatus": "200"
+    }
+  ]
+}
