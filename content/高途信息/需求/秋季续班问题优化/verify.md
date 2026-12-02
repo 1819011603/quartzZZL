@@ -51,3 +51,12 @@ AICR任务2573/2574均显示取消、无findings，不能视为通过。已自�
 - 通知：三个新增场景日志均出现sendMsgFileDs发送分支调用，证明业务通知路径执行；未查收件箱，不证明邮箱最终送达。证据 /tmp/renewal49-final-notification-evidence.txt。
 - 清理：正常删除B→P后课程关系回读{}；两个独占计划、属性、绑定三表count=0，三门课程有效计划绑定count=0；临时HTTP进程停止，Pod xlsx/b64/pid/log文件回读不存在。证据 /tmp/renewal49-final-legal-2.json、/tmp/renewal49-final-relations-cleanup.json、/tmp/renewal49-final-verification.txt、/tmp/renewal49-final-artifact-readback.txt。
 - 边界：本轮仅TEST，未生产访问、未改代码、未绕过严格保护；并发窗口、历史脏数据、数据库唯一性与ES链路未覆盖。课程关系为权威服务回读，未直查coursecenter底库。
+
+## 2026-12-02 大班在读科目并发重算验证
+
+Java GLUE XJob `10257` 使用同一合成学员在 2026 秋季同秒进班的两条事件（科目 `1420`、`811543`）。两组各自从空状态开始，先后读到 `[1420]` 和 `[1420, 811543]`，差异出现在更新的发送顺序。
+
+- **无锁组**先发出两科更新，较早算出的单科更新最后发出，内存文档的 `studyingSubject` 最终为 `[1420]`，复现少科。
+- **加锁组**先发出单科更新，再发出两科更新，最终为 `[1420, 811543]`，保留两科。
+
+作业用 JVM 锁模拟提交 `68fe4b20` 从读取科目到发出更新的锁范围，以最后发出的更新作为内存文档的最终值。`test-eco-1` 和 `test-eco-7` 的实际 ES 写入结果仍未验证。[执行日志 2662556302](https://test-xjob-admin.baijia.com/joblog/logDetailPage?id=2662556302)

@@ -31,3 +31,9 @@ https://kafkamanager.baijia.com/kafka/topic/topic-detail?clusterId={clusterId}&t
 ```text
 GET /api/v1/normal/{clusterId}/consumers/{consumerGroup}/topics/{topic}/consume-details?location=broker&dataCenter=cn
 ```
+
+## 从消费组列表打开 Grafana
+
+打开 [Topic 消费组列表](https://kafkamanager.baijia.com/kafka/topic/topic-detail?clusterId=9&topic=gaotu.student_detail&region=cn#4)，找到目标组，点击该行右侧「Grafana监控」。打开的是 Topic 维度看板，链接携带集群和 Topic；在 Lag by Consumer Group 和 Message consume per minute 面板按完整组名识别曲线，与 Message in per minute 对照。复盘时将时间范围切到故障窗口。[本案 Grafana 看板](https://sre-grafana.baijia.com/d/VjSm9atIz/bigdata-kafka-exporter-overview?orgId=23&refresh=30s&var-job=databus-prod&var-instance=10.244.0.61:9313&var-topic=gaotu.student_detail)
+
+判断是否重试：按同组、分区、同一批首 offset 和行 ID 对齐消费日志，再核对处理器异常和后续位点。Lag 曲线用于定位窗口；失败次数与重试原因需以应用日志核实。
