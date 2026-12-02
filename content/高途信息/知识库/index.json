@@ -21,6 +21,31 @@
   },
   "pages": [
     {
+      "route": "/kafka/topic/topic-all",
+      "name": "Kafka Topic 集群查询、消费组直链与分区积压",
+      "repo": "kafkamanager",
+      "pageFile": "kafkamanager/topic-all/_page.md",
+      "tabs": [
+        {
+          "tabKey": "consumerGroup",
+          "name": "消费组信息",
+          "file": "kafkamanager/topic-all/_page.md",
+          "apis": [
+            {
+              "method": "GET",
+              "frontPath": "/api/v1/normal/topics",
+              "name": "全部 Topic 与集群"
+            },
+            {
+              "method": "GET",
+              "frontPath": "/api/v1/normal/{clusterId}/consumers/{consumerGroup}/topics/{topic}/consume-details",
+              "name": "消费组分区位点与 Lag"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "route": "gaia-widget:AiAnalysisInformations",
       "name": "学员详情页 AI 分析 tab（GAIA 微组件，非独立路由）",
       "repo": "aianalysisinformations",
