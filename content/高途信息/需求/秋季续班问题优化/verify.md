@@ -127,3 +127,27 @@ Java GLUE XJob `10257` 使用同一合成学员在 2026 秋季同秒进班的两
 2026-12-03 结束回调配置：在订单和班级随单附件流程的结束节点打开「监听器 → 执行监听器」，两者原先均为空。测试接口管理新增 POST /bgwApi/performance/management/internal/baichuan/audit/callback（traffic-env=test-eco-2），两个流程均绑定 end 事件与 ExternalCallbackStatusProcessEndListener，发布返回 code=0。旧单 237、239 属于发布前实例。尝试以当前业务登录态触发测试单 242，被同操作人在途限制拦截，尚未取得新版本投递结果。
 
 新流程实单 243（实例 565142ff-eeea-11f1-b6a0-00163e370fce）由无在途任务的测试操作人触发，付星从待办审批通过、已办可下载附件。15:23:40 百川落地记录：请求携带 traffic-env=test-eco-2，网关返回 700 请重新登录。班级表 back_status=4、审批表 apply_status=2/callback_status=0，列表为审批中。结束监听器已实际投递，当前验收阻塞于回调的服务身份认证。
+
+## 2026-12-03 免鉴权回调修复与两入口实单验收（test-eco-2）
+
+**根因**：700 来自网关 CAS，不是应用过滤器和 `disabledLoginPath`。平台已有免鉴权入口 `/feignPerformance/**`（青舟 routeId 2249，host `internal-test-api.gaotu100.com`，无 CAS）。Apollo `blocks.audit.config.callBackUrl` 已为 `/feignPerformance/internal/baichuan/audit/callback`，SDK 自注册端点，Pod 内 localhost 探测返回 `{"code":0,"msg":"SUCCESS"}`。
+
+**百川侧改动**：新建项目「可续回溯回调-免鉴权-test-eco-2」（`project74242202401505792`，URL `https://internal-test-api.gaotu100.com`）与接口「可续回溯结束回调-免鉴权-test-eco-2」（`interface74242205939400704`，`POST /feignPerformance/internal/baichuan/audit/callback`，header `traffic-env=test-eco-2`）。订单 `key74237285874008576`、班级 `key74237268032749568` 的结束监听器改绑该接口，保存校验无错、发布返回 code=0，流程保持启用（status=1）。原项目仍服务表单读取接口，未改动。
+
+**订单验收（单 221，fid 11510861，订单号 398961263402025735）**
+- 实例 `411627ad-ef02-11f1-b6a0-00163e370fce`，唐稳提交，付星从待办同意（待办内附件可下载）。
+- 落地记录 18:16:32 成功，URL `https://internal-test-api.gaotu100.com/feignPerformance/internal/baichuan/audit/callback`，header `traffic-env: test-eco-2`，响应 `{"code":0,"msg":"SUCCESS"}`。
+- `performance_audit_apply` id=11：apply_status=3、callback_status=3。
+- 执行日志 18:16:32.995 `handleApplyPassed`，18:16:33.591 `executeOrderCanRenewalBack | begin, fid=11510861`，TID `baichuan-be-bpm-engine.663.17962929928260031`。
+- `order_can_renewal_back` id=221：state=3（处理成功）。
+- `/performance/management/get/order/canRenewal` 返回该文件记录。
+
+**班级验收（单 244，文件 11510863_h8naph7m.xlsx）**
+- 实例 `afee29f2-ef02-11f1-b6a0-00163e370fce`，付星从待办同意。
+- 落地记录 18:18:29 成功，同一 URL 与 header，响应 `{"code":0,"msg":"SUCCESS"}`。
+- `performance_audit_apply` id=12：apply_status=3、callback_status=3。
+- 应用日志 18:18:29.340 收到 okhttp 回调（`/feignPerformance/...`，host `internal-test-api.gaotu100.com`，`traffic-env=test-eco-2`）；18:18:29.376 `AttributionBackAuditPlugin.onPassed`；18:18:29.407 `success to pass`，TID `baichuan-be-bpm-engine.839.17962931092170031`。
+- `performance_attribution_back` id=244：back_status 4→6→1→2，最终「处理完成」。
+- `/performance/management/snowball/back/list` 返回 backStatus=处理完成。
+
+**副作用与边界**：修复前卡在审批中的历史实例（231/237/238/239/240/243、订单 217/218/219）已用同一批真实回调载荷重放，全部走到终态，用于释放被在途校验占用的操作人；这批不是百川自投递，不计入本次验收证据。`renewal_back_queue` 完成后即删行，队列证据以 DB 状态流转与执行日志为准。本次仅 TEST/test-eco-2，无生产写。生产需按同一形态在 prod 网关申请/确认免鉴权入口后再改百川接口管理地址。
