@@ -15,3 +15,5 @@
 |代码|序号6删除计划级联解绑 + 49文案（product-server feature-renewal-autumn-optimization）|1599199c8|2026-11-30|
 |需求总入口|【A-续班-20261201】秋季续班问题优化（node TnYgw6BnuiLrbqkSmVdckIcfnag，挂在「教学服务产品迭代」下）|https://gaotuedu.feishu.cn/wiki/TnYgw6BnuiLrbqkSmVdckIcfnag|2026-12-02|
 |技术反讲|【技术方案】秋季续班问题优化（node P2ZwwyA9FiKw2ckc1nac8cW5nEc，需求总入口下；2026-12-02 按标准后端反讲模板重写）|https://gaotuedu.feishu.cn/wiki/P2ZwwyA9FiKw2ckc1nac8cW5nEc|2026-12-02|
+
+|发布编排|秋季续班问题优化（需测）|https://qingzhou.baijia.com/#/publishArrangement/subPublishArrangement/publishPlan/detail?id=24736|2026-12-03|
