@@ -75,3 +75,25 @@ Java GLUE XJob `10257` 使用同一合成学员在 2026 秋季同秒进班的两
 2026-12-03 已在测试流程中心保存并回读两条流程基础信息。订单可续回溯审批为 `key74234384393437696`，班级可续回溯审批为 `key74234424007852544`。流程 owner 和技术 owner 均选张泽灵（zhangzeling），等级 P4，外部系统为 OES，表单对接方式选接口读取。审批节点发布、应用登记、Apollo 生效和业务回调待验证。
 
 2026-12-03 09:51 TEST 两条流程已保存开始、直接上级审批、结束节点。百川发布均返回 code=0，订单发布回执 1ea52740-4238-4e68-94d4-7cb8a110cc31，班级发布回执 e2e2e0b2-4d05-4870-9c38-802e5a079354。Apollo performance-attribution / TEST / default / application 已发布两个流程编码并回读，版本 20261203095117-release。青舟 test/dev 环境可见的业务实例中未发现目标提交 ff5252a61。尚无真实申请单、上级待办或回调处理结果。
+
+## 2026-12-03 test-eco-2 回溯审批实测
+
+- 青舟 1379690 发布 ff5252a6 后，Spring 因 canRenewalBackAuditPlugin 提前注入未代理服务启动失败。分支修复 797f23951 给两处插件服务依赖加 @Lazy，流水线 1379773 发布目标 Pod 并注册 UP。
+- 两个 TEST 流程已启用。班级单 231 首次因流程停用发起失败，启用后重试生成百川实例 ac5609d1-eebf-11f1-b6a0-00163e370fce。申请人唐稳，流程监控显示直接上级付星待办理。测试流程调试切换至付星后页面报 80016，外部流程传入的表单解析错误，数据为 null；审批记录仍为审批中，未取得结束回调。需核对百川读取表单的接口绑定、泳道路由及实际响应；两个插件的 formData 当前均返回空列表。
+- 订单测试文件 fid 11510399：网关返回提交成功，来源表 state=3，审批表未找到该 fid，目标 Pod 日志未检索到该 fid。实际处理实例未证实，本次不能作为订单审批验收证据。
+
+## 2026-12-03 小班续班统计改读 ES 问卷状态（student-center 52c56b9da）
+
+- 单测 SmallRenewalServiceQuestionnaireStatTest 3/3 通过；青舟 1379828 发布 test-eco-2，Pod student-center-5b5999c48b-c7c8p（commit 52c56b9d）eureka UP。
+- 新旧对比（直连 Pod，二讲 177071，班 529068115684816896+529222801226287104）：旧 test Pod 与新 eco-2 Pod 返回完全一致（可续2/问卷1/比率相同）；新 Pod trace student-center.657.17962648147750492 无 teacher-tool 调用，旧 Pod trace student-center.1644.17962648146545960 调了 typeUsersQuestionnaires。
+- 老班（495672366492309504 等 3 班，tangwen01）：旧逻辑问卷 6、新逻辑 0，原因是 2026-03-19 前的问卷 ES 无状态（同返回中 ES 意向类指标本就为 0）。
+- 手动绑定实测：组 547885095277662208 绑定学员 7044954259（invoke 调 product-b manualQuestionnaireRecordUser + teacher-tool bindUserQuestionnaire，未调保存联系人），dws 消费 manual_change_user 后小班 ES (529222801226287104, 7044954259) renewalQuestionnaireStatus 由空变 3；同组不在班 3 条按设计逻辑删除。测试数据未回滚。
+- 未做：Apollo 开关 false 回退的运行时验证（发布需所有者同意）；生产 ES 与问卷表一致性比对；PROD Apollo 读取 401。
+
+## 2026-12-03（续）多班对比与回溯
+- 对比口径：直连旧 Pod（test 主泳道 10.255.187.233）与新 Pod（test-eco-2 10.218.237.254），伪造 gaotu-cas-authorization 头以各带班老师 accountId 调 /roster/small/renewal/statistic，14 老师 ×（单班+全部班）共 51 用例。
+- 首轮：37 SAME / 14 DIFF，差异仅 questionnaireCount（问卷提交数），全部落在 495672366492309504/496625290431201280/496625388833767424 三个 2025 老班；canRenewalCount 等其它指标全部一致。
+- 回溯：type15 quickBackSmallClazzUserWorker 跑完不写问卷状态（该链路无此字段）。新建 TEST GLUE job 10266（group 688），空参数触发 handleCode=500 "param empty"（守卫验证）；真实参数 43 对触发 handleCode=200，ES 状态 {1:31, 3:12}。
+- 复测：51 用例全部 SAME（含老班，如 90247 三个班问卷 7/7、177071 全部班 6/6）。
+- 手动绑定（前一轮已完成）：组 547885095277662208 绑定 7044954259，ES (529222801226287104,7044954259) 状态空→3；绑定后该班统计新旧均 questionnaireCount=1，与绑定前 0 相比新增 1，链路闭环。
+- TEST 临时 xjob 10266 保留（cron 2099 不自动跑）；测试数据未回滚。
