@@ -6,6 +6,7 @@
 |case|详细案例|https://gaotuedu.feishu.cn/wiki/I77UwzmPPiX6mxkA19Kc2LDAnWg?sheet=824f7a|2026-11-26|
 |其他|历史PR清单|https://gaotuedu.feishu.cn/sheets/T9lhsNwL4hzovStIDVDcyy8znRf|2026-11-26|
 |PRD|可续和判单回溯转交业务操作|https://gaotuedu.feishu.cn/wiki/NWCpwtwQfiuMuQktdY7cn2gUndg|2026-11-26|
+|接入参考|百川配置教程（回溯审批可参考外部流程、processKey 登记与回调联调）|https://gaotuedu.feishu.cn/wiki/EkyawugVhit42vkx2oFcJdgFnGd|2026-12-03|
 |TAPD|退课残留原需求|https://www.tapd.cn/tapd_fe/22531521/story/detail/1122531521001397925|2026-11-26|
 |TAPD|问卷匹配原需求|https://www.tapd.cn/tapd_fe/22531521/story/detail/1122531521001396099|2026-11-26|
 |发布计划|退课残留24313|https://qingzhou.baijia.com/#/publishArrangement/subPublishArrangement/publishPlan/detail?id=24313|2026-11-26|
