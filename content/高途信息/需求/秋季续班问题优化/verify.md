@@ -107,3 +107,11 @@ Java GLUE XJob `10257` 使用同一合成学员在 2026 秋季同秒进班的两
 订单与班级回溯支持 SDK 主表单 data 随单提交。通过各自的 approval.table.code 对应百川主表编码，附件字段编码 upload_file；未配置表编码时沿用原方式。已用 mvn8 离线编译通过，并检查生成的 MapStruct 转换器会在异步读取审批记录时恢复表单。旧流程基础设置的对接方式在编辑页为禁用状态，须配置相应的传入表单流程后验证新单；编译不代表上级已能打开文件。
 
 百川测试管理端登录已恢复。订单流程 key74237285874008576 已保存原生附件控件、绑定开始及直接上级节点，发布校验通过，启用操作返回成功。班级流程 key74237268032749568 已创建。尚无新流程实际审批单的下载及回调凭证。
+
+### 2026-12-03 测试泳道实单核对
+
+订单新单 217（fid 11510538），百川实例 19a1dd1b-eedc-11f1-b6a0-00163e370fce。测试流程调试中心切换为实际直接上级付星，待办显示附件下载，下载链接的文件与上传原件 SHA-256 一致。提交同意后，实例记录付星同意、已通过；落地记录为空。数据库 order_can_renewal_back.state=5，performance_audit_apply.apply_status=2、callback_status=0。列表 /get/order/canRenewal 对同笔返回审批中，尚未回溯完成。历史 216 state=3、列表处理成功。班级表 performance_attribution_back 的 231 back_status=4、237 back_status=0；/snowball/back/list 分别返回审批中、待处理。
+
+班级回溯 231：浏览器请求 taskDetailByTask 的 taskId 与百川实例 ac5609d1-eebf-11f1-b6a0-00163e370fce 下付星的直接上级审批任务一致。提示编号 1e2c48fd-ba19-478d-af8b-efa0e98740f1 对应 code=80016、data=null。旧流程仍由服务端读取外部表单；订单 217 的随单附件验证不覆盖这个班级实例。
+
+班级 237 新流程复测：TEST/default 已发布 key74237268032749568 和 renewal_clazz_back，test-eco-2 流水线 1380501、commit d22981c6、Eureka UP。231 审批中时 237 可正常发起。付星待办出现上传文件下载链接，文件与原件逐字节一致。点击同意后首次复核业务表 back_status=4、callback_status=0，列表仍为审批中。
