@@ -1,0 +1,18 @@
+diff --git a/bpm-engine/src/main/java/com/baijia/workflow/bpm/engine/external/service/ExternalFormServiceImpl.java b/bpm-engine/src/main/java/com/baijia/workflow/bpm/engine/external/service/ExternalFormServiceImpl.java
+index abd8aec..b874a91 100644
+--- a/bpm-engine/src/main/java/com/baijia/workflow/bpm/engine/external/service/ExternalFormServiceImpl.java
++++ b/bpm-engine/src/main/java/com/baijia/workflow/bpm/engine/external/service/ExternalFormServiceImpl.java
+@@ -87,7 +87,12 @@ public class ExternalFormServiceImpl implements ExternalFormService {
+         }
+         if (null != errorApiInfoRecorder) {
+             errorApiInfoRecorder.setUrl(url);
+-            errorApiInfoRecorder.setHeader(headerData);;
++            // 告警会展示此上下文。仅保留字段名，避免共享密钥随失败通知外发。
++            Map<String, String> diagnosticHeaders = Maps.newHashMap();
++            for (Object name : header.keySet()) {
++                diagnosticHeaders.put(String.valueOf(name), "[REDACTED]");
++            }
++            errorApiInfoRecorder.setHeader(JacksonUtil.safeObj2Str(diagnosticHeaders));
+             errorApiInfoRecorder.setBody(JacksonUtil.safeObj2Str(body));
+         }
+         String response = commonService.postService(url, header, body, body);
