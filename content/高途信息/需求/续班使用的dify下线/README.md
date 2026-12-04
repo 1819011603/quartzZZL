@@ -446,3 +446,19 @@ PROD 与 TEST 的 `prompt_config.core_prompt` 已逐字对照：
 - 该差异是 PROD prompt 本身就有的要求，切网关后仍会生效（core_prompt 路径不变），行为与现在 Dify 一致，不是迁移引入的差异。
 - `gateway_core_prompt` 为空，网关链路实际 system 来自 `prompt_config.core_prompt`，路径已在代码 `DynamicPromptGenerator.buildSystemPrompt` 确认：`corePromptOverride` 为 null 时回落 `getBusinessPrompt` 即 `promptConfigBO.getCorePrompt()`。
 - **修正结论（2026-12-04）**：TEST 与 PROD 的 core_prompt 不是逐字一致，PROD 第6条多一句要求 sopName 后加括号标注，TEST 没有，所以 TEST 对比输出不带括号，PROD 切网关后输出会带。尚未核对：Dify 应用内部自带的 system/配置与网关侧是否等价，该项未验证，不能写成无阻塞项。开 PROD 开关前须用 PROD 真实样本做新旧对照，并获得用户明确授权。
+
+### Dify 内部配置核对（2026-12-04 实查，Console API 读回）
+- SOP 应用 UUID：3efa158f-2ee6-4b39-b9ca-a064c34310b2
+- pre_prompt 为空；chat_prompt_config 的 system.text 为空；completion_prompt_config 为空；agent_mode.prompt=null。结论：Dify 内部没有任何系统提示词。
+- 模型 doubao-seed-2-0-lite-260428，completion_params 仅 stop=[]，无 temperature/top_p/max_tokens 显式参数。
+- 提示词真源是 prompt_config.core_prompt：Dify 链路经 buildFlatPrompt 整串当 query（单条 user 文本内嵌 system 角色标记）；网关链路是真正的 system + user 两条 messages。内容同源，角色形态不同。
+- 结论：Dify 内部无隐藏提示词/参数，不存在对齐缺口；仍存在的差异是 PROD core_prompt 比 TEST 多一句 sopName 括号要求（预存差异，非迁移引入）。
+
+### PROD 网关配置核对（2026-12-04 实查，apollo_get_key 读回已发布值，以线上为准）
+- `llm.gateway.api-key`：PROD 非空（已配，值不入文档）。
+- `llm.gateway.default-max-tokens`：PROD=16384（TEST=8192）。
+- `llm.gateway.application-prompt-formats`：PROD 未配，走代码默认 `{}`；TEST 已配 13 个应用（USER_FLAT / SYSTEM_USER_FLAT）。SOP 应用 ID 不在 TEST 的 formats 里，两个环境的 SOP 都走结构化 system+user messages，一致。
+- `llm.gateway.domain`：PROD 未配，走代码默认 `https://llm.baijia.com`；TEST=`https://test-llm.baijia.com`。
+- `llm.gateway.timeout` / `default-model` / `chat-path`：PROD 与 TEST 均未配，走代码默认。
+- `ai.agent.accessor.override.map`（PROD）：目前只有续班归因 288169334962948096（response_format=json_object），没有 SOP，切网关必须补 SOP 这条。
+- 结论：PROD 网关链路的前置条件（凭据、域名、默认 max_tokens）具备；SOP 切网关只差 override.map 里补一条，且切之前须用 PROD 真实样本做新旧对照并获得明确授权。
