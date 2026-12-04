@@ -151,3 +151,31 @@ Java GLUE XJob `10257` 使用同一合成学员在 2026 秋季同秒进班的两
 - `/performance/management/snowball/back/list` 返回 backStatus=处理完成。
 
 **副作用与边界**：修复前卡在审批中的历史实例（231/237/238/239/240/243、订单 217/218/219）已用同一批真实回调载荷重放，全部走到终态，用于释放被在途校验占用的操作人；这批不是百川自投递，不计入本次验收证据。`renewal_back_queue` 完成后即删行，队列证据以 DB 状态流转与执行日志为准。本次仅 TEST/test-eco-2，无生产写。生产需按同一形态在 prod 网关申请/确认免鉴权入口后再改百川接口管理地址。
+
+### 2026-12-04 驳回 / 撤回路径与附件复验（test-eco-2）
+
+两条终态路径均由百川自投递到免鉴权入口，未重放。
+
+**驳回（单 245，文件 11510884_4jyxuipp.xlsx）**
+- 实例 `b874674d-ef04-11f1-b6a0-00163e370fce`，唐稳提交，付星以「直接上级审批」拒绝，审批意见必填已填；流程状态「已拒绝」，结束时间 2026-12-03 18:33:56。
+- 落地记录 2026-12-03 18:33:57 成功，URL `https://internal-test-api.gaotu100.com/feignPerformance/internal/baichuan/audit/callback`，header `traffic-env: test-eco-2`，请求体 `status:5`，响应 `{"code":0,"msg":"SUCCESS"}`。
+- `performance_audit_apply` id=13：apply_status=5、callback_status=3。
+- `performance_attribution_back` id=245：back_status=5「审批不通过」。
+- `/snowball/back/list` 返回 backStatus=审批不通过。
+
+**撤回（单 246，文件 11510885_vl4qygyb.xlsx）**
+- 实例 `29452c15-ef05-11f1-b6a0-00163e370fce`，唐稳 2026-12-03 18:34:47 发起，2026-12-04 09:20:46 以申请人身份撤回，意见「测试撤回」；流程状态「已结束 / 已撤回」。
+- 落地记录 2026-12-04 09:20:47 成功，同一 URL 与 header，请求体 `status:3`，响应 `{"code":0,"msg":"SUCCESS"}`。
+- 应用日志 TID `baichuan-be-bpm-engine.1011.17963472472120033`：
+  - 09:20:47.343 `LogCommonFilter` 收到 okhttp 回调，host `internal-test-api.gaotu100.com`，`traffic-env=test-eco-2`，body `status=3`；
+  - 09:20:47.363 `BaichuanCallbackService.callback` 解析为 `status=3, rejected=false, cancelled=true, passed=false`；
+  - 09:20:47.426 `AuditApplyListener.handleApplyCancelled:172` `success to on cancel`，AuditApply id=14 applyNumber=246。
+- `performance_audit_apply` id=14：apply_status=4（CANCELED）、callback_status=3。
+- `performance_attribution_back` id=246：back_status 4→5「审批不通过」。
+- `/snowball/back/list` 返回 backStatus=审批不通过。
+
+**附件复验**：245、246 的审批附件按落地表单里的 URL（`https://test-i.gsxcdn.com/<文件名>`）重新下载，均 HTTP 200、4872 字节，SHA-256 `1f8290c753421137e03c77a03195323070a0676c74a3a005860307a843954208`，与上传原件 `/tmp/back.xlsx` 完全一致。
+
+**顺带确认**：网关免鉴权入口复测 `curl -X POST https://internal-test-api.gaotu100.com/feignPerformance/internal/baichuan/audit/callback -H 'traffic-env: test-eco-2' -d '{}'` 返回 `{"code":0,"msg":"SUCCESS"}`，配置未漂移。
+
+**边界**：撤回需发起人本人操作，验收时在调试中心把身份从付星切回唐稳；`renewal_back_queue` 在驳回/撤回路径下不产生入队（只有 onPassed 才 enqueue），因此本项无队列证据，属预期。仅 TEST/test-eco-2，无生产写。
