@@ -37,7 +37,7 @@
 | `/ark/app-promotions/continuation-classes/pre-register-activity` | 预报名活动 | gaotu-fe-promotions | — |
 | `/ark/app-yunfan/newJudgeConfig` | 判单配置 | gaotu_yunfan_fe | judgeOrderConfig / protectionPeriodConfig |
 | `/ark/app-yunfan/orderRecall` | 订单可续回溯 | gaotu_yunfan_fe | — |
-| `/ark/app-activity/organization` | 组织架构 | boss-activity | — |
+| `/ark/app-activity/organization` | [组织架构（含员工二讲标签存储与添加时间查询）](boss-activity/organization/_page.md) | boss-activity | — |
 | `/ark/app-goods/normalOrdermanage/list` | 课程类订单 | gaotu-fe-goodsmanage | normal / soloclazz / lessonpackage / miniclass |
 | `/ark/app-goods/ordermanage/list` | 非课程类订单 | gaotu-fe-goodsmanage | — |
 | `/ark/app-goods/payRecord/list` | 付款记录 | gaotu-fe-goodsmanage | — |

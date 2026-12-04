@@ -276,7 +276,7 @@ Controller 在 `staff-web/src/main/java/com/gaotu/staff/controller/`：`Organiza
 | `staff_organization_relation` | 员工 ↔ 组织关系，type 区分成员 / 负责人 / 虚线汇报 |
 | `admin` / `admin_config_org` | 管理员（超管/普通）及普通管理员可管的节点 |
 | `label` / `label_group` / `label_config_org` | 标签值 / 标签组 / 标签组可用节点 |
-| `org_staff_label_relation` | 节点或员工打标关系（config_type 区分） |
+| `org_staff_label_relation` | 节点或员工打标关系；`config_type` 是配置来源（0 自动、1 手动），不是节点/员工类型 |
 | `org_level_dict` / `city_dict` | 组织层级字典 / 城市字典 |
 | `approval_task` | 变更审批任务 |
 | `staff_bcp_task` / `staff_bcp_task_permission` | 异动待办 / 待办可见范围（post_tag=组织路径前缀） |
@@ -289,6 +289,71 @@ Controller 在 `staff-web/src/main/java/com/gaotu/staff/controller/`：`Organiza
 - 表是按代码静态追的；增删成员、负责人、节点这类写路径里，部分表只在走审批或开批量任务开关时才写。
 - 很多 `OrginazationDao.select*WithCache` 会顺带读 `label`、`org_staff_label_relation`。
 - 写操作普遍伴随 Redis 权限缓存失效、MQ 广播、OperateLogClient 记日志，查"改了不生效"时别只看表。
+
+## 员工二讲标签添加时间查询（2026-12-04 生产核验）
+
+- 生产业务库：`gaotu-i-prod`（cluster_id=227）/ `i_org`；不要把 ADB 同名库当业务源库。
+- 员工标签保存仍对应上文 `label/batchUpsertStaffLabel.do`，关系记录在 `org_staff_label_relation`，标签名称通过 `label_id = label.id` 关联。
+- `create_time` 是该条关系的创建时间；`update_time` 是最后修改时间，不能一概当作添加时间；`isdel=0` 有效，`isdel=1` 逻辑删除。
+- **修正旧口径**：生产 DDL 明确 `config_type=0` 自动配置、`1` 手动配置，不用于区分节点/员工。查员工关系用 `account_id`（有索引）。
+- 添加时间只能证明当前表中该条记录的创建时间，不能仅据此确定操作人，也不能保证是该员工历史上首次获得该标签；需结合删除记录和操作日志判断。
+
+先在目标环境看表结构/索引，再按姓名索引定位员工，按 account_id 索引查询其全部关系（包含逻辑删除），最后关联标签主键：
+
+```sql
+SELECT account_id, name, pinyin_name, isdel
+FROM i_org.staff
+WHERE name = '李明24';
+
+SELECT r.id, r.org_number, r.account_id, r.label_id,
+       l.label, l.val, r.config_type, r.isdel,
+       r.create_time, r.update_time
+FROM i_org.org_staff_label_relation r
+LEFT JOIN i_org.label l ON l.id = r.label_id
+WHERE r.account_id = 197004
+ORDER BY r.id;
+```
+
+### 本次核验：李明24
+
+2026-12-04 查询生产库，员工 `account_id=197004`、`pinyin_name=liming24`。该员工关系表返回 2 行：
+
+| 关系 id | 标签（label_id） | config_type | isdel | create_time | update_time |
+|---|---|---|---|---|---|
+| 120413 | 学习顾问（320） | 0 自动 | 1 已删除 | 2024-08-16 00:00:45 | 2026-11-29 15:40:28 |
+| 268261 | 二讲（315） | 1 手动 | 0 有效 | 2026-11-29 15:40:28 | 2026-11-29 15:40:28 |
+
+两行 `org_number` 均为 0。事实：二讲关系创建于 **2026-11-29 15:40:28**，学习顾问关系的最后修改时间与其相同且已逻辑删除。统一操作日志已确认：王鹏程02（operatorUserId=152900）为该员工新增二讲标签，详见下方补充。学习顾问关系被删除与该新增动作时间吻合；本次未单独定位删除 SQL 的调用日志。
+
+证据：生产表 DDL 与只读 SQL 结果；DMS 数据查询无权限后复用只读 JDBC 查询任务 13344，未修改业务数据。查询手段复用 `mysql-query` skill，不在本文保存连接凭据或完整执行日志。
+
+### 操作人核验补充（2026-12-04）
+
+**统一操作日志记录的操作人：王鹏程02，`operatorUserId=152900`。**
+
+| 证据项 | 值 |
+|---|---|
+| 日志服务 | `operate-log-gaotu100-com`（不是 `staff` 本地的 `operate_log` 表） |
+| 接口 | `POST /operate/log/create` |
+| 操作时间 | 2026-11-29 15:40:29.180（`operateTime=1795938029180`；北京时间） |
+| 日志 ID | `18537360699031808` |
+| 操作类型 | `operateType=152`，`operateSubType=152010`（操作员工标签） |
+| 操作终端/来源 | `operateTerminal=3`，`operateHostName=staff` |
+| 对象与动作 | `accountIds=[197004]`、`labelIds=[315]`、`type=0`（新增） |
+| 请求部门 | `orgNumber=97353074458795824`；员工手动关系实际落表 org_number=0，勿混淆 |
+| 请求 traceId | `staff_gaotu100_com.62020.17959380291800001` |
+| 消费 traceId | `operate-log_gaotu100_com.155.17959380291951109` |
+
+证据链：15:40:29.187 `RequestLogAspect` 收到上述创建日志请求 → `SendMessageServiceImpl` 发送同一日志 ID 的消息成功 → `NewOperateLogBatchListener` 收到相同操作人及详情 → `ElasticsearchServiceImpl` 记录写入索引 `filebeat_gaotu_operate_log_prod_json_all-2026.11.29`。与二讲关系 `create_time=15:40:28` 相差约 1 秒，动作、员工及标签完全对应。这里确认的是审计日志中的操作账号，不额外推断账号背后的实际使用者。
+
+#### 后续查询操作人的方法
+
+1. 先按前文 SQL 确定员工 account_id、label_id 和关系创建时间；关系表没有操作人字段。
+2. 用 `traceid-debug` / `qingzhou_observe get_log_v2` 查生产 SLS，围绕创建时间收窄窗口。本次有效条件：`queryStr="197004 AND 152010"`，开始 `1795938020`、结束 `1795938040`（15:40:20–15:40:40）。不能同时传 serviceName 与 queryStr。只按 152010 查会混入操作类型字典的大量响应，必须结合员工 ID 收窄。
+3. 读取 `/operate/log/create` 的 `operatorName`、`operatorUserId`、`operateDetail`、`operateTime`、`operateLogId`，逐一核对员工、标签与增删动作；不要用透传请求头 uid 代替业务审计操作人。
+4. 本次 staff 日志查询未命中，统一日志服务却保留了完整审计链，不能把前者无结果当作无操作记录。
+
+代码依据：staff 仓库 `origin/master@cac7bd78`，`LabelController#batchUpsertStaffLabel` 成功后调用 `LogService#create`；后者从 `ThreadLocalHolder` 传入的 `AccountDto` 取 id/displayName，调用 `OperateLogClient` 的 `/operate/log/create`。`OperateLogSubType.operation_staff_label=152010`。原始生产日志只取最小证据摘要，不复制请求头、凭据或整段日志。
 
 ## 青舟接口详情页（staff.gaotu100.com / release）
 

@@ -1,7 +1,15 @@
 # SOP自动刷新 Sentinel 流控告警——进页面触发辅导班批量 MQ 瞬时超 QPS
 
-**日期**：2026-12-03  
-**状态**：已处置——Rule 179 阈值从 20 调高到 100（2026-12-03 14:53）
+## 检索信息
+
+- 状态：已解决
+- 关键词：SOP自动刷新,Sentinel,流控,批量MQ
+- 关键 ID：Rule 179；ai-renew-refresh_prod；refresh_sop_auto
+- 记录日期：2026-12-03
+
+## 反馈信息
+
+- 来源：原记录中的生产告警与排查结果，详见下方现象与关键证据。
 
 ## 现象
 
@@ -14,7 +22,7 @@ RecordLog:81 — [Sentinel]resource: FulfillmentSopRecommendAutoRefreshService#d
 
 topic：`ai-renew-refresh_prod`，tag：`refresh_sop_auto`，时间：13:58-14:01。
 
-## 根因
+## 结论
 
 **触发路径**：老师打开续班工作台页面 → student-center `AiRenewServiceImpl#refreshSopProcess` → `initializeBatchRefresh` → 在线程池里给辅导班**所有活跃学员**各发一条 MQ（`sendOrderedMessage` 批量投递，几乎同时）→ student-data 消费侧瞬时 QPS 超过 Sentinel Rule 179 阈值。
 
@@ -43,7 +51,11 @@ topic：`ai-renew-refresh_prod`，tag：`refresh_sop_auto`，时间：13:58-14:0
 
 13:00-14:30 整段时间堆积量**始终为 0**，当前 backlog = 0。流控触发的消息在重试窗口内全部消费完毕。
 
-## 处置建议
+## 当前状态与处置
+
+原记录记载：2026-12-03 14:53 已调高阈值；后续告警是否持续消除未另行复核。
+
+### 原处置记录与建议
 
 **已处置（2026-12-03 14:53）**：Rule 179 阈值已从 20 调高到 **100**（集群级 QPS，经轻舟流量防护页面编辑，操作人张泽灵），后续该告警应消除。
 
@@ -54,7 +66,9 @@ topic：`ai-renew-refresh_prod`，tag：`refresh_sop_auto`，时间：13:58-14:0
 - 流控规则：`https://qingzhou.baijia.com/#/myApp/flowProtection?appNid=baijia.gaotu.Business.operation-workbench.student-data`（「流控规则」tab，搜 FulfillmentSop）
 - 容器伸缩：`https://qingzhou.baijia.com/#/myApp/podFlexible?appNid=baijia.gaotu.Business.operation-workbench.student-data`（prod-BJ-Ali1 有定时扩容，17:30 起 18 副本）
 
-## 关键 ID
+## 关键证据
+
+以下保留原记录的标识与证据；本次仅规范文档格式，未重新查询线上。
 
 | 字段 | 值 |
 |---|---|
@@ -62,5 +76,9 @@ topic：`ai-renew-refresh_prod`，tag：`refresh_sop_auto`，时间：13:58-14:0
 | tag | refresh_sop_auto |
 | consumer group | GID_FulfillmentSopRecommendAutoRefreshConsumer_prod |
 | MQ 实例 | MQ_INST_1941505946323830_BcfK60rM（gaotu-fuwu-prod） |
-| Sentinel Rule | 179，QPS=20，集群总体 |
+| Sentinel Rule | 179，集群总体 QPS；调整前 20，2026-12-03 14:53 调整为 100 |
 | 生产方 | student-center `AiRenewServiceImpl#initializeBatchRefresh` |
+
+## 涉及系统
+
+- student-data、student-center、Sentinel、阿里云 ONS
