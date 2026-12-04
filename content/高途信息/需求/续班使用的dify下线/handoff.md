@@ -51,11 +51,17 @@ ALTER TABLE ai_application ADD COLUMN gateway_core_prompt text NULL
 > **写入要求（关键）**：只写 `ai_application.gateway_core_prompt`，**`prompt_config.core_prompt` 不动**；**不走 `updatePromptConfig` 接口**（提示词不在 pc 上，无 afterProcessor 回传问题）。prod 只读连接 `user_dynamic_rw`（Apollo PROD `jdbc-mysql` namespace）。
 
 ### T-12　gps-ai prod 路由（工单）
-在 AI 平台给 caller `gps-ai`（env=prod）加两条路由：
-- `doubao-seed-2-0-lite-260428`（"Doubao-Seed-2.0-lite 260428"）
-- **`deepseek-flash`**（"DeepSeek-V4.1-Flash"）
-> ⚠️ 之前提的工单 **5547 是 `deepseek-v4.1-flash-1017`，要作废/改成 `deepseek-flash`**。
-> test 已加（doubao id 37268、deepseek-flash id 37277）。CLI：`llm-gateway-admin` skill 的 `gateway_admin.py save`。
+2026-12-04 按 caller `gps-ai` 和完整 modelCode 核对两个环境：
+
+| 用途 | modelCode | 测试 | 线上 |
+|---|---|---|---|
+| 续班 | `doubao-seed-2-0-lite-260428` | 正常，路由 37268 | 正常，路由 37274 |
+| 精品根因、旅程、课程体验、NPS；素养根因、旅程、课程体验 | `deepseek-flash` | 正常，路由 37277 | 工单 6367 已创建，待审批 |
+| 素养 NPS | `deepseek-v4-flash-0731` | 正常，路由 24983 | 正常，路由 33566 |
+
+按 [13 个迁移场景测试记录](artifacts/comparison/nonkb-isolation-results.md) 的网关请求逐项复核，豆包覆盖画像、摘要、服务 SOP、高中分层、素养分层共 5 项，另外两个请求编码分别覆盖 7 项和 1 项。四个继续使用 Dify 的知识库应用暂缓迁移。
+
+线上申请沿用测试路由 37277 的配置。历史工单 5547 对应另一模型编码 `deepseek-v4.1-flash-1017`。审批后在 [gps-ai 路由页](https://ai.baijia.com/ai-service/access/gps-ai/route?bussScene=gps%E5%9C%BA%E6%99%AF-AI%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91) 选择线上环境，按完整编码 `deepseek-flash` 核验状态和路由 ID。也可用 llm-gateway-admin 的 `gateway_admin.py routes --env prod --caller gps-ai` 回读。
 
 ### T-13　代码发布
 分支 `feature-xuban-dify-offline`（MR `!1796`，合 `release`）→ 发镜像。
