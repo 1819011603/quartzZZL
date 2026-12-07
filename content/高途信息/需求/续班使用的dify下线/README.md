@@ -1,7 +1,7 @@
 ---
 title: 续班使用的dify下线
 aliases: [续班dify下线, 退费dify下线]
-status: 已切换10个非知识库应用，空输入处理与返回校验已全量
+status: 已切换11个非知识库应用，空输入处理与返回校验已全量
 owner: zhangzeling
 branches:
   - student-data:feature-renewal-empty-communication
@@ -13,6 +13,8 @@ tags: [需求]
 ---
 
 # Dify迁移当前结论
+
+12 月 8 日 00:26:15 精品班 NPS 发布 20261208002615-release，回读 platformType=2，原值省略。精品班课程体验一小时 89 笔成功。当前 11/13；仅两项续班分层待验证。NPS 计划 00:36、00:46、00:56、01:06、01:16、01:26 巡检。
 
 12 月 7 日 23:26:02 精品班课程体验已切换，版本 20261207232602-release，回读 platformType=2，原值省略。10/13。两项精品班原模型名 R1 在旧链路实测返回 V4.1 Flash 1017 部署。gps-ai 采用 deepseek-flash，原样本复测也返回该部署，原先需开通 R1 的判断已纠正。课程体验 84216067 / 7e792a3e-9be8-40ea-8951-0e9b5a94c651.0.1，对比配置 20261207232422-release。NPS 84213206 / 0eeb4d1f-e81d-458d-b4be-68fa65e5ba7e.0.1，对比配置 20261207232429-release，正式路由仍为 Dify。两项各自正文逐字相同，stream=true，省略 thinking、temperature、top_p、max_tokens、response_format，仅旧侧多 user。两侧课程体验均输出四段且核心指标、风险结论一致，两侧 NPS 均识别一条无评分评价。课程体验计划巡检 23:36、23:46、23:56、00:06、00:16、00:26。
 
