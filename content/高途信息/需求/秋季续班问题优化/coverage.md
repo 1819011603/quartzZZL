@@ -1,18 +1,20 @@
 # 逐项核查与验收
 
-核查日期：2026-11-26。历史上线记录保留原核实时间，不冒充当日生产实测。
+核查日期：2026-12-07（原 2026-11-26）。历史上线记录保留原核实时间，不冒充当日生产实测。
 
 |序号|问题|当前判断|证据|下一步及验收|
 |---|---|---|---|---|
-|65|小班退课后仍显示在读|测试泳道三场景已验证，生产未发布|student-data：121d9529d / MR !1826；2026-11-26 fetch 后仅修复分支包含该提交，master/release 不包含；青舟24313 step=2，未完成发布。原case已回溯不等于根因上线。|当前独立分支b53b2e27已完成同维度剩余在读、最后退出、重复退出消费者到ES验证，详见verify.md。|
+|65|小班退课后仍显示在读|测试泳道三场景已验证，生产未发布|student-data：121d9529d / MR !1826；2026-11-26 fetch 后仅修复分支包含该提交，master/release 不包含；青舟24313 step=2，未完成发布。原case已回溯不等于根因上线。|当前独立分支b53b2e27已完成同维度剩余在读、最后退出、重复退出消费者到ES验证，详见verify.md。2026-12-07 复查：`b53b2e273` 仍在 feature-renewal-autumn-optimization，未合 release/master。|
 |68|主讲与班主任学员状态不一致|配置缓解，长期优化可做|历史case最终根因是班级下拉截断；250→500已缓解。student-center master仍有small.clazz.filter.max.size两项上限。相同班级记录状态不同已被历史实测排除。|优化班级列表分页/截断反馈，并评估指标逐班问卷查询；不能改权限口径冒充修复。|
-|6|删除计划未解绑问卷|可开发|product-server master 7e8900a5e 的RenewalServiceImpl.delete只删除主表、扩展表及前置课程关系，未级联问卷。|按最新H4清理计划内前后置关系、问卷与预报名绑定；单独在课程配置的关系必须保留。|
+|6|删除计划未解绑问卷|已开发，未部署联调|product-server `1599199c8`（feature-renewal-autumn-optimization 分支 HEAD，在 1c4813239 之后），单测 12/12；按 PRD 只删本计划内前置续报关系（relation_number=前置、relation_type=1），保留 questionnaire_record，不发 MQ。|部署 test-eco-2 联调：真实计划删除后回读关系/问卷/预报名绑定，确认课程侧独立配置保留、MQ 未发。49 验收镜像 1c481323 不含本提交。|
 |52|退费重报可续分母重复|本轮先不做|原表给出4笔订单；本轮已核对416138029575967778、423100726585591330、419566855407536885、423829812330627829，源库与ES一致，仅为指定四单子集证据。|按所有者最新要求停止补证，不据此推断指定四单以外的整体无重复。|
 |44|问卷提交及明细不同步|部分已上线，剩余需拆查|teacher-tool a6ec4161已进入远程master/release；历史PR表记2026-10-20全量、镜像release-91eb2d45-20261020135720、6/6 Pod。另一个状态回跳修复student-center preference历史记录显示代码上线但开关未启用；不能等同xjob覆盖问题。|匹配补明细复用已上线修复；对实际状态回写、ES副本回跳、业务配置错误分别复现。|
-|3|可续回溯交业务操作|独立PRD，需按其范围实施|WsXIH3关联PRD NWCpwtwQfiuMuQktdY7cn2gUndg；原case为批量操作诉求，无单条故障ID。|独立评审权限、范围、幂等、执行反馈，避免塞入一次bug修复。|
-|4|业绩回溯交业务操作|与3共用独立PRD|与3同一PRD，涉及判单业务写入，不能当作纯页面按钮。|与3合并评审，但分别验证可续与业绩回溯。|
+|3|可续回溯交业务操作|TEST 入口已验收，生产未上线|performance-attribution `d94e1dc6c`（feature-renewal-backtrack-approval，16 提交未合 release）；TEST Apollo 已配 `attribution.back.approval.process.key`/`can.renewal.back.approval.process.key`/`blocks.audit.config.callBackUrl`。订单单 221、班级单 244 通过验收；驳回 245、撤回 246 及附件 SHA-256 复验通过。|生产 Apollo 与百川 PROD 流程/回调、门神 tag、OES 前端、汇总邮件、状态筛选未做；详见 verify.md「免鉴权回调修复与两入口实单验收」。|
+|4|业绩回溯交业务操作|共用审批插件，业绩入口未验证|与3共用 `AttributionBackAuditPlugin`/`CanRenewalBackAuditPlugin` 与百川回调；目前所有实单验证均为 backType=2（可续）。|业绩回溯（backType=1）需单独发起实单验证自动回溯与列表展示；判单写入边界仍需产品确认。|
 |25|报表不显示三级部门|可做需求优化|历史case org97353074458795876：数据落子节点，最深组织口径不向父级汇总；不是数据丢失。|按各级组织路径聚合，验证父子汇总不重复、无续班班级分母0。|
-|49|批量导入前置课程跨计划重复|测试泳道五场景已验证，生产未发布|product-server独立worktree提交1c48132392ddec41a01a231e8e86b778aa7781b2，分支feature-renewal-autumn-optimization；镜像feature-renewal-autumn-optimization-1c481323-20261126114133。详见verify.md“49最终验收”。|已完成合法导入、删除、混合冲突、全部冲突、同计划重导真实Excel验收；未覆盖生产发布、历史脏数据、并发窗口与ES链路。|
+|49|批量导入前置课程跨计划重复|测试泳道五场景已验证，生产未发布|product-server独立worktree提交1c48132392ddec41a01a231e8e86b778aa7781b2，分支feature-renewal-autumn-optimization；镜像feature-renewal-autumn-optimization-1c481323-20261126114133。详见verify.md“49最终验收”。|已完成合法导入、删除、混合冲突、全部冲突、同计划重导真实Excel验收；未覆盖生产发布、历史脏数据、并发窗口与ES链路。2026-12-07 复查：`1c4813239` 未合 release/master。|
+|17|在读科目联报并发少算|已修复，未合 release|student-data `99fe4afaa` fix(renewal): 在读科目重算按学员学年学期串行并补写源表班级，分支 feature-renewal-studying-subject-consistency-r，MR !1835。|合 release 后验证同秒进班两科最终 `studyingSubject` 保留双科（对照证据见 verify.md 2026-12-02 加锁/无锁两组）。|
+|—|小班续班统计问卷提交数改读 ES|TEST 已验证，未合 release|student-center `52c56b9da`（feature-renewal-autumn-optimization）；开关 `small.renewal.statistic.questionnaire.es.switch` 默认 true，条数 `small.renewal.statistic.es.size` 默认 10000。51 用例新旧对比回溯后 0 差异。|生产上量前需对存量小班回溯问卷状态（TEST 用 GLUE job 10266 验证）；2026-03-19 前提交的问卷 ES 无状态，老计划切换后计数会变少。|
 
 ## 本轮实施边界（2026-11-26）
 

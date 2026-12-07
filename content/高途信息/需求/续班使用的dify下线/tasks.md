@@ -2,6 +2,8 @@
 
 ## 12 月 7 日待办
 
+- [ ] 串行切换已暂停。精品班退费根因生产样本 84211032 对比，Dify 正常，旧侧 LiteLLM 请求 deepseek-v4-flash-0731；新侧请求 claude-sonnet-5，gps-ai 无权限，返回 403。生产 agent 256995079971961856 仍为平台 1，无路由覆盖。核对应用级模型与参数后复测同一样本。trace 1bc8aaf4-94bc-4319-8f71-6cfbdf09990a.0.1。
+
 - [x] 生产全量镜像 release-eb9074f4-20261207150540 已核验。主服务 prod 18 个、prod-1 2 个、DWS 16 个、GPS 9 个新版实例就绪。发布提交 eb9074f4 经 MR 1958 合入 master，合并提交 beaf4da6f，四条生产流水线均已收尾。
 - [x] 生产 Apollo 已发布并回读画像、摘要的嵌套模板、requiredKeys 和 errorKeys，版本 20261207143037-release。
 - [ ] 新版部署后回查正式调用、异常重试和成功回写。两项应用的生产 retry_times 都是 3。
