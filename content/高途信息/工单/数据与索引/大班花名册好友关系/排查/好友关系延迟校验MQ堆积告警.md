@@ -61,7 +61,14 @@
    - `gaotu_link_tutorWechat_task_prod`（实例 `MQ_INST_1941505946323830_Bay8En7I`，乘法器，重点）
    - `ss-msg-friend-add`、`ss-msg-friend-remark-change`、`ss-id-mapping-result`（实例 `MQ_INST_1941505946323830_BbSi3Pog`）
    记得同时拉**前几晚同时段**做基线——判断是「每晚固定任务」还是「今晚新异常」。
-6. 产出定性：上游事件风暴（找 gaotu_link/urobot 侧根因，归属对方团队）/ 自身消费变慢（LINKUP）/ 定时任务批量触发（xjob jobGroup 530 的 23 点统计任务）。
+6. **定性到操作人**（tutorWechat create 风暴专用）：
+   - `ons_message_list` 看 bornHost → 定位发的 pod；`ons_message_trace` 看生产方（默认组看不出应用，要靠 bornHost+日志）。
+   - **arch-xjob-admin 审计日志是关键证据源**：`get_log_v2` queryStr=`<Handler名>`（如 SyncStormSunDeviceHandler）全服务全文搜，
+     能拿到 `loginUser: xxx uri: /jobinfo/update ...` 的完整配置改动记录（谁、几点、什么参数）。
+   - `get_log_v2` serviceName=`linkup-gaotu100-com`（**不是** linkup/gaotu_link）查 linkup 日志；XxlJobExecutor register 行可确认新版本滚动时间线。
+   - 拿 linkup 仓库（`qingzhou_get_service_info -k service_code=gaotu_link` 返回 gitCloneCmd）看发布 commit 和触发链路代码。
+   - `trace_tree` 反查 HTTP 绑定的调用方（如 wxaide-web-serve `/user-robot/queryAndAdd` → damai `/tongbao/tutor/manualBind` → linkup bind）。
+7. 产出定性：上游事件风暴（找 gaotu_link/urobot 侧根因，归属对方团队）/ 自身消费变慢（LINKUP）/ 定时任务批量触发（xjob jobGroup 530 的 23 点统计任务）。
 
 ## 已知坑
 
