@@ -4,6 +4,7 @@
 
 - [ ] 精品班退费根因于 16:49:55 切到新链路，生产 Apollo 20261207164954-release。模型 deepseek-v4-flash-0731，stream=true、thinking=enabled，两侧均未传 max_tokens、temperature、top_p、response_format。样本 84211032 的 system 2255 字符、user 3040 字符分别逐字一致。两侧均解析出 directReason 和 5 条 rationales，分类排序有所不同。复测 trace 7ccd3190-aef3-4675-b34b-619b21f07604.0.1。每 10 分钟观察一次，满一小时复核。
   - 17:00 首轮检查，15 笔成功、2 笔待处理、0 笔失败；随后回读的 16 笔成功结果均含 directReason 和 rationales。
+  - 17:10 复查，切换以来累计 29 笔成功，结果表中失败和待处理均为 0。
 
 - [x] 生产全量镜像 release-eb9074f4-20261207150540 已核验。主服务 prod 18 个、prod-1 2 个、DWS 16 个、GPS 9 个新版实例就绪。发布提交 eb9074f4 经 MR 1958 合入 master，合并提交 beaf4da6f，四条生产流水线均已收尾。
 - [x] 生产 Apollo 已发布并回读画像、摘要的嵌套模板、requiredKeys 和 errorKeys，版本 20261207143037-release。
