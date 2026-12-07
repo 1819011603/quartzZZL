@@ -23,7 +23,18 @@ tags: [需求]
 | 用户画像 | 9b82056b-fc1e-41e3-8aad-b9d3785a4bea.0.1 | 两边消息逐字相等，25,846 字符 | 三个字段均非空，均提到答疑、薄弱学科和时间压力 |
 | 沟通摘要 | 7482f8ba-09c2-4d95-a172-d80f80829301.0.1 | 两边消息逐字相等，5,279 字符 | 均返回非空 commSummary，覆盖上课路径、回放及资料安排 |
 
-空输入优化在本地分支 feature-renewal-empty-communication。画像的三份沟通清单与续班问卷均无有效内容时，直接返回 renewalInterest、renewalResistance、portraitSummary 三个空字符串。摘要清单无有效内容时，返回 commSummary 空字符串。正式业务执行和生产对比仍使用已发布版本，本次优化待发布。
+空输入优化已推送 feature-renewal-empty-communication，测试泳道 test-gtbg-dev-1 已部署 a8e744fb3（流水线 1385588），生产待发布。Apollo application namespace 的 `ai.application.empty-input-answers` 按应用编号配置。默认值为 `{}`。未配置应用、值为 null 或空白字符串时，走原模型链路。配置后，仅当无显式用户输入且每个依赖提取器都明确报告数据为空，才使用该应用的返回模板。模板须符合应用的后置处理和下游契约。共用取数器递归判断对象、列表和数组；空白字符串和 null 视为空，0 和 false 为有效输入。画像、摘要和问卷保留业务字段判断。直接传提示词的入口同时核对提示词和用户查询。
+
+泳道实测画像、摘要、退费旅程的两侧均按配置返回模板。有内容时调用模型，撤销 TEST 临时配置后恢复原流程。退费旅程空输入 trace 3a03f0ef-a3e7-4037-b757-3683984b0ecd.0.3，有内容 trace 75d3244e-fcfc-4798-b359-d22c0f907c41.0.3，撤销后 trace c6010b72-db70-4233-961d-c197bab1706b.0.3。本地 11 项测试通过。
+
+配置示例（未写入生产）：
+
+```json
+{
+  "256923739884667904": {"renewalInterest":"","renewalResistance":"","portraitSummary":""},
+  "256923816171717632": {"commSummary":""}
+}
+```
 
 ## 当前结论：13项局部隔离实测通过，生产可直接开启0项
 
