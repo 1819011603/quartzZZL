@@ -4,6 +4,7 @@ aliases: [续班dify下线, 退费dify下线]
 status: 已上线（Apollo 开关未开，仍走老链路）
 owner: zhangzeling
 branches:
+  - student-data:feature-renewal-empty-communication
   - student-data:feature-xuban-dify-offline
 repos:
   - student-data
@@ -12,6 +13,17 @@ tags: [需求]
 ---
 
 # Dify迁移当前结论
+
+## 2026-12-07 用户画像和沟通摘要
+
+生产切换版本为 20261207111527-release。首轮画像、摘要输入均为空，仅验证空上下文链路。重新选取已有沟通内容的正式任务，在生产对比入口各跑一次，Dify 和网关均成功返回可解析 JSON。
+
+| 应用 | 非空输入对比 trace | LiteLLM 实收 | 结果 |
+|---|---|---|---|
+| 用户画像 | 9b82056b-fc1e-41e3-8aad-b9d3785a4bea.0.1 | 两边消息逐字相等，25,846 字符 | 三个字段均非空，均提到答疑、薄弱学科和时间压力 |
+| 沟通摘要 | 7482f8ba-09c2-4d95-a172-d80f80829301.0.1 | 两边消息逐字相等，5,279 字符 | 均返回非空 commSummary，覆盖上课路径、回放及资料安排 |
+
+空输入优化在本地分支 feature-renewal-empty-communication。画像的三份沟通清单与续班问卷均无有效内容时，直接返回 renewalInterest、renewalResistance、portraitSummary 三个空字符串。摘要清单无有效内容时，返回 commSummary 空字符串。正式业务执行和生产对比仍使用已发布版本，本次优化待发布。
 
 ## 当前结论：13项局部隔离实测通过，生产可直接开启0项
 
