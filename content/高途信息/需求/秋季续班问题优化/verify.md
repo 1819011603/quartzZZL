@@ -218,3 +218,39 @@ Java GLUE XJob `10257` 使用同一合成学员在 2026 秋季同秒进班的两
 - 首次调用 `process/edit` 时把计划号当 JSON 数字传，精度丢失成 `594652696460474400`，生成一条挂错计划的孤儿流程。已用应用 DataSource 置 `is_del=1` 清理；后续接口调用计划号一律传字符串。
 - 未验证：删除后列表/详情接口展示（计划已删，仅按库回读）；二次确认弹窗为前端改动，本轮未覆盖。
 - 本次仅 TEST/test-eco-2，无生产写。
+
+## 2026-12-07（续）序号6 保存绑定补验 + 已删流程残留清理
+
+**新增问题（实际存在）**：`deleteProcess` 只对 `type=1 问卷` 清理问卷配置，`type=3 预报名` 流程被单独删除时不解绑 `renewal_link_activity`。TEST 库现状确认 3 条 `renewal_link_activity.is_del=0` 挂在本计划里 `is_del=1` 的预报名流程上（`515455229737621504`、`518168751089141760`、`575811311617736704`）。而 `deleteAllProcessByRenewalNumber` 原先按 `listByRenewalNumber`（只取 `is_del=0`）遍历，删计划时扫不到这些残留。
+
+**修复**：product-server `ff901246f`（feature-renewal-autumn-optimization）。新增 `ProcessConfigDao.listByRenewalNumberIncludeDeleted`，`deleteAllProcessByRenewalNumber` 改为按计划取全部流程（含已删）后逐条解绑节点/预报名绑定/报名链接，推荐文件仍按计划兜底。单测 `ProcessServiceDeleteByRenewalTest` 4/4 通过，新增 `should_stillUnbindActivity_when_processWasDeletedSeparately`。
+
+**部署与代码回读（已验证）**
+- product：pipeline 1386514，Pod `product-gaotu100-com-5b5d557cfd-qj7mm`（`10.218.250.98`，eureka UP）。解包 jar 后 `ProcessConfigDao` 与 `ProcessService` 的字节码均含 `listByRenewalNumberIncludeDeleted`。
+- product-b：pipeline 1386550，Pod `product-b-75d49df5d7-9jh4h` 就绪。删除接口实际由 product-b 承接（trace `a6eb04b7-…` 显示 `service=product-b, env=test-eco-2`），product-b 未同步时复测仍失败——这条是首次误判的原因。
+
+**造数复测（直连测试库 `gaotu` 造计划 + 1 活流程 + 1 已删流程 + 各 1 条 `renewal_link_activity`）**
+
+计划 `595100000000000006`，删除调用 TID `39f099ed-2ad5-41ae-aac9-d4e4b27ab479.0.3`，返回 `code=0`：
+
+| 对象 | 删除前 | 删除后 |
+|---|---|---|
+| `renew_master` 595100000000000006 | isdel=0 | isdel=1 |
+| `process_config` 活流程 595100000000000020 | is_del=0 | is_del=1 |
+| `process_config` 已删流程 595100000000000019 | is_del=1 | is_del=1 |
+| `node_config` 595100000000000029（挂已删流程） | is_del=0 | **is_del=1** |
+| `node_config` 595100000000000030 | is_del=0 | is_del=1 |
+| `renewal_link_activity` 595100000000000039（挂已删流程） | is_del=0 | **is_del=1** |
+| `renewal_link_activity` 595100000000000040 | is_del=0 | is_del=1 |
+
+同用例在 product-b 更新前的表现：`…039` 保持 `is_del=0`，其余均已清 — 与代码缺口一致。
+
+**预报名绑定保存闭环（真实业务接口，非造数）**
+- 计划 `595200000000000011`/`595200000000000012` 两个预报名节点分别 `POST /b/renewal/preOrderActivity/bind`，活动 `515455627374370816`，两次均 `code=0`、`msg=success！`（TID `aa279f5b-…`、`ec36118c-…`）。
+- 删除计划 `595200000000000001`（TID `d5a4e612-…`）后回读：该计划绑定 `is_del=1`，另一计划同名活动绑定仍 `is_del=0` — 只解绑本计划，不影响其他计划对同一活动的绑定。
+- 重新绑回同一 `(processNumber=595200000000000011, nodeNumber=595200000000000021)` 返回 `code=0`，库内该行 `is_del` 由 1 回到 0（`update_time` 17:51:42 → 17:51:59），说明 `insertOrUpdateRenewalLinkActivity` 会复用已软删行。
+- 活动本体 `pre_order_activity`（promotion 侧）全程未改，仅关系表变动，与「删的是关系不是活动」口径一致。
+
+**清理**：全部本轮造数（计划 595100000000000001/2/3/4/6、595200000000000001/2 及其流程、节点、绑定）已置删并回读，残留有效绑定 0 行。
+
+**未验证**：前端二次确认弹窗与删后列表展示；生产部署。
