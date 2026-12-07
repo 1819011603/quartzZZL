@@ -5,6 +5,8 @@ tags: [需求, 交接]
 
 # 交接：prod 上线执行清单（续班/退费 Dify 下线 → LLM 网关）
 
+> 最新状态见 [12 月 7 日生产快照及测试验收](README.md#12-月-7-日线上快照与当前进展)，后续操作见[当前待办](tasks.md)。
+
 > 历史发布清单，不能直接执行：当前测试仅有样本证据，生产降退费工作流前置检索尚未替代。以 README 最新复核及逐场景清单为准。
 > 详细背景：[`README.md`](README.md) · 逐应用对比 [`artifacts/compare-detail.md`](artifacts/compare-detail.md) · 模型映射 [`artifacts/llm-gateway-model-mapping.md`](artifacts/llm-gateway-model-mapping.md) · 知识库评估 [`artifacts/dify-kb-eval.md`](artifacts/dify-kb-eval.md) · 提示词归档 [`artifacts/dify-refund-prompts/`](artifacts/dify-refund-prompts/)
 

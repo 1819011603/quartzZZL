@@ -1,18 +1,40 @@
 ---
 title: 续班使用的dify下线
 aliases: [续班dify下线, 退费dify下线]
-status: 已上线（Apollo 开关未开，仍走老链路）
+status: 已切换4个非知识库应用，返回校验已通过测试泳道验证
 owner: zhangzeling
 branches:
   - student-data:feature-renewal-empty-communication
   - student-data:feature-xuban-dify-offline
 repos:
   - student-data
-updated: 2026-12-01
+updated: 2026-12-07
 tags: [需求]
 ---
 
 # Dify迁移当前结论
+
+## 12 月 7 日线上快照与当前进展
+
+生产已切换服务 SOP、用户画像、沟通摘要、素养学部退费旅程，共 4/13 个非知识库应用。其余 9 项待逐应用验证；4 个知识库应用继续走 Dify。prod 的 18 个运行实例和 prod-1 的 2 个运行实例均使用 `release-2f229302-20261206220226`。三个相关 Apollo key 的已发布值已留存。[生产快照](artifacts/prod-snapshot-20261207-1419.json)
+
+11:37–12:37 三应用监测窗口创建 409 笔任务。状态最终全部成功；逐笔检查业务字段后 408 笔合格。1 笔整体沟通摘要只含 error，已于 14:01:02 单笔重跑恢复，业务表 allSummary 与新任务的 593 字摘要逐字相等。重跑 trace `bbebe43b-ec16-464b-944c-89d4578b82ca.0.1`。
+
+13:47 生产 Apollo 已发布两个空输入模板；生产镜像仍待部署空输入优化与返回字段校验。最新发布步骤见[待办](tasks.md)。
+
+### 14:25 测试泳道验收
+
+`test-gtbg-dev-1` 已部署提交 `d3dad55c4`，流水线 1385786，目标实例 Running / Eureka UP。用三个临时测试副本在正式执行入口对比 Dify 和网关，结果表回读共 10 笔。前 3 行以空输入模板构造指定返回体，验证共用的落库前校验；后 2 行实际调用模型。
+
+| 场景 | Dify / 网关最终状态 | traceId |
+|---|---|---|
+| 合法空摘要 commSummary 为空字符串 | 均成功 | 6fd61543-16be-4a2c-b236-4a6a4beb2679.0.3 |
+| 仅含 error，缺少必填字段 commSummary | 均失败，原因指向缺少 commSummary | 8bb96a2f-dfb5-44a9-8cf3-2d5583fea3bd.0.3 |
+| 同时含 commSummary 和自定义错误字段 failureReason，其值为 null | 均失败，原因指向 failureReason | 16e94f54-21ed-41f1-9eaa-4283b61a04d5.0.3 |
+| 有沟通内容 | 均生成含 commSummary 的摘要 | 5de6f2dc-f815-4a51-aa34-1d5677b4d6c0.0.3 |
+| 撤销配置后输入为空 | 两路均调用模型并返回 | 2bd04c95-f910-4fce-8a77-cac04135367d.0.3 |
+
+结果表共 6 笔成功、4 笔预期失败（call_status=2，result_type=3）。测试 Apollo 规则已撤销并回读，3 个临时应用副本已删除并查得剩余 0 条。生产待发布代码及嵌套规则。
 
 ## 2026-12-07 用户画像和沟通摘要
 
@@ -48,13 +70,14 @@ tags: [需求]
 
 ### JSON 返回必填字段（开发分支）
 
-同一 Apollo key 按应用编号组织。每个条目中，`emptyAnswer` 定义空输入返回值，`requiredKeys` 列出业务结果必须包含的字段。两项可单独配置。当前生产的纯模板条目仍按旧格式读取。新版代码上线后可将对应条目改为以下格式：
+同一 Apollo key 按应用编号组织。每个条目中，`emptyAnswer` 定义空输入返回值，`requiredKeys` 列出业务结果必须包含的字段。`errorKeys` 列出出现即判失败的顶层字段名。三项可单独配置；错误字段即使为 null 或空字符串也触发重试。当前生产的纯模板条目仍按旧格式读取。新版代码上线后可将对应条目改为以下格式：
 
 ```json
 {
   "256923816171717632": {
     "emptyAnswer": {"commSummary": ""},
-    "requiredKeys": ["commSummary"]
+    "requiredKeys": ["commSummary"],
+    "errorKeys": ["error"]
   }
 }
 ```
@@ -63,7 +86,7 @@ tags: [需求]
 
 空输入证据范围：用户画像、沟通摘要已取到生产原始回答；退费旅程已在测试环境采到模型对空输入的回答并验证固定模板。其余应用暂未完成逐应用生产空输入采样。普通样本的输出字段不作为空输入标准答案。
 
-## 当前结论：13项局部隔离实测通过，生产可直接开启0项
+## 历史基线：切换前的 13 项局部隔离实测
 
 历史有限输入对照（不是本轮独立性放行依据）：画像旧/新推理token1593/753，摘要806/751，均开启thinking；高中分层、素养分层均0/0，关闭thinking。四组完整messages逐字相等，推理token数量不要求相同。画像/摘要保持原目标模型默认行为；两分层新侧显式disabled保留生产旧别名force注入行为，不再混用模型基准。
 

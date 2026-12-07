@@ -1,0 +1,88 @@
+{
+  "checkedAt": "2026-12-07T14:19:36+08:00",
+  "env": "PROD",
+  "namespace": "application",
+  "values": {
+    "ai.agent.accessor.override.map": {
+      "288169334962948096": {
+        "name": "续班归因",
+        "params": {
+          "response_format": {
+            "type": "json_object"
+          }
+        }
+      },
+      "256919048417231872": {
+        "name": "服务SOP分析",
+        "model": "doubao-seed-2-0-lite-260428",
+        "params": {
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": true
+        },
+        "omitMaxTokens": true,
+        "platformType": 2
+      },
+      "261425291830803456": {
+        "name": "退费旅程分析(素养学部)",
+        "model": "deepseek-flash",
+        "params": {
+          "stream": true,
+          "thinking": {
+            "type": "enabled"
+          }
+        },
+        "omitMaxTokens": true,
+        "platformType": 2
+      },
+      "256917438512284672": {
+        "name": "用户画像",
+        "model": "doubao-seed-2-0-lite-260428",
+        "params": {
+          "stream": true,
+          "response_format": {
+            "type": "json_object"
+          }
+        },
+        "omitMaxTokens": true,
+        "platformType": 2
+      },
+      "257085994022484992": {
+        "name": "沟通摘要",
+        "model": "doubao-seed-2-0-lite-260428",
+        "params": {
+          "stream": true,
+          "response_format": {
+            "type": "json_object"
+          }
+        },
+        "omitMaxTokens": true,
+        "platformType": 2
+      }
+    },
+    "llm.gateway.application-prompt-formats": {
+      "261425336093323264": "SYSTEM_USER_FLAT",
+      "256923739884667904": "USER_FLAT",
+      "256923816171717632": "USER_FLAT"
+    },
+    "ai.application.empty-input-answers": {
+      "256923739884667904": {
+        "renewalInterest": "",
+        "renewalResistance": "",
+        "portraitSummary": ""
+      },
+      "256923816171717632": {
+        "commSummary": ""
+      }
+    }
+  },
+  "runningImages": {
+    "prod-1": {
+      "release-2f229302-20261206220226": 2
+    },
+    "prod": {
+      "release-2f229302-20261206220226": 18
+    }
+  }
+}
