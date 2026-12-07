@@ -561,3 +561,5 @@ PROD 与 TEST 的 `prompt_config.core_prompt` 已逐字对照：
 - `llm.gateway.timeout` / `default-model` / `chat-path`：PROD 与 TEST 均未配，走代码默认。
 - `ai.agent.accessor.override.map`（PROD）：目前只有续班归因 288169334962948096（response_format=json_object），没有 SOP，切网关必须补 SOP 这条。
 - 结论：PROD 网关链路的前置条件（凭据、域名、默认 max_tokens）具备；SOP 切网关只差 override.map 里补一条，且切之前须用 PROD 真实样本做新旧对照并获得明确授权。
+
+- 19:07 回读两个续班分层应用最近生产结果。高中最近一笔为 2026-09-22（68951404），素养为 2026-01-15（35963851）。近 30 天均无业务结果，保留 Dify，状态为待验证。
