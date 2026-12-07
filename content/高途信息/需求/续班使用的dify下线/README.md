@@ -1,18 +1,20 @@
 ---
 title: 续班使用的dify下线
 aliases: [续班dify下线, 退费dify下线]
-status: 已切换12个非知识库应用，空输入处理与返回校验已全量
+status: 已切换13个非知识库应用，空输入处理与返回校验已全量
 owner: zhangzeling
 branches:
   - student-data:feature-renewal-empty-communication
   - student-data:feature-xuban-dify-offline
 repos:
   - student-data
-updated: 2026-12-07
+updated: 2026-12-08
 tags: [需求]
 ---
 
 # Dify迁移当前结论
+
+02:26:39 素养续班分层发布，版本 20261208022639-release，原值省略。生产回读 13/13 配置 platformType=2。计划巡检 02:36、02:46、02:56、03:06、03:16、03:26。
 
 01:26:23 高中续班分层切换并回读 platformType=2，版本 20261208012623-release，原值省略。12/13。巡检计划 01:36、01:46、01:56、02:06、02:16、02:26。精品 NPS 六轮零正式流量，待真实业务验证。
 
