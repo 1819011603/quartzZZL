@@ -179,3 +179,42 @@ Java GLUE XJob `10257` 使用同一合成学员在 2026 秋季同秒进班的两
 **顺带确认**：网关免鉴权入口复测 `curl -X POST https://internal-test-api.gaotu100.com/feignPerformance/internal/baichuan/audit/callback -H 'traffic-env: test-eco-2' -d '{}'` 返回 `{"code":0,"msg":"SUCCESS"}`，配置未漂移。
 
 **边界**：撤回需发起人本人操作，验收时在调试中心把身份从付星切回唐稳；`renewal_back_queue` 在驳回/撤回路径下不产生入队（只有 onPassed 才 enqueue），因此本项无队列证据，属预期。仅 TEST/test-eco-2，无生产写。
+
+## 2026-12-07 序号6 删除计划级联清理联调（test-eco-2）
+
+**部署**：product-b 分支 feature-renewal-autumn-optimization / commit `1599199c8`，pipeline 1386276 SUCCESS；Pod `product-b-68b698fdd6-x6gc8` Running、Eureka UP，`app.jar` 时间 2026-12-07 09:35；`started on port(s): 28688 (http)`。
+
+**验证数据**：新建计划 `594652696460474368`（名称「【验收】1207删除计划级联清理」，is_test_data=1，creator 90247），通过 product-b 业务接口配置：
+- 问卷流程（type=1）2 个节点、预报名流程（type=3）2 个节点；
+- 问卷配置 1 条 + 问卷扩展 1 条 + 问卷绑定数据 1 条 + 学员问卷提交记录 1 条；
+- 预报名 link 1 条、预报名活动 1 条；
+- 计划前置课程关系 2 条（592627513442762752、592627540829470720）；
+- 续班推荐文件 1 条；
+- 课程中心 `course_relation_map` 1 条目标关系（592627558411993088 → 592627540829470720，relation_type=1）。
+> 问卷绑定接口对现有续班问卷均返回「已绑定其他续班计划」，因此问卷类配置行经应用自身 DataSource 写入，其余全部走真实业务 HTTP 接口。
+
+**删除调用**：`POST /b/renewMaster/delete`，body `{"number":"594652696460474368"}`，返回 `code=0`，TID `d6053c6c-993a-4083-8880-8163ebeb5633.0.3`。
+
+**删除后回读（逐项）**
+
+| 对象 | 期望 | 实测 |
+|---|---|---|
+| `renew_master` | isdel=1 | isdel=1 |
+| `renew_master_ext` | isdel=1 | isdel=1（10 行） |
+| `renew_master_course_relation` | isdel=1 | isdel=1（2 行） |
+| `process_config` | is_del=1 | is_del=1（2 条） |
+| `node_config` | is_del=1 | is_del=1（4 条） |
+| `questionnaire` | is_del=1 | is_del=1 |
+| `questionnaire_ext` | is_del=1 | is_del=1 |
+| `questionnaire_bind_data` | is_del=1 | is_del=1 |
+| `questionnaire_record` | 保留 is_del=0 | is_del=0 |
+| `renewal_link` | is_del=1 | is_del=1 |
+| `renewal_link_activity` | is_del=1 | is_del=1 |
+| `renewal_recommend_file` | is_del=1 | is_del=1 |
+| `course_relation_map`（本计划前置作为前置） | isdel=1 | isdel=1 |
+| `course_relation_map`（无关关系） | 保持 isdel=0 | 593383463560779776→593871446841856000 仍 isdel=0 |
+
+**边界与异常**
+- 首次调用 `process/edit` 时把计划号当 JSON 数字传，精度丢失成 `594652696460474400`，生成一条挂错计划的孤儿流程。已用应用 DataSource 置 `is_del=1` 清理；后续接口调用计划号一律传字符串。
+- 未验证：删除后列表/详情接口展示（计划已删，仅按库回读）；二次确认弹窗为前端改动，本轮未覆盖。
+- 本次仅 TEST/test-eco-2，无生产写。
