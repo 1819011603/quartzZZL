@@ -1,7 +1,7 @@
 ---
 title: 续班使用的dify下线
 aliases: [续班dify下线, 退费dify下线]
-status: 已切换13个非知识库应用，空输入处理与返回校验已全量
+status: 13/13 已切新网关，4/13 已配置生产空输入模板
 owner: zhangzeling
 branches:
   - student-data:feature-renewal-empty-communication
