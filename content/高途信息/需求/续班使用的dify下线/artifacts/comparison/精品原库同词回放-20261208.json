@@ -1,0 +1,50 @@
+{
+  "trace": "9c76b7dd-0e38-4c63-a211-716cb5430a0a.0.3",
+  "query": "答疑反馈慢 沟通答疑及时性 干预建议话术",
+  "retrieval_model": {
+    "search_method": "full_text_search",
+    "reranking_enable": true,
+    "reranking_mode": "reranking_model",
+    "reranking_model": {
+      "reranking_provider_name": "langgenius/tongyi/tongyi",
+      "reranking_model_name": "gte-rerank-v2"
+    },
+    "weights": {
+      "weight_type": "customized",
+      "keyword_setting": {
+        "keyword_weight": 0.3
+      },
+      "vector_setting": {
+        "vector_weight": 0.7,
+        "embedding_model_name": "text-embedding-v4",
+        "embedding_provider_name": "langgenius/tongyi/tongyi"
+      }
+    },
+    "top_k": 3,
+    "score_threshold_enabled": true,
+    "score_threshold": 0.15
+  },
+  "segments": [
+    {
+      "id": "7d8898c1-dd76-4ef8-9644-57b40340ed85",
+      "labels": [
+        "12"
+      ]
+    },
+    {
+      "id": "27d5e57b-6e26-407f-bfe9-84abfbac287f",
+      "labels": [
+        "15"
+      ]
+    },
+    {
+      "id": "0abb6e77-00fb-4a30-8a67-99fe110ebbc6",
+      "labels": [
+        "11"
+      ]
+    }
+  ],
+  "original_length": 1850,
+  "returned_length": 1850,
+  "exact_match": true
+}
