@@ -1,7 +1,7 @@
 ---
 title: 续班使用的dify下线
 aliases: [续班dify下线, 退费dify下线]
-status: 13/13 已切新网关，4/13 已配置生产空输入模板
+status: 13/13 已切新网关，13/13 已配置生产空输入模板
 owner: zhangzeling
 branches:
   - student-data:feature-renewal-empty-communication
@@ -13,6 +13,8 @@ tags: [需求]
 ---
 
 # Dify迁移当前结论
+
+12 月 8 日 10:03 发布空输入模板，生产 Apollo 版本 20261208100315-release。配置服务回读 13/13 与确认文件逐项一致，本次新增 9 项 emptyAnswer。新增模板的生产空输入命中及下游处理待验证。
 
 12 月 8 日 03:26 素养分层第六轮，0 正式调用、0 告警。已完成一小时观察，并再次回读生产 Apollo，本批 13 个非知识库应用全部为 platformType=2，最后版本 20261208022639-release。精品班 NPS、高中分层、素养分层各自观察窗口均无正式调用，历史样本已验证，真实流量待验证。
 

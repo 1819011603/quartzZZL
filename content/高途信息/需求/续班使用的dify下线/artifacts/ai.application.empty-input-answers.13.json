@@ -1,0 +1,91 @@
+{
+  "256923739884667904": {
+    "emptyAnswer": {
+      "renewalInterest": "",
+      "renewalResistance": "",
+      "portraitSummary": ""
+    },
+    "requiredKeys": [
+      "renewalInterest",
+      "renewalResistance",
+      "portraitSummary"
+    ],
+    "errorKeys": [
+      "error"
+    ]
+  },
+  "256923816171717632": {
+    "emptyAnswer": {
+      "commSummary": ""
+    },
+    "requiredKeys": [
+      "commSummary"
+    ],
+    "errorKeys": [
+      "error"
+    ]
+  },
+  "261425035474903040": {
+    "emptyAnswer": {
+      "directReason": "本次输入未提供任何退费相关的分析数据（沟通数据、课程体验、NPS评价数据及老师手工填写的退费原因均为空，上次分析结果也为空），因此无法结合数据挖掘本课程的退费根因。请在补充完整的学员沟通记录、课程体验反馈、NPS评价及老师填写的退费原因后重新分析。",
+      "rationales": []
+    },
+    "requiredKeys": [
+      "directReason",
+      "rationales"
+    ],
+    "errorKeys": [
+      "error"
+    ]
+  },
+  "256995936629163008": {
+    "emptyAnswer": {
+      "directReason": "当前未提供本班级的沟通数据、课程体验数据、NPS评价数据及老师手工填写的退费原因，暂无可用信息支撑退费根因判断，需补充数据后再行分析。",
+      "rationales": []
+    },
+    "requiredKeys": [
+      "directReason",
+      "rationales"
+    ],
+    "errorKeys": [
+      "error"
+    ]
+  },
+  "256919189386740736": {
+    "emptyAnswer": {
+      "sopAnalysisItemList": []
+    }
+  },
+  "256995767298823168": {
+    "emptyAnswer": {
+      "tutoringSummary": "暂无沟通记录，无法分析退费旅程。",
+      "tutoringItems": [],
+      "resolvedRefundReasonList": []
+    }
+  },
+  "261425336093323264": {
+    "emptyAnswer": {
+      "tutoringSummary": "暂无沟通记录，无法分析退费旅程。",
+      "tutoringItems": [],
+      "resolvedRefundReasonList": []
+    }
+  },
+  "256995860148134912": {
+    "emptyAnswer": "- 学习整体总结：暂无学习数据。\n- 退本班级的原因：数据不足，无法判断。\n- 本班级学习总结：暂无本班级学习记录。\n- 其他班级总结：暂无其他班级学习记录。"
+  },
+  "261425205028651008": {
+    "emptyAnswer": "- 学习整体总结：暂无学习数据。\n- 退本班级的原因：数据不足，无法判断。\n- 本班级学习总结：暂无本班级学习记录。\n- 其他班级总结：暂无其他班级学习记录。"
+  },
+  "256996044560210944": {
+    "emptyAnswer": "- 本班级分析：暂无本班级 NPS 评价。\n- 其他班级分析：暂无其他班级 NPS 评价。\n- 本班级退费潜在诱因推测：缺少评价依据，无法判断。"
+  },
+  "261424803504732160": {
+    "emptyAnswer": "- 听课学习情况整体总结：暂无本班及其他班级的评价数据，无法比较学习情况。\n- 退费潜在诱因：缺少评价依据，无法判断。"
+  },
+  "263057935240821760": {
+    "emptyAnswer": "暂无分析原因"
+  },
+  "263080132187550720": {
+    "emptyAnswer": "暂无分析原因"
+  }
+}

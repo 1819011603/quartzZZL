@@ -1,0 +1,54 @@
+{
+  "256923739884667904": {
+    "emptyAnswer": {
+      "renewalInterest": "",
+      "renewalResistance": "",
+      "portraitSummary": ""
+    },
+    "requiredKeys": [
+      "renewalInterest",
+      "renewalResistance",
+      "portraitSummary"
+    ],
+    "errorKeys": [
+      "error"
+    ]
+  },
+  "256923816171717632": {
+    "emptyAnswer": {
+      "commSummary": ""
+    },
+    "requiredKeys": [
+      "commSummary"
+    ],
+    "errorKeys": [
+      "error"
+    ]
+  },
+  "261425035474903040": {
+    "emptyAnswer": {
+      "directReason": "本次输入未提供任何退费相关的分析数据（沟通数据、课程体验、NPS评价数据及老师手工填写的退费原因均为空，上次分析结果也为空），因此无法结合数据挖掘本课程的退费根因。请在补充完整的学员沟通记录、课程体验反馈、NPS评价及老师填写的退费原因后重新分析。",
+      "rationales": []
+    },
+    "requiredKeys": [
+      "directReason",
+      "rationales"
+    ],
+    "errorKeys": [
+      "error"
+    ]
+  },
+  "256995936629163008": {
+    "emptyAnswer": {
+      "directReason": "当前未提供本班级的沟通数据、课程体验数据、NPS评价数据及老师手工填写的退费原因，暂无可用信息支撑退费根因判断，需补充数据后再行分析。",
+      "rationales": []
+    },
+    "requiredKeys": [
+      "directReason",
+      "rationales"
+    ],
+    "errorKeys": [
+      "error"
+    ]
+  }
+}
