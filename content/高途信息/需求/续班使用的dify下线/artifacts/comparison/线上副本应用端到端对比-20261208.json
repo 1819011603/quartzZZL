@@ -1,0 +1,103 @@
+{
+  "query": "家长担心课程时间与校内作业冲突，怎么沟通？",
+  "results": {
+    "生成沟通建议-高中": {
+      "trace": "bc5f303b-c377-4ee4-87dc-fb4efcd77498.0.3",
+      "http": 200,
+      "code": 0,
+      "dify": {
+        "event": "message",
+        "answer": {
+          "problemTypeName": "时间异议",
+          "recommendWords": "会员卡调课测试家长您好，特别理解您担心高二孩子校内作业多，和课程时间冲突的顾虑，完全不用担心哦~咱们这门高二英语秋季系列课支持调课，还有三年回放权限，每节课都有清晰的重点切片提示，孩子完全可以优先挑选自己没掌握的薄弱知识点部分观看，不用全程花时间听，哪怕每天抽20分钟针对性学，效率也远高于盲目刷作业，完全不会占用太多写作业的时间，也能帮孩子捋清英语学习规划，避免无效刷题浪费精力。",
+          "strategy": "灵活协调时间安排",
+          "score": 0,
+          "maxScore": 10
+        }
+      },
+      "gateway": {
+        "event": "litellm_proxy/anthropic/claude-sonnet-5",
+        "answer": "```json\n{\n  problemTypeName: \"课程时间与校内作业冲突\",\n  recommendWords: \"会员卡调课测试家长您好，特别理解您的顾虑。咱们这个班是高二秋季英语规划系统的系列课，一共1节正式课，上课时间是10:00-10:05，课时比较短，另外班级支持调课，如果和校内作业时间撞上了，您可以提前跟我说，我帮您协调到合适的时间段。而且这门课有回放三年的服务，孩子哪天作业"
+      },
+      "prodRequests": [
+        {
+          "model": "doubao/Doubao-Seed-1-6",
+          "roles": [
+            "user"
+          ],
+          "tools": [
+            "dataset_5b040e52_8041_48af_b7d3_acefc14bc130"
+          ]
+        },
+        {
+          "model": "doubao/Doubao-Seed-1-6",
+          "roles": [
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "tools": []
+        }
+      ],
+      "testRequests": [
+        {
+          "model": "claude-sonnet-5",
+          "roles": [
+            "system",
+            "user"
+          ],
+          "tools": []
+        }
+      ]
+    },
+    "生成沟通建议-素养": {
+      "trace": "6e1506c9-415c-4c11-a2b5-915f0d00d134.0.3",
+      "http": 200,
+      "code": 0,
+      "dify": {
+        "event": "message",
+        "answer": {
+          "problemTypeName": "时间冲突类问题",
+          "recommendWords": "您好，您完全不用担心课程时间和校内作业冲突的问题哦，咱们高二的秋季英语规划系统课程支持三年回放，孩子要是刚好遇上作业多没赶上直播，随时可以看薄弱板块的回放，没听懂的地方还可以反复倒回去重看，完全能把知识吃透。同时课程还支持调课，您之后调整好孩子的空余时间，随时和我说我们就能帮孩子调整上课安排，既不耽误完成校内作业，也能学好英语规划的核心知识点。",
+          "strategy": "回放灵活适配策略",
+          "score": 0,
+          "maxScore": 5
+        }
+      },
+      "gateway": {
+        "event": "litellm_proxy/anthropic/claude-sonnet-5",
+        "answer": "```json\n{\n  problemTypeName: \"课程时间与校内作业冲突\",\n  recommendWords: \"会员卡调课测试家长您好，理解您的顾虑。咱们这个B续班madman-测试前置e-1B是高二的秋季英语规划系列课，只有1讲，安排在2025年7月18日10:00-10:05，时长很短，基本不会占用孩子写作业的时间。另外这个班支持调课，也支持回放三年，孩子当天作业多可以先看回放，"
+      },
+      "prodRequests": [
+        {
+          "model": "doubao/Doubao-Seed-1-6",
+          "roles": [
+            "user"
+          ],
+          "tools": [
+            "dataset_a195df23_ba87_4ecb_b9f3_7d1c3a5a9b22"
+          ]
+        },
+        {
+          "model": "doubao/Doubao-Seed-1-6",
+          "roles": [
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "tools": []
+        }
+      ],
+      "testRequests": [
+        {
+          "model": "claude-sonnet-5",
+          "roles": [
+            "system",
+            "user"
+          ],
+          "tools": []
+        }
+      ]
+    }
+  }
+}

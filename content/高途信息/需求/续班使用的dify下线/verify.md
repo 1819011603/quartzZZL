@@ -93,3 +93,9 @@ SOP页面同源HTTP实际验证：trace `4af27f81-55d0-4217-a9a1-1d16a938356b.0.
 
 
 完整HTTP及输入输出：[当前对照](artifacts/comparison/final-15-comparisons.json)。身份、配置、资源与限制：[最终报告](artifacts/comparison/final-15-verification.md)。
+
+### 2026-12-08 沟通建议测试副本和业务入口复测
+
+通过 Chrome DevTools 在 TEST 个人空间分别创建高中副本 `f5deacc5-63c5-45fc-a353-f168d63fd8e5` 和素养副本 `c75dc5ba-da3b-4177-b861-3452360d62c9`，上传内容分别取自对应原库的 110 和 6 个启用分段。两个文档的索引状态均为 error，向量模型返回 401 InvalidApiKey（API-key is blocked）。现有 TEST 服务凭据调用两个副本的 retrieve 均返回 403。
+
+测试泳道 test-gtbg-dev-1 对同一问题重跑高中和素养应用。两侧均返回回答，未验证新侧成功召回副本。高中 traceId 为 16029912-5653-4b10-a276-fa77f5d0cdad.0.3，素养为 6238a310-2321-40e9-90af-b2aa9fb3e3c6.0.3。[两侧完整回答](artifacts/comparison/沟通建议网页建库后业务复测-20261208.json)
