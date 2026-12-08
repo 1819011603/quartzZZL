@@ -17,3 +17,5 @@
 |技术反讲|【技术方案】秋季续班问题优化（node P2ZwwyA9FiKw2ckc1nac8cW5nEc，需求总入口下；2026-12-02 按标准后端反讲模板重写）|https://gaotuedu.feishu.cn/wiki/P2ZwwyA9FiKw2ckc1nac8cW5nEc|2026-12-02|
 
 |发布编排|秋季续班问题优化（需测）|https://qingzhou.baijia.com/#/publishArrangement/subPublishArrangement/publishPlan/detail?id=24736|2026-12-03|
+
+[百川平台接入与排查方法](../../知识库/百川/外部系统审批接入.md) · [外挂表单告警脱敏补丁（历史排查材料）](百川外挂表单告警脱敏.patch)

@@ -26,7 +26,7 @@ tags: [需求]
 
 - **65 小班退课后仍显示在读**：student-data `b53b2e273`（分支 feature-renewal-autumn-optimization），test-eco-2 完成同维度剩余在读、最后退出、重复退出消费者到 ES 验证，数据已清理；不含上游退课发 MQ。**未合 release、未上线。**
 - **49 批量导入前置课程跨计划重复**：product-server `1c4813239`，test-eco-2 完成合法导入、删除、混合冲突、全部冲突、同计划重导 5/5 真实 Excel 验收，计划 DB 与课程关系回读无重复写入；测试数据与 Pod 工件已清理。**未合 release、未上线。**
-- **3/4 可续回溯 / 业绩回溯转业务操作**：performance-attribution 分支 feature-renewal-backtrack-approval（HEAD `d94e1dc6c`，16 个提交未合 release）。TEST 已配两个百川流程编码与免鉴权回调，订单入口（单 221）与班级入口（单 244）实单通过验收，驳回（245）、撤回（246）路径与附件下载复验均通过。**生产 Apollo、百川 PROD 流程/回调地址、门神权限、邮件与筛选均未做；业绩回溯未验证。**
+- **3/4 可续回溯 / 业绩回溯转业务操作**：performance-attribution 分支 feature-renewal-autumn-optimization（原 feature-renewal-backtrack-approval，HEAD `d94e1dc6c`，16 个提交未合 release）。TEST 已配两个百川流程编码与免鉴权回调，订单入口（单 221）与班级入口（单 244）实单通过验收，驳回（245）、撤回（246）路径与附件下载复验均通过。审批详情「申请事项/申请详情」两行由百川模板实现（静态文本 + 绑定 `upload_file` 列），已在待办核对，不改业务代码（技术方案 5.4）。**生产 Apollo、百川 PROD 流程/回调地址、门神权限、邮件与筛选均未做；业绩回溯未验证。**
 - **6 删除计划未解绑问卷**：product-server `1599199c8`（分支 HEAD），pipeline 1386276 已部署 test-eco-2；实单删除计划后 13 类对象逐项回读通过，`questionnaire_record` 保留、无关课程关系未误删。**待合 release。**
 - **17 在读科目联报并发少算**：student-data `99fe4afaa`（feature-renewal-studying-subject-consistency-r，MR !1835），**未合 release**。
 - **68 主讲与班主任学员状态不一致**：确认调课/转辅导班 + 权限口径所致，属正常，不改代码。

@@ -10,3 +10,4 @@
 - 2026-12-03（续）：全量对比 51 用例（14 个老师 × 单班/全部班）新旧 questionnaireCount 首轮 14 处差异，全部集中在 2026-03-19 前提交问卷的 3 个老班（ES 无状态）。新建 TEST GLUE job 10266（小班问卷状态回溯，官方 DataHelperV2 计算链 + AdsSmallClazzUserSyncUpdateService#handleForSmallByDimensionMap 写回，空参数/超500守卫已验）回溯 43 对班级-学员后 ES 状态 dist=3:12/1:31，复测 51 用例 0 差异。生产上量前需对存量小班做同样回溯（prod 12724 只回大班）。
 
 - 2026-12-07：按最新代码与配置核对并刷新快照。确认 65(`b53b2e273`)、49(`1c4813239`)、3/4(performance-attribution `d94e1dc6c`)、问卷 ES 统计(`52c56b9da`)、17(`99fe4afaa`) 均未合 release/master；6(`1599199c8`) 是 product-server 分支 HEAD、在 49 验收镜像之后、未部署联调。TEST Apollo 三个 key 已配、PROD 三个 key 均未配。百川回调方案定稿为 `/feignPerformance/**` 免鉴权路由 + `traffic-env` 头，驳回/撤回路径均已实单验证；生产仍需 PROD 网关入口、百川 PROD 流程与接口、Apollo 配置。
+- 2026-12-08：审批详情「申请事项 / 申请详情」两行确认**纯模板侧实现，不改业务代码**。申请事项用表单设计里的静态文本组件（待办已验证显示）；申请详情绑定存储表 `upload_file` 附件列显示本单 Excel。业务提交报文实测只有 `upload_file` 一列，详情页标签布局取自模板、值取自该列，二者不冲突。存储表额外保留的 `recall_detail`（大文本）模板未引用，留作后续放明细链接。云帆详情链接已按需求从两个模板撤回并重新发布，历史实例不回填。口径记入技术方案 5.4。
