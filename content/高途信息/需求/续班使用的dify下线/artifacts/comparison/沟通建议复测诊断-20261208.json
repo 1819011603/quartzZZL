@@ -1,0 +1,139 @@
+{
+  "query": "家长担心课程时间与校内作业冲突，怎么沟通？",
+  "results": {
+    "生成沟通建议-高中": {
+      "trace": "be4c7f6b-e5fe-42ac-984a-193ae9446233.0.3",
+      "http": 200,
+      "code": 0,
+      "dify": {
+        "event": "message",
+        "answer": {
+          "problemTypeName": "时间异议",
+          "recommendWords": "会员卡调课测试家长您好，特别理解您担心课程时间和校内作业冲突的顾虑，高二孩子学业紧，校内作业任务重时间特别宝贵。咱们这个高二秋季英语规划系统的课程支持调课，还有三年有效期的回放，完全不需要挤整段时间听完。孩子可以优先挑自己英语薄弱的板块对应的内容学习，每节课都有回放轴，能直接定位到需要的知识点片段，不用浪费时间听已经掌握的内容，既不耽误完成校内作业，还能高效补齐英语薄弱点，反而能帮孩子提升校内英语作业的做题效率，省下更多学习时间。",
+          "strategy": "灵活时间规划",
+          "score": 0,
+          "maxScore": 10
+        },
+        "error": null
+      },
+      "gateway": {
+        "event": "litellm_proxy/doubao-seed-2.0-lite",
+        "answer": {
+          "problemTypeName": "时间异议",
+          "recommendWords": "会员卡调课测试家长您好，特别理解您担心课程时间和校内作业冲突的顾虑，高二孩子学业繁重校内作业多，时间安排本来就非常紧张。您完全不用焦虑，咱们的高二秋季英语课程不仅支持调课，所有课节还有三年回放权限，支持倍速播放，孩子完全可以等写完校内作业后，利用碎片时间挑自己的英语薄弱点针对性学习，不需要耗费整块时间全部听完。后续我也可以根据孩子的校内作业节奏，帮他定制精简的专属英语学习任务，只聚焦高频考点，绝对不会额外占用过多孩子的精力，既能兼顾校内作业进度，还能稳步提升英语成绩。",
+          "strategy": "灵活时间适配策略",
+          "score": 0,
+          "maxScore": 10
+        },
+        "error": null
+      },
+      "prodRequests": [
+        {
+          "model": "doubao/Doubao-Seed-1-6",
+          "roles": [
+            "user"
+          ],
+          "tools": [
+            "dataset_5b040e52_8041_48af_b7d3_acefc14bc130"
+          ]
+        },
+        {
+          "model": "doubao/Doubao-Seed-1-6",
+          "roles": [
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "tools": []
+        }
+      ],
+      "testRequests": [
+        {
+          "model": "doubao-seed-2-0-lite-260428",
+          "roles": [
+            "user"
+          ],
+          "tools": [
+            "dataset_e42bd3a1_5d29_4a22_81b2_2769f6f313a6"
+          ]
+        },
+        {
+          "model": "doubao-seed-2-0-lite-260428",
+          "roles": [
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "tools": []
+        }
+      ]
+    },
+    "生成沟通建议-素养": {
+      "trace": "9ed38270-a7ba-4b7f-86b3-3eaf15207743.0.3",
+      "http": 200,
+      "code": 0,
+      "dify": {
+        "event": "message",
+        "answer": {
+          "problemTypeName": "时间冲突问题",
+          "recommendWords": "您好呀，您完全不用担心课程时间和校内作业冲突的问题~咱们高二英语秋季的基础班本身就支持调课，就算赶不上10:00-10:05的直播也没关系，课程回放可以保存三年，孩子完全可以先优先完成校内作业，之后再抽空闲时间看回放学习，没听懂的知识点还能随时倒回反复观看，做到完全吃透吸收。后续我们也会安排辅导老师跟进孩子的学习进度，帮孩子合理规划时间，不会额外增加孩子的负担。",
+          "strategy": "回放调课灵活安排",
+          "score": 0,
+          "maxScore": 5
+        },
+        "error": null
+      },
+      "gateway": {
+        "event": "litellm_proxy/doubao-seed-2.0-lite",
+        "answer": {
+          "problemTypeName": "时间紧张/与其他安排时间冲突",
+          "recommendWords": "您好，您完全不用担心课程时间和校内作业冲突的问题。咱们高二英语秋季系列课支持调课，所有课程内容都支持三年回放，孩子如果赶不上直播，可以优先看薄弱板块的回放，没听懂的地方能随时倒回重看，把知识点当堂吃透，二讲老师也会全程跟进孩子的学习完成情况。咱们本次课程仅有1节正式课，时长很短，合理安排完全不会占用太多孩子写校内作业的时间。",
+          "strategy": "回放解决时间冲突",
+          "score": 0,
+          "maxScore": 5
+        },
+        "error": null
+      },
+      "prodRequests": [
+        {
+          "model": "doubao/Doubao-Seed-1-6",
+          "roles": [
+            "user"
+          ],
+          "tools": [
+            "dataset_a195df23_ba87_4ecb_b9f3_7d1c3a5a9b22"
+          ]
+        },
+        {
+          "model": "doubao/Doubao-Seed-1-6",
+          "roles": [
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "tools": []
+        }
+      ],
+      "testRequests": [
+        {
+          "model": "doubao-seed-2-0-lite-260428",
+          "roles": [
+            "user"
+          ],
+          "tools": [
+            "dataset_ec8576d1_6c9f_4533_b4c3_306659b84e7a"
+          ]
+        },
+        {
+          "model": "doubao-seed-2-0-lite-260428",
+          "roles": [
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "tools": []
+        }
+      ]
+    }
+  }
+}

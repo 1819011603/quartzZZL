@@ -1,0 +1,159 @@
+{
+  "query": "家长担心课程时间与校内作业冲突，怎么沟通？",
+  "results": {
+    "生成沟通建议-高中": {
+      "trace": "4596ea83-5f50-4c04-84c8-f33daa84e9a1.0.3",
+      "http": 200,
+      "code": 0,
+      "dify": {
+        "event": "message",
+        "answer": {
+          "problemTypeName": "时间异议",
+          "recommendWords": "会员卡调课测试家长您好，我特别懂您的顾虑！现在高二孩子学业任务重，既要顾着各科目学习还要完成校内作业，时间确实非常紧张，您担心课程时间和校内作业冲突完全能理解。咱们这次的高二英语秋季系列课支持调课，同时课程回放能保留三年，就算临时有作业安排没赶上直播也完全不用担心错过内容。而且每段回放都有清晰的知识点标记，孩子不用整段听完，可以根据自己的英语学习薄弱点挑选对应片段针对性观看，不会占用太多写作业的时间，反而能精准补短板，比盲目刷题效率高很多。",
+          "strategy": "时间灵活适配",
+          "score": 0,
+          "maxScore": 10
+        }
+      },
+      "gateway": {
+        "event": "ERROR",
+        "answer": ""
+      },
+      "prodRequests": [
+        {
+          "model": "doubao/Doubao-Seed-1-6",
+          "roles": [
+            "user"
+          ],
+          "tools": [
+            "dataset_5b040e52_8041_48af_b7d3_acefc14bc130"
+          ]
+        },
+        {
+          "model": "doubao/Doubao-Seed-1-6",
+          "roles": [
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "tools": []
+        }
+      ],
+      "testRequests": [
+        {
+          "model": "doubao-seed-2-0-lite-260428",
+          "roles": [
+            "user"
+          ],
+          "tools": [
+            "dataset_e42bd3a1_5d29_4a22_81b2_2769f6f313a6"
+          ]
+        },
+        {
+          "model": "doubao-seed-2-0-lite-260428",
+          "roles": [
+            "user"
+          ],
+          "tools": [
+            "dataset_e42bd3a1_5d29_4a22_81b2_2769f6f313a6"
+          ]
+        },
+        {
+          "model": "doubao-seed-2-0-lite-260428",
+          "roles": [
+            "user"
+          ],
+          "tools": [
+            "dataset_e42bd3a1_5d29_4a22_81b2_2769f6f313a6"
+          ]
+        },
+        {
+          "model": "doubao-seed-2-0-lite-260428",
+          "roles": [
+            "user"
+          ],
+          "tools": [
+            "dataset_e42bd3a1_5d29_4a22_81b2_2769f6f313a6"
+          ]
+        }
+      ]
+    },
+    "生成沟通建议-素养": {
+      "trace": "2a658acc-d280-4642-b657-a636c226442c.0.3",
+      "http": 200,
+      "code": 0,
+      "dify": {
+        "event": "message",
+        "answer": {
+          "problemTypeName": "时间紧张/与其他安排时间冲突",
+          "recommendWords": "您好，您完全不用担心课程时间和校内作业冲突的问题哦，咱们高二秋季的英语规划系统课不仅支持免费调课，课程回放还可以保留三年。如果孩子当天校内作业比较多赶不上直播，完全可以之后抽空闲时间看回放，遇到没听懂的知识点还能反复倒回去观看，确保吃透每处内容，辅导老师也会全程跟进孩子的学习进度，不会让孩子落下知识点的。",
+          "strategy": "回放灵活适配",
+          "score": 0,
+          "maxScore": 5
+        }
+      },
+      "gateway": {
+        "event": "ERROR",
+        "answer": ""
+      },
+      "prodRequests": [
+        {
+          "model": "doubao/Doubao-Seed-1-6",
+          "roles": [
+            "user"
+          ],
+          "tools": [
+            "dataset_a195df23_ba87_4ecb_b9f3_7d1c3a5a9b22"
+          ]
+        },
+        {
+          "model": "doubao/Doubao-Seed-1-6",
+          "roles": [
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "tools": []
+        }
+      ],
+      "testRequests": [
+        {
+          "model": "doubao-seed-2-0-lite-260428",
+          "roles": [
+            "user"
+          ],
+          "tools": [
+            "dataset_ec8576d1_6c9f_4533_b4c3_306659b84e7a"
+          ]
+        },
+        {
+          "model": "doubao-seed-2-0-lite-260428",
+          "roles": [
+            "user"
+          ],
+          "tools": [
+            "dataset_ec8576d1_6c9f_4533_b4c3_306659b84e7a"
+          ]
+        },
+        {
+          "model": "doubao-seed-2-0-lite-260428",
+          "roles": [
+            "user"
+          ],
+          "tools": [
+            "dataset_ec8576d1_6c9f_4533_b4c3_306659b84e7a"
+          ]
+        },
+        {
+          "model": "doubao-seed-2-0-lite-260428",
+          "roles": [
+            "user"
+          ],
+          "tools": [
+            "dataset_ec8576d1_6c9f_4533_b4c3_306659b84e7a"
+          ]
+        }
+      ]
+    }
+  }
+}
