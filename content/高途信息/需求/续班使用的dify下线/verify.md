@@ -1,5 +1,15 @@
 # 当前验证结果
 
+## 精品双轮 TEST 参数对齐复测
+
+2026-12-08：同一查询词、top_k=4，两库以各自检索方式各返回4条，正文完全相同0条；TEST 使用 semantic_search 返回400。TEST 使用旧侧模型编码且省略 temperature，trace ad50f3f1-0754-416d-81a7-a614f3d5f80a.0.3 网关拒绝；切回 deepseek-flash 后省略温度和恢复0.7两次均收到 DSML 工具标记正文，未形成业务JSON。最新 TEST 恢复版本 20261208153737-release，trace 0fc7f5e2-b1f9-485b-9556-320ad2f26ca8.0.3，两端均有两轮实收。前一次成功不能作为稳定准出。
+
+
+## 精品知识库双轮替换（2026-12-08）
+
+提交 8d707c313，测试流水线 1388033，TEST Apollo 20261208151533-release。精品 compareAiApplication trace ff40057e-da24-45be-885d-df54f4e9776d.0.3：旧侧 PROD LiteLLM、新侧 TEST LiteLLM 均两轮，首轮 messages 完全一致，工具结果分别 1609、1648 字符。新侧 tool_call_id 匹配，返回三个业务字段，成功率中高。当前仅启用 TEST 精品工具配置，生产准出需按新提交重算。[业务返回与四份模型请求](artifacts/comparison/精品双轮应用实测-20261208.json)
+
+
 ## 降退费业务应用补配复测
 
 LiteLLM 实收复核（12 月 8 日）：按下表补配后 trace 分查 prod* 和 test*。精品旧侧两轮，含工具回灌 2126 字符；新侧一轮单 system，消息不等。精品 TEST 旧绑定为废弃 agent。素养两侧单 system 消息逐字相等（1800 字符）；模型编码、thinking 和 user 字段有差异。两项均不能记为完整请求相等。[5 份实收请求](artifacts/comparison/应用对比-LiteLLM请求-20261208.json)
