@@ -1,5 +1,10 @@
 # 当前验证结果
 
+## 沟通建议原库复测与工具名映射回退
+
+2026-12-08，以同一条课程时间冲突问题分别查询沟通建议高中（5b040e52）和素养（a195df23）生产原库，均 HTTP 200、3 条非空结果。TEST 可见库列表无这两个名称；降退费测试副本不属于沟通建议。最新降退费工具名映射提交已由 faba04981 回退，Git 文件树与 071a95fca 一致。随后通过 compareAiApplication 实测，高中 trace 8d1646f5-cf96-465a-86cc-70fb4172bbb8.0.3，素养 trace e0562fad-090b-45f4-ac5d-4ec64c4e2f52.0.3。旧侧 PROD LiteLLM 均为豆包两轮，第一轮分别声明各自 dataset，第二轮收到 tool 消息。新侧 TEST LiteLLM 均为 Claude 单轮、无 tools。应用级功能一致性未通过。TEST Apollo 已删除 refund-tool-names 并回读确认，版本 20261208181427-release。
+
+
 ## 精品降退费业务结果再次对比
 
 2026-12-08，测试泳道 test-gtbg-dev-1，通过 compareAiApplication 使用相同输入复测。验收口径为同一案例的最终业务结果一致，允许各用原有知识库。HTTP 200，业务码 0，traceId 为 854e376f-b491-4f65-b5de-3432001c1ca0.0.3。
