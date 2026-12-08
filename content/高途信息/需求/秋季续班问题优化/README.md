@@ -8,8 +8,8 @@ branches:
   - product-server:feature-renewal-autumn-optimization
   - student-data:feature-renewal-studying-subject-consistency-r
   - student-center:feature-renewal-autumn-optimization
-  - performance-attribution:feature-renewal-backtrack-approval
-updated: 2026-12-07
+  - performance-attribution:feature-renewal-autumn-optimization
+updated: 2026-12-08
 tags: [需求]
 ---
 # 秋季续班问题优化
@@ -40,7 +40,7 @@ tags: [需求]
 - 本期不把824f7a的其他问题纳入；cart去重修复属于序号69，不在本期9项内。
 
 ## 下一步
-1. **合 release 排队（代码已就绪）**：17 `99fe4afaa`（MR !1835）、65 `b53b2e273`、49 `1c4813239`、3/4 performance-attribution `d94e1dc6c`、student-center `52c56b9da`。上线后逐项回读。
+1. **合 release 排队（代码已就绪，base 已合回）**：2026-12-08 四个仓库均把 `origin/release` 合回功能分支并推送，编译通过：performance-attribution `8e96400d0`、student-data `995443109`、student-center `f9a63fda5`、product-server `947078134`（分支统一 `feature-renewal-autumn-optimization`）。**push 到 release 仍需明确授权**。上线后逐项回读。
 2. **6 已完成 TEST 联调**：`1599199c8` 已部署 test-eco-2 并实单验证（详见 verify.md 2026-12-07）。剩余：合 release；前端二次确认弹窗与删后列表展示另行验证。
 3. **3/4 生产化**：PROD Apollo 配两个流程编码与 callBackUrl；百川 PROD 建流程/接口（结束回调走生产免鉴权域名）；提供页面 tag 值，永诗负责线上配置；业绩回溯（backType=1）单独验证。
 4. **3/4 产品确认项**（见下节）拿到结论后收敛实现。

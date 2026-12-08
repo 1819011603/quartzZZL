@@ -270,3 +270,28 @@ test-eco-2 流水线 1387547，版本 8432ced0a。TEST 临时在 wangyongshi 之
 ## 2026-12-08 可续回溯汇总邮件及状态筛选
 
 test-eco-2 流水线 1387668 部署 9ef9426ac。订单列表、班级列表分别用 statusCodes=[2,3]、[]、[999] 调用，匹配结果只含所选状态，空数组返回全部状态，无匹配时返回空。班级状态 2 返回「处理成功」。班级 253 的输入含有效班级和无效 ID，发送成功日志记录 rows=2、操作人 tangwen01；有效订单文件 11514841 的发送日志记录 rows=1。订单混合文件包含 BAD-ID，首次触发暴露原校验逻辑对无效订单号重复解析。修复版 9323e42d1（流水线 1387701）部署并注册 UP，原文件 11514830 重提成功，13:59:34 发送日志记录 rows=2。证据为 JavaMailSender 返回后的业务日志，收件箱投递及附件开箱未核验。Apollo 测试白名单已恢复为仅 wangyongshi。
+
+## 2026-12-08 base 合回功能分支与编译验证
+
+四个仓库的功能分支均把 `origin/release` 合回本分支，消除上线前冲突，并推送远端。
+
+| 仓库 | 分支 | 合并后 HEAD | 编译 | 自有改动文件数 |
+|---|---|---|---|---|
+| performance-attribution（worktree wt-backtrack-approval） | feature-renewal-autumn-optimization | `8e96400d0` | 通过 | 43 |
+| student-data（worktree wt-renewal-optimization） | feature-renewal-autumn-optimization | `995443109` | 通过 | 5 |
+| student-center（worktree wt-renewal-optimization-center） | feature-renewal-autumn-optimization | `f9a63fda5` | 通过 | 3 |
+| product-server（worktree wt-renewal-product） | feature-renewal-autumn-optimization | `947078134` | 通过 | 6 |
+
+合并前 release 分别领先 30 / 111 / 8 / 54 个提交，四个仓库均无冲突（ort 策略自动合并）。
+
+**单测**：`RenewalBackQueueTest`、`RenewalSubmissionGuardTest` BUILD SUCCESS。失败用例均属 release 存量、本需求未改动：
+- performance-attribution domain：255 用例 14 failures / 22 errors，全部落在 `ItemAttributionResultTest`、`HourPackageEduStageResolverTest`、`K12HourPackageProtectionPeriodTest` 等。已核对 `git diff origin/release...feature-renewal-autumn-optimization`，本分支只改 `RenewalBackQueueTest`、`RenewalSubmissionGuardTest` 两个测试文件，未触及上述任何用例。
+- student-data `student-data-client`：`SmallXingkeLookupAclServiceTest.should_splitRequests_when_keysExceedBatchSize` 失败，该文件来自 release 的 `c31f966b2`，本分支未改动 `student-data-client`。
+
+**误操作登记**：执行 base 合并时，两个仓库的 `feature-renewal-autumn-optimization` 已被 worktree 占用，`git checkout` 静默失败，导致把 `origin/release` 合进了当时所在的分支并推送：
+- performance-attribution `feature-renewal-greyuser-correct-window`：`55d72a1d0` → `c843081de`（本分支自有提交仍为 1，未改变与 release 的 diff）
+- student-data `feature-renewal-empty-communication`：`ab054c633` → `e481d2b1b`（本分支自有提交 3，未改变与 release 的 diff）
+
+两者只多出 release 合并提交，`git diff origin/release...<branch>` 内容不变。回退需 force push 到这两个分支，等授权。
+
+**未做**：push 到 release（需明确授权）；准入 `USER_CASE` 与 `ESAI_CR` 本任务未执行（计划 24736 仍这两项为 0%）。
