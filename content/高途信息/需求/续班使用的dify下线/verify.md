@@ -1,5 +1,20 @@
 # 当前验证结果
 
+## 降退费业务应用补配复测
+
+LiteLLM 实收复核（12 月 8 日）：按下表补配后 trace 分查 prod* 和 test*。精品旧侧两轮，含工具回灌 2126 字符；新侧一轮单 system，消息不等。精品 TEST 旧绑定为废弃 agent。素养两侧单 system 消息逐字相等（1800 字符）；模型编码、thinking 和 user 字段有差异。两项均不能记为完整请求相等。[5 份实收请求](artifacts/comparison/应用对比-LiteLLM请求-20261208.json)
+
+
+2026-12-08，test-gtbg-dev-1，compareAiApplication。TEST Apollo 版本 20261208145736-release。两个应用映射测试库 0105aec9-ef88-4a45-8f4a-fb1b5a3f12ce，两个 agent 配置 deepseek-flash，两个学部的 gateway_core_prompt 按各自工作流模板写入并回读。对比前网关侧均返回 Claude，精品的三个字段未全部非空。复测网关模型均为 litellm_proxy/deepseek-v4.1-flash。
+
+| 应用 | 补配前 trace | 补配后 trace |
+|---|---|---|
+| 降退费服务建议（精品） | 30efe22f-0b62-4c5e-bdc1-73f4863070b2.0.3 | 17067ecd-7341-4fff-9bd1-ca359f0b4a5a.0.3 |
+| 素养服务建议 | 7bdffea1-bc4f-4509-a83d-f64b4525a7ac.0.3 | b252d660-34a5-49ef-bb12-17fe4f9a3106.0.3 |
+
+两次 HTTP 200、业务码 0；两侧均返回 suggestion、recallSuccessRate、recallReason，成功率均为中高。精品旧侧为 TEST 废弃 agent，生产工作流需参照副本对照。当前记录覆盖应用返回和配置回读，检索片段与排序未做逐条对比。[输入与双侧输出](artifacts/comparison/降退费业务应用补配复测-20261208.json)
+
+
 ## 2026-12-07 降退费生产检索
 
 本机使用同一把 dataset 凭据，按精品与素养两个合成退费原因检索生产共用话术库。两次 HTTP 200，各返回 4 条非空片段。生产 Pod 无凭据请求返回 401。生产 Pod 带凭据检索和正式入口生成待验证。

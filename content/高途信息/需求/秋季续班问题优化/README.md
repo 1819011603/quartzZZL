@@ -42,14 +42,14 @@ tags: [需求]
 ## 下一步
 1. **合 release 排队（代码已就绪）**：17 `99fe4afaa`（MR !1835）、65 `b53b2e273`、49 `1c4813239`、3/4 performance-attribution `d94e1dc6c`、student-center `52c56b9da`。上线后逐项回读。
 2. **6 已完成 TEST 联调**：`1599199c8` 已部署 test-eco-2 并实单验证（详见 verify.md 2026-12-07）。剩余：合 release；前端二次确认弹窗与删后列表展示另行验证。
-3. **3/4 生产化**：PROD Apollo 配两个流程编码与 callBackUrl；百川 PROD 建流程/接口（结束回调走生产免鉴权域名）；申请门神权限 tag；OES 前端承接「可续回溯」「业绩回溯」两页；业绩回溯（backType=1）单独验证。
+3. **3/4 生产化**：PROD Apollo 配两个流程编码与 callBackUrl；百川 PROD 建流程/接口（结束回调走生产免鉴权域名）；提供页面 tag 值，永诗负责线上配置；业绩回溯（backType=1）单独验证。
 4. **3/4 产品确认项**（见下节）拿到结论后收敛实现。
 5. 68：不改代码；44/52/25 保持取消。
 
 ## 待确认
 - 3/4 需产品确认（详见飞书技术方案「待确认与待办」）：可续回溯审批期间是否互斥；部分行校验失败是部分提交还是整份退回；驳回后能否原单重发；班级/业绩回溯审批申请人（当前=上传人）；审批人是否看明细。
 - 业绩回溯：本期不做；后续是否纳入、接口是否与班级可续回溯分开、是否接审批，待产品确认。
-- 3/4 外部依赖：百川两个流程编码 **TEST 已取得**（订单 `key74237285874008576`、班级 `key74237268032749568`），PROD 待申请；两个新页面门神 tag 与 OES 前端承接人。订单回溯现有 tag 已确认 `gaotu_judge_Order_Backtracking`；速搭「可续回溯」「业绩回溯」两页现状都调 `/performance/management/snowball/back/{list,upload,create,trigger}`，靠 backType 区分（2 可续 / 1 判单）；文档按业务分开列出。
+- 3/4 外部依赖：百川两个流程编码 **TEST 已取得**（订单 `key74237285874008576`、班级 `key74237268032749568`），PROD 待申请；新页面 tag 值待交付，永诗负责线上配置。订单回溯现有 tag 已确认 `gaotu_judge_Order_Backtracking`；速搭「可续回溯」「业绩回溯」两页现状都调 `/performance/management/snowball/back/{list,upload,create,trigger}`，靠 backType 区分（2 可续 / 1 判单）；文档按业务分开列出。
 - 可续回溯两个入口的结果附件邮件、状态多选和班级成功文案已部署 TEST。发送与筛选证据见 verify.md。业绩回溯另行确认。
 
 ## 导航
