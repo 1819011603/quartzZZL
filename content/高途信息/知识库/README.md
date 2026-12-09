@@ -140,3 +140,7 @@
 - 以 `master` 分支代码为准；test 环境可能跑功能分支，接口可能有出入。
 - 共享组件（`@/components/*`）的接口被多页面复用，本库只记页面自有/直连的接口，公共组件接口后续单独归档。
 - 后端路径由前端 `request` 路径 + 网关路由推导；网关前缀见各服务（如 `component/student-center` → `student-center`）。
+
+## 操作手册
+
+- [[Agent Kit 知识库操作手册]]
