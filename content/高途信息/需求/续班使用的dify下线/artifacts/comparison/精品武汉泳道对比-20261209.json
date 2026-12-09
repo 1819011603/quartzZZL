@@ -18,6 +18,9 @@
       "answer": {
         "error": "未取得结构化三字段"
       }
+    },
+    "appRetry": {
+      "error": "JSONDecodeError"
     }
   },
   "84248214": {

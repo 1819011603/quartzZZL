@@ -22,6 +22,7 @@
 |代码|student-center（小班问卷 ES，分支 feature-renewal-autumn-optimization）|`f9a63fda5`（含 `52c56b9da`）|2026-12-09|
 |代码|product-server（6/49，分支 feature-renewal-autumn-optimization）|`947078134`（含 `1c4813239`、`1599199c8`、`ff901246f`）|2026-12-09|
 |代码|performance-attribution（3/4，分支 feature-renewal-autumn-optimization）|`8e96400d0`（含 `d94e1dc6c` 之后审批/筛选/邮件提交）|2026-12-09|
+|页面|班级可续回溯（云帆，TEST）|https://test-mi.gaotu100.com/ark/app-yunfan/clazzRecall|2026-12-09|
 |前端|gaotu-fe-yunfan-web、ark-boss（发布计划登记）|分支 `feature-clazz-renewal-recall`|2026-12-09|
 
 [百川平台接入与排查方法](../../知识库/百川/外部系统审批接入.md) · [外挂表单告警脱敏补丁（历史排查材料）](百川外挂表单告警脱敏.patch)

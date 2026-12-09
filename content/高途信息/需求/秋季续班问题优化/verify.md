@@ -320,3 +320,7 @@ test-eco-2 流水线 1387668 部署 9ef9426ac。订单列表、班级列表分�
 - 另有 2 个前端服务被 Java 框架过滤：gaotu-fe-yunfan-web、ark-boss，CR 分支为 `feature-clazz-renewal-recall`。
 - 准入：`COVERAGE_BE` 66.0% 通过；`USER_CASE` 0.0% 未通过；`ESAI_CR` 0.0% 未通过。准出：未执行。
 - 提测产物登记为 2026-12-07 的镜像（student-data `1a73125c…`、product `ff901246…`、performance-attribution `d94e1dc6…`、student-center `52c56b9d…`），未含 12-08 的 release 合回提交；按青舟口径上线产物是占位，触发上线时按 online 分支重建。
+- 班级可续回溯页面：用户指定云帆 `/ark/app-yunfan/clazzRecall`（TEST `https://test-mi.gaotu100.com/ark/app-yunfan/clazzRecall`）；本轮未新做页面验收。
+- 业绩回溯：用户 2026-12-09 确认本期不做，未做 backType=1 验证。
+- 责任边界：用户 2026-12-09 明确前端与门神权限 tag 不在本人范围；本轮未做前端验收或 tag 配置，归档按外部依赖跟踪。
+- 班级可续回溯页面与接口（2026-12-09，张泽灵登录态）：页面 URL 返回 HTTP 200 UMI 壳，构建 `feature-master-sync#30e43296`；`umi.12f672fa.js` 路由含 `app-yunfan/orderRecall`、不含 `clazzRecall`，页面无法渲染。后端 `/performance/management/snowball/back/list` 返回 200/code0/250 条；`/snowball/back/trigger` 对审批中记录 255 返回「审批中」，验证登录态、路由与状态守卫。未真触发待处理记录（会以记录上传人名义发起百川审批）。
