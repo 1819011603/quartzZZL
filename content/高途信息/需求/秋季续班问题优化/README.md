@@ -5,58 +5,133 @@ status: 开发中
 owner: zhangzeling
 branches:
   - student-data:feature-renewal-autumn-optimization
-  - product-server:feature-renewal-autumn-optimization
   - student-data:feature-renewal-studying-subject-consistency-r
   - student-center:feature-renewal-autumn-optimization
+  - product-server:feature-renewal-autumn-optimization
   - performance-attribution:feature-renewal-autumn-optimization
-updated: 2026-12-08
+  - fe:feature-clazz-renewal-recall
+updated: 2026-12-09
 tags: [需求]
 ---
 # 秋季续班问题优化
 
 ## 需求摘要
-2026-11-30 起范围以两份 PRD 为准：【PRD】续班高优问题（1 在读科目、2 主讲/班主任、3 删除计划解绑、5 批量绑定校验；第 4 条已划掉）与【PRD】可续和判单回溯转交业务操作。序号 44 问卷不同步先不做，52 不在 PRD 内。技术方案见 [技术方案.md](技术方案.md)。
 
-## 现在什么情况
-| 阶段 | 开发中（4 项 TEST 已验证待上线，1 项待联调，1 项待合 release） |
+范围以两份 PRD 为准（2026-12-09 重读）：
+
+- [【PRD】续班高优问题](https://gaotuedu.feishu.cn/wiki/Z17Xw1yVeiDreMke9pHcxQ71nsb)（revision 223）：第 1 条在读科目、第 2 条主讲/班主任状态、第 3 条删除计划解绑、第 5 条批量绑定校验；第 4 条原文已划掉。
+- [【PRD】可续和判单回溯转交业务操作](https://gaotuedu.feishu.cn/wiki/NWCpwtwQfiuMuQktdY7cn2gUndg)（revision 687）：订单可续回溯、班级可续回溯、业绩回溯。
+
+序号 44 问卷不同步、52 退费重报分母不在两份 PRD 内。技术方案见 [技术方案.md](技术方案.md)。
+
+## 当前状态与卡点
+
+| | |
 |---|---|
-| 进度 | 详见下方逐项状态 |
+| 阶段 | 开发中：代码与 TEST 验收大部分完成，全部待合 release/上线；前端与生产配置未闭环 |
+| 进度 | T 3/12 · R 0/0 · C 0/0；Q 21 项（本期做 20）：已完成 2 / 进行中 15 / 未开始 1 / 阻塞 2 / 不做 1 |
+| 部署泳道 | test-eco-2（发布计划 24736：8 个后端服务 + 2 个前端服务，尚未进入上线流程） |
+| 当前卡点 | release 合入授权；PROD Apollo/百川/门神 tag；前端二次确认与结果弹窗；业绩回溯范围 |
+| 最近更新 | 2026-12-09：重读两份 PRD、复核四仓库 release 包含关系、PROD Apollo 与发布计划门禁，按 Q-/E 编号重整本文 |
 
-**2026-12-07 快照。** 本轮范围 9 项里，65、49、3/4 已在 test-eco-2 完成真实验收但均未合 release；6 已开发未部署联调；17 在独立分支未合；68 确认无需改码；44、52、25 已按所有者决定取消。另有 student-center 问卷提交数改读 ES（52c56b9da）一并完成 TEST 验证。
+**2026-12-09 快照。** 四个后端仓库的功能分支都已包含各自修复，并在 2026-12-08 把 `origin/release` 合回（student-data `995443109`、student-center `f9a63fda5`、product-server `947078134`、performance-attribution `8e96400d0`），但 **release 分支均不包含任何修复提交**（逐提交 `git merge-base --is-ancestor` 全部 NO）。发布计划 24736 仍 step=0：后端准入覆盖率 66.0% 已过，`USER_CASE` 0%、`ESAI_CR` 0% 未过，准出未执行。PROD Apollo/application 四个审批配置均未配，TEST 已配。
 
-- **65 小班退课后仍显示在读**：student-data `b53b2e273`（分支 feature-renewal-autumn-optimization），test-eco-2 完成同维度剩余在读、最后退出、重复退出消费者到 ES 验证，数据已清理；不含上游退课发 MQ。**未合 release、未上线。**
-- **49 批量导入前置课程跨计划重复**：product-server `1c4813239`，test-eco-2 完成合法导入、删除、混合冲突、全部冲突、同计划重导 5/5 真实 Excel 验收，计划 DB 与课程关系回读无重复写入；测试数据与 Pod 工件已清理。**未合 release、未上线。**
-- **3/4 可续回溯 / 业绩回溯转业务操作**：performance-attribution 分支 feature-renewal-autumn-optimization（原 feature-renewal-backtrack-approval，HEAD `d94e1dc6c`，16 个提交未合 release）。TEST 已配两个百川流程编码与免鉴权回调，订单入口（单 221）与班级入口（单 244）实单通过验收，驳回（245）、撤回（246）路径与附件下载复验均通过。审批详情「申请事项/申请详情」两行由百川模板实现（静态文本 + 绑定 `upload_file` 列），已在待办核对，不改业务代码（技术方案 5.4）。**生产 Apollo、百川 PROD 流程/回调地址、门神权限、邮件与筛选已在 TEST 补验；业绩回溯未验证。**
-- **6 删除计划未解绑问卷**：product-server `1599199c8`（分支 HEAD），pipeline 1386276 已部署 test-eco-2；实单删除计划后 13 类对象逐项回读通过，`questionnaire_record` 保留、无关课程关系未误删。**待合 release。**
-- **17 在读科目联报并发少算**：student-data `99fe4afaa`（feature-renewal-studying-subject-consistency-r，MR !1835），**未合 release**。
-- **68 主讲与班主任学员状态不一致**：确认调课/转辅导班 + 权限口径所致，属正常，不改代码。
-- **44 / 52 / 25**：按所有者决定本轮不做或已取消，仅保留既有证据。
+- **PRD1-1 在读科目（17/65）**：65 `b53b2e273` TEST 三场景通过；17 `99fe4afaa` 锁模拟验证，真实 ES 未验；**未合 release**。
+- **PRD1-2 主讲/班主任（68）**：确认调课/转辅导班 + 权限口径所致，属正常，不改代码。
+- **PRD1-3 删除计划（6）**：`1599199c8`+`ff901246f` TEST 实单与造数逐项回读通过；**未合 release**；二次确认弹窗与删后列表未验（前端）。
+- **PRD1-5 批量绑定（49）**：`1c4813239` TEST 五场景真实 Excel 通过；PRD rev223 图注新增的「弹窗展示成功/失败数量」未验，邮件仅验发送分支；**未合 release**。
+- **PRD2 订单/班级可续回溯（3）**：TEST 订单 221、班级 244、驳回 245、撤回 246、附件 SHA-256、状态多选筛选、汇总邮件发送日志、免审批白名单、审批详情模板均已验；**未合 release**；收件箱/附件内容未核；PROD 配置与门神 tag 未做。
+- **PRD2 业绩回溯（4）**：backType=1 未实单；本期范围未获产品最终确认，按阻塞登记。
+- **小班统计问卷改读 ES**：student-center `52c56b9da`，TEST 51 用例新旧 0 差异；PROD 前需存量回溯；未合 release。
+- **25 / 44 / 52**：25 随 PRD 划掉；44、52 不在 PRD，已取消。
 
-无生产写。旧编排 24313 停止使用但未删除；新编排 24736（需测）仍在。详情见 verify.md 与 coverage.md。
+无生产写。
 
-## 已定共识
-- 已提交、已合入、已发布、配置已启用、存量已修复分别核对。
-- 删除计划的关系删除口径按技术方案 3.3：只删 `course_relation_map` 中「本计划前置课程作为前置、relation_type=1」的续报关系；不删这些课程作为后置的关系、不删推荐关系（relation_type=0）、不动其他计划。现行 PRD 已不要求保留课程侧单独配置。
-- 本期不把824f7a的其他问题纳入；cart去重修复属于序号69，不在本期9项内。
+## 需求条目与覆盖
+
+- **要解决的问题**：秋季续班服务在读科目/学员状态不准、删除续班计划留脏绑定、批量绑定前置课程跨计划冲突；绩效回溯由产研手工执行，需转交业务并接百川审批。
+- **给谁用**：学生运营、绩效运营、续班班主任与主讲；报告读者据此判断能否上线、还缺哪些验收和外部配置。
+- **判定做完的标准**：release 上线后，PRD 所列字段、删除级联、批量绑定校验、两个可续回溯入口及状态/邮件/权限在 PROD 可观察结果符合 PRD；业绩回溯按产品最终范围判定。
+
+| # | 来源 | 条目（原文要点） | 本期 | 落点 / 不做的理由 | 证据 | 状态 |
+|---|---|---|---|---|---|---|
+| Q-1 | PRD1 §1 | 大班续班服务 12 个在读科目/科目数字段准确（在读、系列课同年级、专题课同年级、小班在读、续班、续班扩科及各自同年级） | 做 | 65 退最后小班清空 + 17 联报并发串行重算；student-data 分支 | E2,E3 | 进行中 |
+| Q-2 | PRD1 §1 | 小班续班服务 7 个在读科目/科目数字段准确（小班/大班在读及数量、大小班扩科、小班/大班续班） | 做 | 同一重算链路，随 Q-1 修复 | E2,E3 | 进行中 |
+| Q-3 | PRD1 §2 | 小班续班服务中，主讲与班主任看到的学员状态一致 | 做 | 不改代码：状态按「班级×学员」存一份；差异来自权限口径、调课多条记录、班级下拉截断，2026-11-30 已确认属正常 | E11 | 已完成 |
+| Q-4 | PRD1 §3.1 | 删除计划时删除：前后置课程及续班/预报名关系、问卷全部配置、预报名全部配置、正式续班推荐等 | 做 | product-server 级联软删；按已定共识只删本计划前置作为前置的续报关系，保留 `questionnaire_record` | E4 | 进行中 |
+| Q-5 | PRD1 §3.2 | 删除计划二次确认弹窗改为新文案（含 4 条删除项） | 做 | 前端改动，后端无契约变化；归档无承接人和验收记录 | E15 | 未开始 |
+| Q-6 | PRD1 §5 | 批量绑定前置课程校验跨计划已存在，冲突行失败；文案「一个课程只能在一个续班计划里做为前置课程」 | 做 | `1c4813239` 校验 + `1599199c8` 文案；TEST 五场景通过 | E5 | 进行中 |
+| Q-7 | PRD1 §5 图注 | 批量绑定提交后页面弹窗展示成功/失败条目数量；存在逐行失败时向操作人绑定邮箱发送结果明细 | 做 | 邮件发送分支 TEST 日志已出现；前端弹窗、收件箱与附件未验 | E5,E16 | 进行中 |
+| Q-8 | PRD1 §4（原文划线） | 续班过程报表按三级部门统计，无续班班级或无锁可续时分母为 0 | 不做 | PRD rev223 原文已划掉；确认依据为产品侧 PRD 修订 | E12 | 不做 |
+| Q-9 | PRD2 订单 | 订单可续回溯上传校验后对接百川审批，审批通过自动回溯；1 文件 1 审批流 | 做 | performance-attribution；TEST 订单 221 实单通过 | E7 | 进行中 |
+| Q-10 | PRD2 订单 | 状态流转：审批中、审批不通过（驳回/终止/撤回）、处理中、处理成功、处理失败 | 做 | TEST 221/245/246 覆盖通过、驳回、撤回 | E7 | 进行中 |
+| Q-11 | PRD2 订单 | 回溯状态筛选，多选，默认空 | 做 | TEST `statusCodes=[2,3]`、`[]`、`[999]` 已验证 | E8 | 进行中 |
+| Q-12 | PRD2 订单 | 同操作人存在审批中/处理中任务时禁止再次上传；审批不通过/处理失败可再次触发并重新走审批 | 做 | TEST 242 拦截通过；订单重新上传生成新审批，原单重试口径按代码核对 | E7,E8 | 进行中 |
+| Q-13 | PRD2 订单 | 处理完向操作人发结果邮件，附件含订单编号/可续截止时间/状态/失败原因，指定文案 | 做 | 发送日志 rows=1/2 已出现；收件箱、附件内容、文案未核 | E8,E16 | 进行中 |
+| Q-14 | PRD2 订单 | 沿用现有权限 tag（`gaotu_judge_Order_Backtracking`） | 做 | tag 已确认，订单入口继续沿用 | E9 | 已完成 |
+| Q-15 | PRD2 班级 | 班级可续回溯从速搭完整迁到 OES-绩效参数，点击触发后对接百川审批，审批通过自动回溯 | 做 | 后端与云帆页面 TEST 已验；OES 入口归属与页面迁移证据未明确 | E7,E8,E14 | 进行中 |
+| Q-16 | PRD2 班级 | 班级状态流转（待处理→审批中→…）及状态多选筛选，成功文案「处理成功」 | 做 | TEST 244/245/246/248-253 已验，状态 2 返回「处理成功」 | E7,E8 | 进行中 |
+| Q-17 | PRD2 班级 | 同操作人存在审批中/处理中任务时禁止再次触发；处理失败/审批不通过可再次触发并重新走审批 | 做 | TEST 242/253 拦截与再次触发已验 | E7,E8 | 进行中 |
+| Q-18 | PRD2 班级 | 处理完向操作人发结果邮件，附件含班级 id/状态/失败原因 | 做 | 发送日志 rows=2 已出现；收件箱与附件未核 | E8,E16 | 进行中 |
+| Q-19 | PRD2 班级 | 新增页面权限 tag，走门神权限控制 | 做 | tag 值待交付，永诗负责线上配置 | E9 | 阻塞 |
+| Q-20 | PRD2 业绩 | 业绩回溯从速搭迁到 OES，接百川审批，状态/筛选/邮件/权限同班级 | 做 | 是否纳入本期未获产品最终确认；backType=1 未实单；归档旧文「本期不做」与实际阻塞口径冲突 | E10 | 阻塞 |
+| Q-21 | 待办表（非两份 PRD） | 小班续班统计问卷提交数改读 ES | 做 | student-center `52c56b9da`；开关默认 true，PROD 前需存量回溯 | E13 | 进行中 |
+
+## 契约
+
+- **接口**：回溯新增免鉴权回调 `POST /feignPerformance/internal/baichuan/audit/callback`（header `traffic-env`）；列表新增 `statusCodes`（订单）/`backStatusCode`（班级），省略或空数组=全部；班级沿用 `/snowball/back/{list,upload,create,trigger}`，订单沿用 `/get/order/canRenewal`、`/file/upload`、`/upload/back/canRenewal/byOrder`。
+- **数据**：删除计划只做软删；`questionnaire_record` 保留；不新增 DDL。
+- **配置**：performance-attribution TEST/application 已配 `attribution.back.approval.process.key`、`can.renewal.back.approval.process.key`、`blocks.audit.config.callBackUrl`、`renewal.back.approval.exempt.accounts=["wangyongshi"]`；PROD 四项均未配。小班统计开关 `small.renewal.statistic.questionnaire.es.switch` 默认 true、`small.renewal.statistic.es.size` 默认 10000。
+
+| 上线项 | 涉及 | 工单/说明 |
+|---|---|---|
+| Apollo | 是 | PROD 四个审批 key 未配；TEST 已配 |
+| ES | 是 | 在读科目写续班/大班索引；小班问卷统计读小班宽表 ES |
+| MySQL DDL | 否 | 只软删，无表结构变更 |
+| MQ | 否 | 删除计划不发 MQ；锁超时依赖既有有序重投 |
+| 代课接口权限 | 是 | 回溯新页面门神 tag 待交付 |
 
 ## 下一步
-1. **合 release 排队（代码已就绪，base 已合回）**：2026-12-08 四个仓库均把 `origin/release` 合回功能分支并推送，编译通过：performance-attribution `8e96400d0`、student-data `995443109`、student-center `f9a63fda5`、product-server `947078134`（分支统一 `feature-renewal-autumn-optimization`）。**push 到 release 仍需明确授权**。上线后逐项回读。
-2. **6 已完成 TEST 联调**：`1599199c8` 已部署 test-eco-2 并实单验证（详见 verify.md 2026-12-07）。剩余：合 release；前端二次确认弹窗与删后列表展示另行验证。
-3. **3/4 生产化**：PROD Apollo 配两个流程编码与 callBackUrl；百川 PROD 建流程/接口（结束回调走生产免鉴权域名）；提供页面 tag 值，永诗负责线上配置；业绩回溯（backType=1）单独验证。
-4. **3/4 产品确认项**（见下节）拿到结论后收敛实现。
-5. 68：不改代码；44/52/25 保持取消。
+
+1. **合 release（需明确授权）**：四个后端仓库把功能分支合入 release，触发发布计划 24736；上线后逐项回读 Q-1/2/4/6/9-18/21。
+2. **补上线门禁**：`USER_CASE` 与 `ESAI_CR` 均 0%，需补齐；准出覆盖率未执行。
+3. **3/4 生产化**：PROD Apollo 四个 key；百川 PROD 建流程与免鉴权回调域名；门神 tag；OES/云帆页面入口。
+4. **前端验收**：Q-5 二次确认文案与删后列表；Q-7 批量绑定结果弹窗；Q-13/Q-18 邮件收件箱与附件内容。
+5. **Q-20 业绩回溯**：产品确认是否本期做；若做，补 backType=1 实单、邮件、筛选与 tag。
+6. **Q-21 生产前**：对小班存量问卷状态做回溯，否则 2026-03-19 前提交的老计划计数会变少。
 
 ## 待确认
-- 3/4 需产品确认（详见飞书技术方案「待确认与待办」）：可续回溯审批期间是否互斥；部分行校验失败是部分提交还是整份退回；驳回后能否原单重发；班级/业绩回溯审批申请人（当前=上传人）；审批人是否看明细。
-- 业绩回溯：本期不做；后续是否纳入、接口是否与班级可续回溯分开、是否接审批，待产品确认。
-- 3/4 外部依赖：百川两个流程编码 **TEST 已取得**（订单 `key74237285874008576`、班级 `key74237268032749568`），PROD 待申请；新页面 tag 值待交付，永诗负责线上配置。订单回溯现有 tag 已确认 `gaotu_judge_Order_Backtracking`；速搭「可续回溯」「业绩回溯」两页现状都调 `/performance/management/snowball/back/{list,upload,create,trigger}`，靠 backType 区分（2 可续 / 1 判单）；文档按业务分开列出。
-- 可续回溯两个入口的结果附件邮件、状态多选和班级成功文案已部署 TEST。发送与筛选证据见 verify.md。业绩回溯另行确认。
+
+- **业绩回溯本期范围**：PRD 在范围内；README 旧文写「本期不做」，tasks T-8 写「阻塞待产品确认」，两处口径不一致。需产品/所有者明确；未确认前按阻塞登记。
+- **Q-5 / Q-7 前端承接**：二次确认弹窗、批量绑定结果弹窗由谁实现、何时验收。
+- **新页面门神 tag 值**：待交付，永诗负责线上配置。
+- **3/4 产品确认项**：可续回溯审批期间是否互斥；部分行校验失败是部分提交还是整份退回；驳回后能否原单重发；班级/业绩申请人是否等于上传人；审批人是否看明细。
+- **PRD 文案冲突**：班级申请事项原文写「订单可续回溯」，实现按业务对象展示「班级可续回溯」；PRD 对班级「处理中可触发」与「处理中禁止再点」表述冲突，实现按禁止在途重复执行。
+
+## 证据与核实日期
+
+- E1 四个后端仓库修复均未进 release —— `git merge-base --is-ancestor` 对 `b53b2e273`/`99fe4afaa`/`1a73125c1`/`52c56b9da`/`1c4813239`/`1599199c8`/`ff901246f`/`d94e1dc6c`/`9ef9426ac`/`9323e42d1`/`5bcdd6f0e` 全部返回 NO；分支 HEAD 分别为 student-data `995443109`、student-center `f9a63fda5`、product-server `947078134`、performance-attribution `8e96400d0` —— 核实于 2026-12-09
+- E2 65 小班退课后清空：TEST 最后退出、重复退出、剩余在读三场景 ES 回读通过，数据已清理 —— verify.md 2026-11-26 三条 trace 及 `/tmp/renewal65-w1-result.md` —— 2026-11-26
+- E3 17 联报并发少算：无锁组复现单科、加锁组保留双科；仅 JVM 锁模拟，test-eco-1/7 真实 ES 写入未验 —— verify.md 2026-12-02 及执行日志 2662556302 —— 2026-12-02
+- E4 6 删除计划：实单 + 造数逐项回读通过；已删流程残留清理、预报名解绑/重绑闭环通过；前端未验 —— verify.md 2026-12-07 —— 2026-12-07
+- E5 49 批量绑定：合法导入、删除、混合冲突、全部冲突、同计划重导五场景真实 Excel 通过；冲突通知发送分支执行，收件箱未验 —— verify.md 2026-11-26/27 —— 2026-11-26
+- E6 PRD1 rev223 第 5 条图注要求「弹窗展示成功/失败条目数量 + 失败逐行邮件明细」；归档无弹窗验收记录 —— `lark-cli docs +fetch` PRD1 revision 223 —— 2026-12-09
+- E7 3 可续回溯 TEST：订单 221、班级 244 通过；驳回 245、撤回 246、附件 SHA-256 复验通过；班级 248 失败后 249 复验通过 —— verify.md 2026-12-03/04/08 —— 2026-12-08
+- E8 3 TEST：状态多选筛选、结果邮件发送日志 rows=1/2、免审批白名单、审批详情两行模板 —— verify.md 2026-12-08 —— 2026-12-08
+- E9 权限与 Apollo：订单 tag `gaotu_judge_Order_Backtracking` 已确认；TEST/application 四个审批 key 命中，PROD/application 四个 key 均未命中 —— `apollo_get_key` 实测 —— 2026-12-09
+- E10 业绩回溯 backType=1 未实单，本期范围未确认 —— coverage/tasks 现状，未见实测 —— 2026-12-09（待确认）
+- E11 68 状态一致：文档 `_id=clazzNumber-userId` 按班级×学员存一份；2026-10-16 两角色同接口逐条一致；差异来自权限口径/调课多条/下拉截断 —— 技术方案 2.2-2.3 及案例 —— 2026-11-30
+- E12 PRD1 第 4 条（三级部门）原文已划线 —— `lark-cli docs +fetch` PRD1 revision 223 —— 2026-12-09
+- E13 小班问卷 ES：单测 3/3、51 用例新旧 0 差异；TEST GLUE 10266 回溯 43 对后复测 0 差异 —— verify.md 2026-12-03 —— 2026-12-03
+- E14 发布计划 24736：8 个后端服务 + 2 个前端服务，submit 分支 `feature-renewal-autumn-optimization`（前端 `feature-clazz-renewal-recall`），step=0；后端准入覆盖率 66.0% 已过，`USER_CASE` 0%、`ESAI_CR` 0%、准出未执行 —— 青舟 `qingzhou_get_release_plan` / `qingzhou_get_code_coverage` —— 2026-12-09
+- E15 删除计划二次确认弹窗与删后列表展示未验（前端） —— verify.md 2026-12-07 —— 2026-12-07
+- E16 回溯结果邮件仅验 JavaMailSender 返回后的业务日志；收件箱投递与附件开箱未核 —— verify.md 2026-12-08 —— 2026-12-08
 
 ## 导航
+
 - [逐项核查与验收](coverage.md)
 - [执行任务](tasks.md)
 - [证据入口](links.md)
 - [决策记录](changelog.md)
-
 - [本批验证与部署](verify.md)
 - [技术方案](技术方案.md)（飞书：https://gaotuedu.feishu.cn/docx/CN99dYPjSolrBhxSwhLcfj1LnLc ，暂在个人知识库）

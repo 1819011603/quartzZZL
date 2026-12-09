@@ -295,3 +295,28 @@ test-eco-2 流水线 1387668 部署 9ef9426ac。订单列表、班级列表分�
 两者只多出 release 合并提交，`git diff origin/release...<branch>` 内容不变。回退需 force push 到这两个分支，等授权。
 
 **未做**：push 到 release（需明确授权）；准入 `USER_CASE` 与 `ESAI_CR` 本任务未执行（计划 24736 仍这两项为 0%）。
+
+## 分支、Apollo 与发布计划复核
+
+2026-12-09 只做只读核对，未新增业务提交或部署，无生产写。
+
+**四仓库 release 包含关系**（`git fetch` 后逐提交 `git merge-base --is-ancestor <commit> origin/release`）：
+
+| 仓库 | 功能分支 HEAD | 修复提交 | 在 release |
+|---|---|---|---|
+| student-data | `995443109` | `b53b2e273`(65)、`99fe4afaa`(17)、`1a73125c1`(17 合并) | 否 |
+| student-center | `f9a63fda5` | `52c56b9da`(小班问卷 ES) | 否 |
+| product-server | `947078134` | `1c4813239`(49)、`1599199c8`(6+49 文案)、`ff901246f`(6 残留清理) | 否 |
+| performance-attribution | `8e96400d0` | `d94e1dc6c`、`9ef9426ac`、`9323e42d1`、`5bcdd6f0e` | 否 |
+
+**Apollo performance-attribution**（2026-12-09 实测）：
+
+- TEST/application：`attribution.back.approval.process.key=key74237268032749568`、`can.renewal.back.approval.process.key=key74237285874008576`、`blocks.audit.config.callBackUrl=/feignPerformance/internal/baichuan/audit/callback`、`renewal.back.approval.exempt.accounts=["wangyongshi"]`。
+- PROD/application：上述四项均未命中。
+
+**发布计划 24736**（`qingzhou_get_release_plan` / `qingzhou_get_code_coverage`）：
+
+- step=0；8 个后端服务：student-data、student-data-dws、student-data-gps、student-center、product、product-task、product-b、performance-attribution；submit 分支均为 `feature-renewal-autumn-optimization`，online 分支 `release`。
+- 另有 2 个前端服务被 Java 框架过滤：gaotu-fe-yunfan-web、ark-boss，CR 分支为 `feature-clazz-renewal-recall`。
+- 准入：`COVERAGE_BE` 66.0% 通过；`USER_CASE` 0.0% 未通过；`ESAI_CR` 0.0% 未通过。准出：未执行。
+- 提测产物登记为 2026-12-07 的镜像（student-data `1a73125c…`、product `ff901246…`、performance-attribution `d94e1dc6…`、student-center `52c56b9d…`），未含 12-08 的 release 合回提交；按青舟口径上线产物是占位，触发上线时按 online 分支重建。
