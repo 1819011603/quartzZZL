@@ -49,16 +49,16 @@ ovkb read "<上一步返回的 URI>"
 
 ## TEST 服务身份与 Apollo 配置
 
-1. 在 Agent 管理中选定供 student-data 联调的 Agent，记录名称与 ID。在「知识库」页签绑定高中沟通、素养沟通、降退费服务建议三个私有库并保存。使用同一个 Agent 身份，检索时通过 `targetUris` 指定其中一个库。
+1. 新建服务身份时，从「ClaudeCode Agent → 管理Agent → 我的专家 → 新增专家」进入表单，填写名称、英文标识、描述和自定义系统提示词，设置管理员与可见性后点击「创建专家」。本次创建的「续班话术知识库联调」标识为 `student-data-renewal-kb-test`，管理员为张泽灵，关闭公开使用与广场展示。在「知识库」页签绑定高中沟通、素养沟通、降退费服务建议三个私有库并保存。使用同一个 Agent 身份，检索时通过 `targetUris` 指定其中一个库。
 2. 在控制台取得该 Agent 的接入令牌，通过凭据管理流程配置到 TEST 的 `ai.knowledge.agent-kit.private-token`。CLI 验证时通过 `QINGZHOU_AGENT_PRIVATE_TOKEN` 注入同一身份。未设置该变量时，CLI 可以回落到当前用户的 cas-cli 登录态。联调测试平台服务时用 `OVKB_PROXY_HOST` 指定对应环境入口。[检索接入指南](https://gaotuedu.feishu.cn/wiki/GNH5wAoOEi6G7Pkui20cs2tZnVd)
 3. 在 Apollo 选择 `student-data / TEST / default / application`，核对以下配置并检查发布差异。发布后回读生效值，再在 `test-gtbg-dev-1` 调用下文的对比方法。手动对比可以在业务路由保持 `dify` 时执行。[TEST Apollo](https://apollo-portal.baijia.com/config.html#/appid=student-data&env=TEST&cluster=default)
 
 | Apollo key | 续班 TEST 桥调用使用的配置 | 上次联调记录（2026-12-09） |
 |---|---|---|
-| `ai.knowledge.agent-kit.base-url` | `https://ai.baijia.com/backend-api`，对应三个私有库实际建立的平台 | 已保存草稿 |
-| `ai.knowledge.agent-kit.dataset-map` | 下方 JSON，键为 TEST 应用实际使用的 Dify dataset ID | 已保存草稿 |
-| `ai.knowledge.agent-kit.private-token` | 绑定这三个库的业务 Agent 令牌 | 已发布配置中未找到，待确定 Agent |
-| `ai.knowledge.retrieve.mode` | `diff` 启用业务异步对比，`agent-kit` 切换检索，`dify` 回退 | `diff` 已保存草稿 |
+| `ai.knowledge.agent-kit.base-url` | `https://ai.baijia.com/backend-api`，对应三个私有库实际建立的平台 | 已发布并回读 |
+| `ai.knowledge.agent-kit.dataset-map` | 下方 JSON，键为 TEST 应用实际使用的 Dify dataset ID | 已发布并回读 |
+| `ai.knowledge.agent-kit.private-token` | 绑定这三个库的业务 Agent 令牌 | 已配置并通过服务身份验证 |
+| `ai.knowledge.retrieve.mode` | `diff` 启用业务异步对比，`agent-kit` 切换检索，`dify` 回退 | `diff` 已发布并回读 |
 
 ```json
 {
@@ -81,4 +81,4 @@ TEST 的 `compareKnowledgeRetrieval` 可以直接用同一检索词核对两侧�
 
 两侧都成功时，`status=equal` 表示逐段正文与顺序都相同，`different` 时按 `diff[].rank` 对照两侧原文。单侧失败时返回 `incomplete`，成功侧仍保留结果。Apollo 中 `ai.knowledge.retrieve.mode` 支持 `dify`、`diff`（业务返回 Dify，后台异步对比）、`agent-kit`。调用 Agent Kit 还需要配置 `ai.knowledge.agent-kit.base-url`、`dataset-map` 和 `private-token`，后三项共用 `ai.knowledge.agent-kit.` 前缀。[续班替换方案](https://gaotuedu.feishu.cn/docx/KVGCdmDBBo9qErxaOBEcHVbTn8g)
 
-**2026-12-09 验证记录。** 三个私有库均已手动同步并启用，每库 1 篇文档。测试泳道的桥已调通，三次实测 Dify 各返回 4 段，Agent Kit 因服务配置尚未生效而在本地校验失败，暂未取得服务身份下的正文对比。
+**2026-12-09 验证记录。** 三个私有库均已手动同步并启用，每库 1 篇文档。测试泳道的桥已调通，服务身份绑定三个库后重新对比，两侧调用均成功。用“课程时间和校内作业冲突”查询高中、素养库，Dify 各 4 段，Agent Kit 各 0 段。用“答疑反馈慢”查询降退费库，两侧各 4 段，按排名比较的结果有差异。TEST 当前启用 diff。
