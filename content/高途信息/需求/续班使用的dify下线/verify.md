@@ -103,3 +103,9 @@ SOP页面同源HTTP实际验证：trace `4af27f81-55d0-4217-a9a1-1d16a938356b.0.
 ### 高中和素养沟通建议应用双轮复测（2026-12-08）
 
 测试泳道 test-gtbg-dev-1 已部署 c7913f407。compareAiApplication 同题对比，高中和素养的新旧两侧均实测两轮，首轮声明各自知识库工具，第二轮携带 tool 消息并生成答案。高中 be4c7f6b-e5fe-42ac-984a-193ae9446233.0.3，素养 9ed38270-a7ba-4b7f-86b3-3eaf15207743.0.3。[请求摘要和回答](artifacts/comparison/沟通建议复测诊断-20261208.json)
+
+### Agent Kit 检索对比与应用耗时（本地实现）
+
+四个应用复用检索入口。Apollo 的 `ai.knowledge.retrieve.mode` 默认 `dify`；`diff` 对同一截取后的查询依次请求 Dify、Agent Kit，业务使用 Dify 正文；`agent-kit` 使用新库正文。沿用现有检索总开关和环境配置。Agent Kit 的 `ai.knowledge.agent-kit.base-url` 配到网关前缀（含所需 backend-api 前缀），`private-token` 与 `dataset-map` 使用同一配置前缀，映射为 Dify dataset UUID 到已授权 Agent Kit kbId 的 JSON 对象。KnowledgeDiff 日志记录两侧数量、有序正文是否完全相等及每段旧正文首次命中的新排名（0 表示未命中）。
+
+应用对比方法 compareAiApplication 的 timing 返回 difyMs、gatewayMs、totalMs，单位为毫秒。旧链路、新链路串行调用，diff 模式下 gatewayMs 包含额外的候选库检索。真实环境尚待配置与复测。
