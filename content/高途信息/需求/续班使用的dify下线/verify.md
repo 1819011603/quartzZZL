@@ -106,6 +106,6 @@ SOP页面同源HTTP实际验证：trace `4af27f81-55d0-4217-a9a1-1d16a938356b.0.
 
 ### Agent Kit 检索对比与应用耗时（本地实现）
 
-四个应用复用检索入口。Apollo 的 `ai.knowledge.retrieve.mode` 默认 `dify`；`diff` 对同一截取后的查询依次请求 Dify、Agent Kit，业务使用 Dify 正文；`agent-kit` 使用新库正文。沿用现有检索总开关和环境配置。Agent Kit 的 `ai.knowledge.agent-kit.base-url` 配到网关前缀（含所需 backend-api 前缀），`private-token` 与 `dataset-map` 使用同一配置前缀，映射为 Dify dataset UUID 到已授权 Agent Kit kbId 的 JSON 对象。KnowledgeDiff 日志记录两侧数量、有序正文是否完全相等及每段旧正文首次命中的新排名（0 表示未命中）。
+四个应用复用检索入口。Apollo 的 `ai.knowledge.retrieve.mode` 默认 `dify`；`diff` 同步请求 Dify，使用相同截取后的查询异步比对 Agent Kit（单实例一个工作线程，无排队，忙时跳过），业务使用 Dify 正文；`agent-kit` 使用新库正文。沿用现有检索总开关和环境配置。Agent Kit 的 `ai.knowledge.agent-kit.base-url` 配到网关前缀（含所需 backend-api 前缀），`private-token` 与 `dataset-map` 使用同一配置前缀，映射为 Dify dataset UUID 到已授权 Agent Kit kbId 的 JSON 对象。KnowledgeDiff 日志记录两侧数量、有序正文是否完全相等及每段旧正文首次命中的新排名（0 表示未命中）。
 
-应用对比方法 compareAiApplication 的 timing 返回 difyMs、gatewayMs、totalMs，单位为毫秒。旧链路、新链路串行调用，diff 模式下 gatewayMs 包含额外的候选库检索。真实环境尚待配置与复测。
+应用对比方法 compareAiApplication 的 timing 返回 difyMs、gatewayMs、totalMs，单位为毫秒。旧链路、新链路串行调用，diff 模式下 gatewayMs 只计入对比任务提交，后台检索耗时单独见 KnowledgeDiff.agentKitMs。真实环境尚待配置与复测。
