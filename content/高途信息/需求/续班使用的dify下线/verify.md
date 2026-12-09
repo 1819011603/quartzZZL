@@ -104,8 +104,33 @@ SOP页面同源HTTP实际验证：trace `4af27f81-55d0-4217-a9a1-1d16a938356b.0.
 
 测试泳道 test-gtbg-dev-1 已部署 c7913f407。compareAiApplication 同题对比，高中和素养的新旧两侧均实测两轮，首轮声明各自知识库工具，第二轮携带 tool 消息并生成答案。高中 be4c7f6b-e5fe-42ac-984a-193ae9446233.0.3，素养 9ed38270-a7ba-4b7f-86b3-3eaf15207743.0.3。[请求摘要和回答](artifacts/comparison/沟通建议复测诊断-20261208.json)
 
-### Agent Kit 检索对比与应用耗时（本地实现）
+### Agent Kit 检索对比与应用耗时
 
-四个应用复用检索入口。Apollo 的 `ai.knowledge.retrieve.mode` 默认 `dify`；`diff` 同步请求 Dify，使用相同截取后的查询异步比对 Agent Kit（单实例一个工作线程，无排队，忙时跳过），业务使用 Dify 正文；`agent-kit` 使用新库正文。沿用现有检索总开关和环境配置。Agent Kit 的 `ai.knowledge.agent-kit.base-url` 配到网关前缀（含所需 backend-api 前缀），`private-token` 与 `dataset-map` 使用同一配置前缀，映射为 Dify dataset UUID 到已授权 Agent Kit kbId 的 JSON 对象。KnowledgeDiff 日志记录两侧数量、有序正文是否完全相等及每段旧正文首次命中的新排名（0 表示未命中）。
+四个应用复用检索入口。Apollo 的 `ai.knowledge.retrieve.mode` 默认 `dify`；`diff` 同步请求 Dify，使用相同截取后的查询异步比对 Agent Kit（无排队，线程均忙时跳过），业务使用 Dify 正文；`agent-kit` 使用新库正文。沿用现有检索总开关和环境配置。Agent Kit 的 `ai.knowledge.agent-kit.base-url` 配到网关前缀（含所需 backend-api 前缀），`private-token` 与 `dataset-map` 使用同一配置前缀，映射为 Dify dataset UUID 到已授权 Agent Kit kbId 的 JSON 对象。KnowledgeDiff 日志记录两侧数量、有序正文是否完全相等及每段旧正文首次命中的新排名（0 表示未命中）。
 
-应用对比方法 compareAiApplication 的 timing 返回 difyMs、gatewayMs、totalMs，单位为毫秒。旧链路、新链路串行调用，diff 模式下 gatewayMs 只计入对比任务提交，后台检索耗时单独见 KnowledgeDiff.agentKitMs。真实环境尚待配置与复测。
+应用对比方法 compareAiApplication 的 timing 返回 difyMs、gatewayMs、totalMs，单位为毫秒。旧链路、新链路串行调用，diff 模式下 gatewayMs 只计入对比任务提交，后台检索耗时单独见 KnowledgeDiff.agentKitMs。本轮桥调用计时仅覆盖知识库检索。
+
+### 降退费服务建议双库检索复测
+
+2026-12-09 在 `test-gtbg-dev-1` 调用 `DifyDatasetRetriever#compareKnowledgeRetrieval`，参数依次为 Dify dataset `0105aec9-ef88-4a45-8f4a-fb1b5a3f12ce`、下表检索词、`refund`。三次均为两侧成功、各返回 4 段，`status=different`。三次的 `matchingRanks` 均为全零，表示 Dify 返回的整段正文均未在 Agent Kit 的四段中找到完全相同的整段。
+
+| 检索词 | 按话术序号核对两侧正文 | 耗时 Dify / Agent Kit（毫秒） | 桥 traceId |
+|---|---|---:|---|
+| 答疑反馈慢 | 两侧都有 #12「沟通答疑及时性」。Dify 第 3 段命中，Agent Kit 第 1 段以 #12 开头，同时含 #13–15。 | 439 / 676 | `d5048cab-6a2d-4629-b9e9-af8cdaef5ac5.0.3` |
+| 上课时间和学校安排冲突 | 两侧第 1 段都有 #21「学校安排和课程安排冲突」。Dify 直接从 #21 开始，Agent Kit 从 #19 开始，#21 出现在该段后部。 | 306 / 446 | `85de3913-f977-48ee-bc74-9b07cfea3012.0.3` |
+| 孩子跟不上课程进度 | 含进度处理建议的 #31「其他竞品机构」在 Dify 第 1 段、Agent Kit 第 4 段。两侧都含这条建议，但首段给模型的业务依据不同。 | 340 / 400 | `5fd1ba92-7e30-4be2-9d1d-bec43f82a94d.0.3` |
+
+答疑与排课冲突两例均召回了对应根因的话术，分片大小和排序存在差异。三组样例中，Dify 单段为 202–484 字符，Agent Kit 单段为 1900–3233 字符。按四段原文字符数求和，答疑反馈慢为 1318 / 10649、排课冲突为 1284 / 11025、课程进度为 1734 / 9932（Dify / Agent Kit）。答疑反馈慢的 Agent Kit 四段出现 15 个二级分类标题，包括多次更换二讲、区域版本差异、排课冲突。课程进度的 Agent Kit 首段实际包含「进度差距大-过快&过慢」，不能仅凭 #31 的名次判定相关性。两侧召回内容等价性未通过，暂不建议直接切换。应用最终建议待验证。沟通建议复测见下节。
+
+### 高中与素养沟通建议双库检索复测
+
+2026-12-09 使用同一 TEST 泳道 `test-gtbg-dev-1` 和 `compareKnowledgeRetrieval`，分别传对应 dataset 与 `communication`。四次双侧成功，各返回 4 段，均为 `different`。字符数按各侧四段正文长度求和。
+
+| 库 | 检索词 | Dify / Agent Kit 字符数 | 召回内容 | traceId |
+|---|---|---:|---|---|
+| 高中 | 课程时间和校内作业冲突 | 3633 / 11308 | 两侧四段均以「报名多科导致时间紧张」开头 | `eb68cbbc-21fe-432f-bd17-18f2331a1b47.0.3` |
+| 高中 | 孩子对课程不感兴趣 | 2554 / 12121 | 两侧四段均以「孩子不想学」开头 | `1efe266b-bd37-45a8-9123-74ab9837cfa1.0.3` |
+| 素养 | 课程时间和校内作业冲突 | 3602 / 5456 | 两侧首段均命中时间冲突。Agent Kit 第三段为目录占位文本，第四段为目录介绍 | `4e743867-adf7-4c5e-9773-b2526d8436c5.0.3` |
+| 素养 | 孩子对课程不感兴趣 | 3602 / 5456 | Dify 首段命中孩子意愿度；Agent Kit 首段从时间问题开始，另含兴趣相关内容，第三、四段仍为目录内容 | `e8fa7606-2402-4091-b854-f6f150182ae0.0.3` |
+
+本次验证知识库召回，应用最终建议尚未在这四次请求中验证。

@@ -101,6 +101,8 @@ TEST 的 `compareKnowledgeRetrieval` 可以直接用同一检索词核对两侧�
 
 ### 定向补索引与验收
 
+OpenViking v0.4.9 的 `vectors_only` 支持以单个知识库的资源目录为目标，递归处理目录下已有文件。下列命令可分别重建素养库和高中库的向量索引。2026-12-09 已核对 CLI 与源码，实际执行账号的重建权限及执行效果待验证。[OpenViking v0.4.9 资源索引实现](https://github.com/volcengine/OpenViking/blob/v0.4.9/openviking/service/reindex_executor.py#L512-L710)
+
 1. 从目标库列出正文文件，选取一个文件 URI，用 `read` 确认正文可读。按每个正文 URI 查询向量记录数，并记录同一检索词在引擎与 TEST 桥的结果。这组数据用于修复前后对照。
 2. 对已确认缺向量的库，可由有索引维护权限的运维身份运行下列命令。当前环境的 OpenViking v0.4.9 CLI 已确认支持 `vectors_only`。先对较小的素养库执行，验证有效后再处理高中库。以下为待执行的修复命令。
 

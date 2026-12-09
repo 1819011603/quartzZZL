@@ -8,11 +8,13 @@ branches:
   - student-data:feature-xuban-dify-offline
 repos:
   - student-data
-updated: 2026-12-08
+updated: 2026-12-09
 tags: [需求]
 ---
 
 # Dify迁移当前结论
+
+降退费服务建议已在 TEST 完成三组 Dify / Agent Kit 检索对比。Agent Kit 四段正文合计为 Dify 的 5.7–8.6 倍，包含额外退费根因。当前召回内容等价性未通过，应用输出待验证。高中、素养已恢复召回，高中分片较长，素养混入目录摘要与占位文本。[检索词、话术对照与 traceId](verify.md#降退费服务建议双库检索复测)
 
 13/13 个非知识库应用已切新网关，13/13 已配置生产空输入模板。
 
