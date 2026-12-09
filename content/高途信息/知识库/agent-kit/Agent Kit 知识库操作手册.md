@@ -82,3 +82,32 @@ TEST 的 `compareKnowledgeRetrieval` 可以直接用同一检索词核对两侧�
 两侧都成功时，`status=equal` 表示逐段正文与顺序都相同，`different` 时按 `diff[].rank` 对照两侧原文。单侧失败时返回 `incomplete`，成功侧仍保留结果。Apollo 中 `ai.knowledge.retrieve.mode` 支持 `dify`、`diff`（业务返回 Dify，后台异步对比）、`agent-kit`。调用 Agent Kit 还需要配置 `ai.knowledge.agent-kit.base-url`、`dataset-map` 和 `private-token`，后三项共用 `ai.knowledge.agent-kit.` 前缀。[续班替换方案](https://gaotuedu.feishu.cn/docx/KVGCdmDBBo9qErxaOBEcHVbTn8g)
 
 **2026-12-09 验证记录。** 三个私有库均已手动同步并启用，每库 1 篇文档。测试泳道的桥已调通，服务身份绑定三个库后重新对比，两侧调用均成功。用“课程时间和校内作业冲突”查询高中、素养库，Dify 各 4 段，Agent Kit 各 0 段。用“答疑反馈慢”查询降退费库，两侧各 4 段，按排名比较的结果有差异。TEST 当前启用 diff。
+
+## 同步成功但检索为空时，怎样核对向量
+
+2026-12-09 在同一服务身份、同一 TEST 泳道下复测。下表中的“正文分片”是 OpenViking 导入生成的 Markdown 正文文件，每个库的来源都是一份飞书文档。向量数按每个文件的完整 URI 单独查询，再按库汇总。
+
+| 业务库 | 有向量的正文分片 / 全部分片 | OpenViking 直接检索命中 | 桥调用 Dify / Agent Kit | TEST 复测 traceId |
+|---|---:|---:|---:|---|
+| 高中沟通建议 | 0 / 38 | 0 | 4 / 0 | `aa81e065-cc34-41b4-8e85-5ad9a03fb06b.0.3` |
+| 素养沟通建议 | 0 / 2 | 0 | 4 / 0 | `c4f33b02-f890-4d7b-8f70-2ed88d8ae199.0.3` |
+| 降退费服务建议 | 9 / 9 | 4 | 4 / 4 | `39cec4aa-0cfa-4848-92c7-f2fabbec4d63.0.3` |
+
+两个沟通库使用“课程时间和校内作业冲突”，降退费库使用“答疑反馈慢”。素养库能直接读到含“与其他安排时间冲突”的原文，用库内原句检索仍为零。降退费库虽有 4 个命中，Agent Kit 的正文分片可以包含多条话术，逐排名正文仍有差异。
+
+### 为什么页面已经显示同步成功
+
+同步服务使用 `ov add-resource` 异步提交导入，随后通过 `stat` 确认目标已写入。代码注释说明，这个设计用于规避等待 overview 生成时发生的超时。素养库的同步日志记录了 1 篇导入成功，正文也可以读取。向量由后台任务生成，还需独立验证。已确认两个沟通库的正文缺少向量；任务是未提交、仍排队还是执行失败，仍需该 URI 的任务记录才能判定。检查时全局 Semantic-Nodes 队列积压 62,741 项，该数字只描述当时整个服务的负载。[公司导入实现](https://git.baijia.com/GHArch/arch-ai-knowledge/-/blob/c3eb2d9/arch-ai-knowledge-service/src/main/java/com/gaotu/knowledge/client/OpenVikingClient.java#L421)
+
+### 定向补索引与验收
+
+1. 从目标库列出正文文件，选取一个文件 URI，用 `read` 确认正文可读。按每个正文 URI 查询向量记录数，并记录同一检索词在引擎与 TEST 桥的结果。这组数据用于修复前后对照。
+2. 对已确认缺向量的库，可由有索引维护权限的运维身份运行下列命令。当前环境的 OpenViking v0.4.9 CLI 已确认支持 `vectors_only`。先对较小的素养库执行，验证有效后再处理高中库。以下为待执行的修复命令。
+
+   ```sh
+   ov reindex viking://resources/renewal-sy-comm --mode vectors_only --wait true
+   ov reindex viking://resources/renewal-hs-comm --mode vectors_only --wait true
+   ```
+
+3. 保存任务结果，并按同一批 URI 复点。若正文分片未变化，素养应覆盖 2/2、高中应覆盖 38/38。对仍为零的分片，用任务 ID、URI 和执行时间查索引任务的错误与队列状态。
+4. 通过上文 `compareKnowledgeRetrieval` 用原查询复测，检查两侧 `ok`、`chunks` 与逐排名 `diff`。有向量后还需核对返回的话术是否适用于同一业务问题，再决定是否切换应用路由。
