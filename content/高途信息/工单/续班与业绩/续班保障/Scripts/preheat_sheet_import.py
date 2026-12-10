@@ -261,7 +261,7 @@ def fetch_missing(context_file, directory, keys):
             batch = [f"renewal:preheat:{plan}:{uid}" for uid in users[offset:offset+70]]
             values = query(context, [("GET", key) for key in batch])
             nulls = [key for key, value in zip(batch, values, strict=True)
-                     if value in (None, "", "nil", "(nil)", "null", "None")]
+                     if value in (None, "", "nil", "(nil)", "null", "None", "无数据")]
             if nulls and any(str(t) != "-2" for t in query(context, [("TTL", key) for key in nulls])):
                 raise RuntimeError("空 GET 未由 TTL=-2 证实")
             at = datetime.now().astimezone().isoformat(timespec="seconds")

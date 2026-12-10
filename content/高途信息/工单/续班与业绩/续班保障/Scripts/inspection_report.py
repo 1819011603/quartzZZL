@@ -86,15 +86,22 @@ def collect_roster():
         elif set(values[6].splitlines()) != {"退班"}:
             raise ValueError("本轮学员清单包含未核实的在班状态")
         if values[7].isdigit():
-            expected = "有推荐" if int(values[7]) else "无推荐"
+            total = int(values[7])
+            expected = "有推荐" if total else "无推荐"
             if values[8] != expected:
-                raise ValueError("I 列购物车结果与 H 列实测数不一致")
+                if values[8] != f"{expected}（纯续为空，扩科 {total}）":
+                    raise ValueError("I 列购物车结果与 H 列实测数不一致")
+                cart_results["实时纯续为空"] += 1
             cart_results[expected] += 1
         elif values[7] != "未采集":
             raise ValueError("H 列应为实测总数或未采集")
         else:
-            if values[8] != "未采集":
-                raise ValueError("缺少 H 列实测数的行应同时注明 I 列未采集")
+            if values[8] == "预热纯续为空，实时总数未采集":
+                cart_results["仅确认预热纯续为空"] += 1
+            elif values[8] == "实时纯续为空，扩科未采集":
+                cart_results["仅确认实时纯续为空"] += 1
+            elif values[8] != "未采集":
+                raise ValueError("缺少 H 列实测数的行应标明已取得的部分结果或未采集")
             cart_results["未采集"] += 1
         if values[9] not in {"一致", "不一致", "未比对"}:
             raise ValueError("J 列一致性判定无效")
@@ -131,7 +138,10 @@ def render():
         "学员清单覆盖": (f"【已验证】学员清单共 {len(records):,} 个计划与学员组合，跨计划去重 {len(people):,} 人，"
                           f"其中在班 {both_people:,} 人。每行一个计划和一个学员。在班状态按关联显示在班或退班。"
                           f"H 列按纯续加扩科计算，已取得 {measured:,} 行实际总数。I 列有推荐 {cart_results['有推荐']:,} 行，"
-                          f"无推荐 {cart_results['无推荐']:,} 行，未采集 {cart_results['未采集']:,} 行。"
+                          f"无推荐 {cart_results['无推荐']:,} 行。另有 {cart_results['未采集']:,} 行缺实时总数，"
+                          f"其中 {cart_results['仅确认预热纯续为空']:,} 行在 I 列标记“预热纯续为空，实时总数未采集”，"
+                          f"{cart_results['仅确认实时纯续为空']:,} 行确认实时纯续为空但缺扩科数，"
+                          f"{cart_results['未采集']-cart_results['仅确认预热纯续为空']-cart_results['仅确认实时纯续为空']:,} 行标记“未采集”。"
                           f"J 列按缓存与实时纯续 SKU 多重集判定，一致 {comparisons['一致']:,} 行，"
                           f"不一致 {comparisons['不一致']:,} 行，未比对 {comparisons['未比对']:,} 行。")
     }

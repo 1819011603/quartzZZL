@@ -63,17 +63,23 @@ topic：`ai-renew-refresh_prod`，tag：`refresh_sop_auto`，时间：13:58-14:0
 
 ## 当前状态与处置
 
-2026-12-10：已定位下游限流和无用查询；student-center 优化已提交 [MR !1580](https://git.baijia.com/gaotu/yunying_workbench/student-center/-/merge_requests/1580)，目标 `release`，尚未合并或发布。生产配置未修改，线上效果待发布后验证。
+2026-12-10：已定位下游限流和无用查询；student-center 优化已提交 [MR !1580](https://git.baijia.com/gaotu/yunying_workbench/student-center/-/merge_requests/1580)，目标 `release`，当前提交 `fd459bf9c2d8e70c80bace0b07bb75a165aa6d0e`，尚未合并或生产发布。新增专用延迟线程池打散 SOP 自动刷新发送；[免测编排 24866](https://qingzhou.baijia.com/#/publishArrangement/subPublishArrangement/publishPlan/detail?storyId=&pageNum=1&id=24866&action=edit) 只包含 student-center，student-data 本次不加入。测试泳道为原先无 student-center Pod 的 `test-gtbg-dev-3`；新版本已就绪并完成发送及失败重试验证。17:08（CST）准出全部强制卡点通过后已提交上线申请，接口返回200，读回 `releasePlanStep=4`（上线中）；尚未执行生产发布。
 
-实际修改范围：student-center 内部 `UserLessonSituationRequest` 增加 `needKnowledge`（默认 `true`，`null` 仍查询）；`StudyDataClientController.userLessonList` 设置为 `false`；`StudentStudyDataServiceImpl.userLessonList` 仅显式 `false` 时跳过 `getLessonKnowledgeMap`，保留练习与直播答题取数。外部 Feign 契约不变。
+实际修改范围：student-center 内部 `UserLessonSituationRequest` 增加 `needKnowledge`（默认 `true`，`null` 仍查询）；`StudyDataClientController.userLessonList` 由 Apollo `studyData.userLesson.feign.skipKnowledge=true` 控制跳过查询，置 `false` 恢复原行为；`StudentStudyDataServiceImpl.userLessonList` 仅显式 `needKnowledge=false` 时跳过 `getLessonKnowledgeMap`，保留练习与直播答题取数。外部 Feign 契约不变。
 
-分支 `feature-renewal-ai-skip-lesson-knowledge`，提交 `161a54eba1b5e0ec9769077894fbb91ea4fa708c`，基于 `origin/release 7003ec0218f0a7cc4bb17defabc205a61ae2a790`。JDK 1.8.0_202 下干净编译 9 个关联模块并运行 `StudyDataClientControllerTest`，7 个测试通过（0 失败/错误/跳过）：真实 Controller、领域服务、MapStruct 验证 Feign 跳过知识点、默认/true/null 继续查询、报告分页与其他字段保留及异常行为。仅替代外部 ACL 和 Redis；尚未验证发布后的实际下游请求量。
+分支 `feature-renewal-ai-skip-lesson-knowledge`，基于 `origin/release 7003ec0218f0a7cc4bb17defabc205a61ae2a790`。JDK 1.8.0_202 下 9 模块编译及 21 项测试通过（0 失败/错误/跳过），新发送类行覆盖率 54/61（88.52%）。真实 Controller、领域服务、MapStruct、线程池及生产者验证知识点默认兼容、消息格式/优先顺序、批次节奏、延迟封顶、部分任务拒绝时零发送、进度清理及重试。只替代外部 ACL、Redis 和 MQ 基础设施；尚未验证生产下游请求量。
+
+线程池参数均在 Apollo `student-center/application`：`renewal.ai.autoRefresh.sop.send.maxDelayMs=3000`、`renewal.ai.autoRefresh.sop.send.intervalMs=50`、`renewal.ai.autoRefresh.sop.send.batchSize=1`。连同知识点开关共 4 个 key，TEST 已发布并回读，PROD 仅草稿。3 秒仅为计划延迟上限，实际排队和 MQ 发送耗时另计；单 Pod 所有刷新列表共享实际批次间隔，不是集群总 QPS 限流。队列为进程内存，关闭时取消未执行批次，不提供持久化补偿保证；不新增延迟 MQ，保留原 Topic、Tag、单学员报文、发送实例及 shardingKey。[TAPD 任务 1122531521001400553](https://www.tapd.cn/tapd_fe/22531521/task/detail/1122531521001400553) 已完成。
+
+测试部署流水线 `1392886` 成功，目标 Pod `student-center-85b9b48569-pkwxb`（10.218.239.38）运行上述提交且 Eureka UP。容器内真实 `refreshSop` 服务入口验证非法 `batchSize=0` 后进度 Hash、开始时间均不存在；恢复 `batchSize=1` 后同一 3 人辅导班成功重试。`sopRefreshSendScheduler-thread-0` 在 16:49:53.881、16:49:53.957、16:49:54.039 发出 3 条 `ai-renew-refresh_test` 消息并取得 broker ID，间隔 76ms/82ms，原 `refresh_sop_auto` Tag、单学员 JSON 和 shardingKey 保持一致。以上证明发送受理及节奏，不等同于生产效果或消费业务全部完成。新 Pod 直连 Feign 接口返回 10 条总数、当前页 2 条。当前提交 CI `444641` 成功，AICR `3297` 完成 PASS：0 blocking/critical/high/medium，1 low（旧线程池孤儿 Bean 清理建议）。
+
+[准出差异覆盖率报告 44888](https://qa.baijia.com/workbench/code-coverage/ccmReports?id=44888)（基础报告285390）对应 `fd459bf9`：154/178 行，86.52%，超过策略49的70%门槛；分支61.43%。告警、告警覆盖检查、后端代码覆盖率、ESAI-CR均达标，前端无执行服务且通过。平台单测覆盖率0%为非强卡，不能与本地21项测试混为同一口径。告警295480为自动用例参数格式拒绝，295485为测试调用线程classloader问题（已用应用TCCL复验）；均按非bug处理并读回status0，未创建TAPD缺陷。覆盖率耗时原因经执行端日志确认是源码下载、预编译和产物ZIP下载，未重复触发或手工改写覆盖率结果。
 
 ### 原处置记录与建议
 
 **历史处置（2026-12-03 14:53）**：原记录称 Rule 179 从 20 调到 **100**（集群级 QPS，操作人张泽灵）；调高入口不能证明下游限流消除。
 
-如仍有零星触发，再考虑 student-center 侧 `initializeBatchRefresh` 批量 `sendOrderedMessage` 之间加 100ms 间隔打散瞬时 burst。
+本轮已在 `initializeBatchRefresh` 接入专用单线程调度池，默认按每批 1 条、50ms 间隔发送；单次及多个请求共用实际发送节奏，达到计划延迟上限后也不集中放行。线上限流是否减少仍需生产发布后观察。
 
 ## 轻舟页面
 
