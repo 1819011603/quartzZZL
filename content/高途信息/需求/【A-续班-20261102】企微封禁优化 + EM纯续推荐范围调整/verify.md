@@ -1,3 +1,13 @@
+## 2026-12-10 PROD 正式报名预热（TT 小学直播：暑整秋 + 整秋寒）
+
+- **背景**：TT 小学直播渠道 12/11 10:00 开启正式报名（窗口至 12/20 24:00，量级 1.8w），需提前给两个续班计划做购物车预热。
+- **计划**：暑整秋 `18504616568160704`（process 18504851691536832/type3、18504905149383552/type2；活动号 592124359395512320；前置课 11 门）；整秋寒 `18503794180227520`（process 18503954516411264/type3、18504525153173952/type2；活动号 592124715387084800；前置课 10 门）。两者均大班、productType=23 联报、无关联从计划。
+- **开关（PROD 实读）**：`renewal.preheat.v2.enabled=true`、`renewal.recommend.v2.enabled=true`、`renewal.preheat.v2.prefix.enabled` 未配置（默认 false → 写真实 key `renewal:preheat:{plan}:{user}`）。
+- **执行**：xjob 13509 `RenewalV2JobHandler`（jobGroup 596，此前 triggerStatus=0 已停止、近 7 天无调度），单台 `10.243.12.183:9999`，参数 `["18504616568160704","18503794180227520"]`，`handleCode=200 成功`。日志：暑整秋 `userCount=8726`（14:12:55→14:13:50 done）、整秋寒 `userCount=3159`（14:14:09），合计 11885。
+- **一致性对比**：`POST https://api.gaotu.cn/cart/test/renewal/debugInfo`（调试域名，免登录）`path=both` 一次取 v1（老链路读预热缓存）与 v2（实时现算）。样本按前置课已付订单各取 8 人：纯续 `productSkuNumber` 多重集 **16/16 一致**，预热 key 命中 16/16，TTL≈93300s。脚本已沉淀 `工单/续班与业绩/续班保障/Scripts/preheat_compare.py`，SOP 见 `续班保障/排查/续班购物车预热与一致性对比SOP.md`。
+- **未做/受限**：`renewal.preheat.compare.enabled` 在 PROD 仅成功暂存草稿 `true`，`apollo_release` 被 403 拒绝（账号 zhangzeling 对 cart/PROD 无发布权限，负责人 lijianxiang），故内置 `checkConsistency` 未启用，改用 v1/v2 双路径对比；线上读路径开关全程未动。
+- **待确认**：①预热覆盖 11885 与业务口径 1.8w 的口径差异（预热=前置课已付用户，非报名人次）；②业务窗口 12/11 10:00–12/20 24:00 与库内 type=3 报名节点 11-24 14:01→12-21 23:59 不一致；③TTL 26h，窗口跨 10 天需每日重刷或恢复 job 13509 调度。
+
 ## 2026-11-14 V2 二轮调整验证（owner 口径：原 key 主+从合并 + renewalRole + 并行化，test-eco-8 @3b49fda6）
 
 - **背景**：owner 纠正设计口径——原 `renewal:preheat:` key 就要记录主+从完整合并信息（v2: 前缀仅测试），47d445da 的拆 key 方案撤回；另要求评估并行化。commit `3b49fda6`：合并值恢复写入原 key（条目 `renewalRole` 1=主/2=从）、resolveRelated 恢复无条件、新线程池 `renewalRelatedPlanExecutor` 并行化 relatedDetails 与 computeMergedPure（顺序保持）。

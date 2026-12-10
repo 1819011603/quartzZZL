@@ -1,15 +1,15 @@
-# SOP自动刷新 Sentinel 流控告警——进页面触发辅导班批量 MQ 瞬时超 QPS
+# SOP自动刷新 Sentinel 流控告警——批量 MQ 与下游知识点查询放大
 
 ## 检索信息
 
-- 状态：已解决
-- 关键词：SOP自动刷新,Sentinel,流控,批量MQ
-- 关键 ID：Rule 179；ai-renew-refresh_prod；refresh_sop_auto
-- 记录日期：2026-12-03
+- 状态：待处理
+- 关键词：SOP自动刷新,Sentinel,流控,批量MQ,续班AI,query-report-knowledge,select-by-list-mapping-bycache,知识点,线程池
+- 关键 ID：Rule 179；Rule 13；ai-renew-refresh_prod；refresh_sop_auto；student-data.168935.17968835766000291
+- 记录日期：2026-12-03；最近核验：2026-12-10
 
 ## 反馈信息
 
-- 来源：原记录中的生产告警与排查结果，详见下方现象与关键证据。
+- 来源：12 月 3 日生产告警历史记录；12 月 10 日飞书反馈再次限流，并提供 trace。附图为 12 月 4 日曲线，不能代表 12 月 10 日状态。
 
 ## 现象
 
@@ -24,9 +24,19 @@ topic：`ai-renew-refresh_prod`，tag：`refresh_sop_auto`，时间：13:58-14:0
 
 ## 结论
 
+**2026-12-10 已验证**：仍是 `ai-renew-refresh_prod` → `FulfillmentSopRecommendAutoRefreshService#doConsume` 的 SOP 自动刷新链路，但这次消费入口已经放行，实际限流在 **jiaoyan-base `/label/query-report-knowledge`，Rule 13**。它与历史 student-data 入口 Rule 179 是不同资源，不能直接比较两处 QPS。
+
+一条刷新消息的完整 trace（关闭慢调用过滤）记录到：`userLessonList` 出站 2 次 → 报告知识点批量接口出站 4 次 → 学科映射出站 26 次、知识点接口出站 26 次（25 次 HTTP 200、1 次 HTTP 429）。这里均按调用方 HTTP span 统计，服务端 span 不再重复计数；这是单条消息的调用量，不是全站 QPS。
+
+**代码已验证的减量点**：student-center 的 `userLessonList` 无条件计算 `knowledgeData`，但其 Feign 响应项及转换代码没有知识点字段，属于为最终不返回的数据触发下游查询。报告服务按课节并行查询，放大了页面整班刷新的压力。优先在该 Feign 入口跳过知识点计算；仅改 `showReport=false` 无效，该参数只控制报告基础行，不控制知识点查询。
+
+本样本在 14:20:34 成功生成 SOP、落库并更新自动刷新状态；不能据此断言其他消息无失败或全量数据完整。当前 Rule 179 / Rule 13 阈值、全日 QPS 与全部告警恢复情况未核实。历史记录的 100 与本次转发的 50/30 是不同时间的描述，不能当作当前配置。
+
+### 2026-12-03 历史入口限流
+
 **触发路径**：老师打开续班工作台页面 → student-center `AiRenewServiceImpl#refreshSopProcess` → `initializeBatchRefresh` → 在线程池里给辅导班**所有活跃学员**各发一条 MQ（`sendOrderedMessage` 批量投递，几乎同时）→ student-data 消费侧瞬时 QPS 超过 Sentinel Rule 179 阈值。
 
-**Rule 179 配置**（轻舟流量防护页面实查）：
+**Rule 179 历史配置**（原记录称 12 月 3 日轻舟页面实查，本次未重查当前值）：
 
 | 字段 | 值 |
 |---|---|
@@ -45,19 +55,21 @@ topic：`ai-renew-refresh_prod`，tag：`refresh_sop_auto`，时间：13:58-14:0
 - `maxReconsumeTimes` = 10（Suspend 后最多重试 10 次）
 - blockHandler：sleep 2 秒后返回 `OrderAction.Suspend`（暂停当前队列 1 秒后重试）
 
-## 是否有数据丢失
+## 历史消息消费范围
 
-**无**。MQ 堆积曲线（阿里云控制台 `GID_FulfillmentSopRecommendAutoRefreshConsumer_prod`，实例 `MQ_INST_1941505946323830_BcfK60rM`，gaotu-fuwu-prod）：
+12 月 3 日原记录根据 MQ 堆积曲线判断该时段已消费完（阿里云控制台 `GID_FulfillmentSopRecommendAutoRefreshConsumer_prod`，实例 `MQ_INST_1941505946323830_BcfK60rM`，gaotu-fuwu-prod）：
 
-13:00-14:30 整段时间堆积量**始终为 0**，当前 backlog = 0。流控触发的消息在重试窗口内全部消费完毕。
+当日 13:00-14:30 堆积量为 0。仅凭 backlog 为 0 不能证明未进死信或业务数据完整；原记录未提供逐消息、死信及业务落库核验。本结论不外推至 12 月 10 日。
 
 ## 当前状态与处置
 
-原记录记载：2026-12-03 14:53 已调高阈值；后续告警是否持续消除未另行复核。
+2026-12-10：已定位下游限流和无用查询；业务代码、生产配置均未修改，优化待实施和验证。
+
+建议最小修改范围：student-center 内部 `UserLessonSituationRequest` 增加是否查询知识点的参数，默认保持现有页面行为；`StudyDataClientController.userLessonList` 设置不查询；`StudentStudyDataServiceImpl.userLessonList` 据此跳过 `getLessonKnowledgeMap`，保留练习与直播答题取数。外部 Feign 契约无需增加参数。实施后应验证响应字段一致，且该 Feign 链路不再调用两个知识点相关下游接口。
 
 ### 原处置记录与建议
 
-**已处置（2026-12-03 14:53）**：Rule 179 阈值已从 20 调高到 **100**（集群级 QPS，经轻舟流量防护页面编辑，操作人张泽灵），后续该告警应消除。
+**历史处置（2026-12-03 14:53）**：原记录称 Rule 179 从 20 调到 **100**（集群级 QPS，操作人张泽灵）；调高入口不能证明下游限流消除。
 
 如仍有零星触发，再考虑 student-center 侧 `initializeBatchRefresh` 批量 `sendOrderedMessage` 之间加 100ms 间隔打散瞬时 burst。
 
@@ -68,7 +80,19 @@ topic：`ai-renew-refresh_prod`，tag：`refresh_sop_auto`，时间：13:58-14:0
 
 ## 关键证据
 
-以下保留原记录的标识与证据；本次仅规范文档格式，未重新查询线上。
+### 2026-12-10 当前取证
+
+- trace `student-data.168935.17968835766000291`（prod/default，2026-12-10 14:19:36.600–14:20:34.929；`trace_tree slow_or_error_only=false, exclude_mq=false`）→ MQ 自动刷新入口执行 58.3 秒，`doConsume` 无 error；2 次课节请求、4 次报告批量请求、26 次学科映射及 26 次知识点请求，其中知识点 1 次 429。
+- 日志 `jiaoyan-base RecordLog:81`（prod，2026-12-10 14:19:43.178，同 trace）→ `[Sentinel]resource: /label/query-report-knowledge blocked ... FlowException, Rule: 13`，与调用链 FeignException `Blocked by Sentinel (flow limiting)` 一致。全量查同 trace 时须按 `service` 排除天眼告警转述，避免重复计数。
+- 日志 `student-data AiSopAnalysisGenerator:356`（prod，2026-12-10 14:20:34.811，同 trace）→ `SOP分析结果更新并落库成功，分析项目数量: 12`；`FulfillmentSopRecommendCommonService:71` 14:20:34.929 → `updateAutoRefreshSopStatus update_success`。
+- 代码 `student-center origin/master c111fb9b14de6be74b0a8047e7111320f6d67f4e`：`StudentStudyDataServiceImpl.java:321` 无条件 `getLessonKnowledgeMap`；`StudyReportAclServiceImpl.java:188` 按课节分批，源码默认每批 20；`StudyDataClientController.java:121` 的转换和 `UserLessonSituationFeignResponse.java:31` 均无知识点字段。源码默认批大小不等于本次已核实的生产配置。
+- 代码 `study-report origin/master 0615968a88a39d9f342945cabd85d6ebd2c77283`：`ReportFeignServiceImpl.java:982` 按课节提交 `CompletableFuture.supplyAsync`；`KnowledgeAnalysisServiceImpl.java:1104` 调知识点接口；`JiaoyanBaseFacade.java:51/64` 查学科映射。知识点请求内已批量传 labelIdList，放大维度是课节。
+- 代码 `student-data origin/master 391b86e3c`：`LessonStudyClaimer.java:67` 开启 showReport，`:76` 查课节，`:117` 转换不读取知识点。线上日志镜像 `release-370a2351-20261209112020`；相关 Claimer、SOP生成器、DynamicDataParser 文件与 `370a2351` 比较无差异。
+- 推断：双 MD5 的完整 Prompt 与触发 Prompt 分别提取动态数据，可能解释本样本重复课节取数；未逐次关联两个调用来源，不将其当作已确认的唯一原因。
+
+### 2026-12-03 原记录
+
+以下为历史标识，本次未重新核验其当日控制台数据。
 
 | 字段 | 值 |
 |---|---|
@@ -81,4 +105,4 @@ topic：`ai-renew-refresh_prod`，tag：`refresh_sop_auto`，时间：13:58-14:0
 
 ## 涉及系统
 
-- student-data、student-center、Sentinel、阿里云 ONS
+- student-data、student-center、study-report、jiaoyan-base、Sentinel、阿里云 ONS
