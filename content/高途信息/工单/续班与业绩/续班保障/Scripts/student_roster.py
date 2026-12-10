@@ -3,7 +3,9 @@
 --collect 从已授权 DMS MySQL 重新取学籍。常规重跑用 --snapshot-dir 复用快照。
 缺省通过青舟 get_log_v2 拉取当天的正式 cart 接口响应，--cart-since/--cart-until 可指定北京时间。
 --response-export 可直接读取已授权的 PROD SLS get_log_v2 行（JSON 数组或 JSONL），
-解析 cart 对 /test/renewal/debugInfo 的原始请求和成功回包。--samples 接受已归档的实测结果。
+解析 cart 的调试、C 端 Feign 及预热对比回包。--samples 接受已归档的实测结果。
+--compare-export 读取 cart 服务端导出的生产对比回执 JSONL，每行包含 env、plan、user、
+observed_at、trace_id、request 和 response。request 与 response 保留原字段；不含认证凭据。
 --fill-cart-gaps 仅按计划与学员键补 H、I、J 三列缺失值。--apply 写既有表并回读，--verify 只核对现有表。默认只生成和核对本地数据。
 全量核对使用 --fill-cart-gaps --require-complete。按两个计划的学籍快照核对分母，任何一行缺少 H、I 或 J 的实测结论均以退出码 2 报告。
 """
@@ -179,16 +181,28 @@ def sku_count(sample, key):
 
 PREHEAT_EMPTY = '预热纯续为空，实时总数未采集'
 REALTIME_EMPTY = '实时纯续为空，扩科未采集'
+WITHDRAWN_EMPTY = '无推荐（本计划前置班均已退班）'
 RESULT_NOTE = (
     '实时购物车的纯续与扩科都已采集时，合计大于 0 记有推荐，等于 0 记无推荐；'
-    '纯续为 0 时同时注明扩科数量。仅确认实时纯续为 0 时记“实时纯续为空，扩科未采集”。'
+    '纯续为 0 时同时注明扩科数量。本计划所有前置班均已退班且实测为 0 时记正常无推荐，跳过无推荐提醒。'
+    '仅确认实时纯续为 0 时记“实时纯续为空，扩科未采集”。'
     '仅有预热日志证据时记“预热纯续为空，实时总数未采集”。后续取得完整实时结果时更新结论，保留历史证据备注。'
 )
 
 
-def cart_result(pure, expand):
+def withdrawn_plan_users(courses, roster):
+    """A learner can be withdrawn from one plan and still active in another."""
+    states = defaultdict(set)
+    for course, _, _, user, state in roster:
+        states[courses[course][0], user].add(str(state))
+    return {key for key, values in states.items() if values == {'2'}}
+
+
+def cart_result(pure, expand, withdrawn=False):
     if pure is None or expand is None:
         return REALTIME_EMPTY if pure == 0 else None
+    if withdrawn and pure == 0 and expand == 0:
+        return WITHDRAWN_EMPTY
     label = '有推荐' if pure + expand else '无推荐'
     return label + f'（纯续为空，扩科 {expand}）' if pure == 0 else label
 
@@ -272,30 +286,91 @@ def parse_preheat_compare(row):
         if not sep or name in fields:
             return None
         fields[name] = value.strip()
-    if fields.get('includeBCart', 'false').lower() != 'false' or fields.get('sellerId'):
-        return None
     try:
         reply = json.JSONDecoder().raw_decode(message.split('return[',1)[1])[0]
     except (IndexError,ValueError):
         return None
-    if not isinstance(reply, dict) or reply.get('status') != 0 or reply.get('code') != 0:
+    return compare_observation(fields, reply, row.get('timestamp'), row.get('trace_id'), 'PROD SLS')
+
+
+def pre_course_empty_log(stamp, trace, uid):
+    """Verify the early return via the authenticated production cart application log."""
+    if not isinstance(trace, str) or not re.fullmatch(r'[A-Za-z0-9_.-]+', trace):
+        return None
+    try:
+        at = datetime.fromisoformat(str(stamp))
+        if not at.tzinfo:
+            at = at.replace(tzinfo=ZoneInfo('Asia/Shanghai'))
+    except ValueError:
+        return None
+    # LogCommonFilter records the response after the business method returns.
+    end = int(at.timestamp()) + 1
+    query = (f'__tag__:app: "cart-gaotu100-com" AND "{trace}" '
+             'AND messages: "preCourseOrderInfoDTOS-is-empty"')
+    params = {'env':'prod','backend':'sls','logType':'app','queryStr':query,
+              'fromTimestampInSeconds':end-121,'toTimestampInSeconds':end,'limit':100}
+    command = [str(Path.home()/'.local/mcp-servers/mcpcli.py'), 'qingzhou_observe', 'get_log_v2']
+    for name, value in params.items():
+        command.extend(['-k', f'{name}={value}'])
+    result = subprocess.run(command, capture_output=True, text=True, timeout=120,
+                            env={**os.environ,'MCPCLI_MAX_BYTES':'2000000'})
+    header, _, body = result.stdout.partition('\n')
+    if result.returncode or not header.startswith('[窗口'):
+        raise RuntimeError('可续前置订单为空的生产 SLS 佐证读取失败')
+    if body.startswith('命中 0 条'):
+        return None
+    pattern = re.compile(r'preCourseOrderInfoDTOS-is-empty\s*,\s*userId is (\d+),\s*preCourseNumberSet is \[([0-9, ]+)\]')
+    for item in json.loads(body):
+        if (item.get('trace_id') != trace or item.get('service') != 'cart-gaotu100-com'
+                or not re.fullmatch(r'RenewalSinglePlanDetailService:\d+', item.get('class',''))):
+            continue
+        match = pattern.search(item.get('message',''))
+        if not match or match[1] != uid:
+            continue
+        seen = datetime.fromisoformat(item['timestamp'])
+        if not seen.tzinfo:
+            seen = seen.replace(tzinfo=ZoneInfo('Asia/Shanghai'))
+        if 0 <= (at - seen).total_seconds() <= 120:
+            return {'trace_id':trace, 'observed_at':item['timestamp'], 'class':item['class'],
+                    'marker':'preCourseOrderInfoDTOS-is-empty'}
+    return None
+
+
+def compare_observation(fields, reply, stamp, trace, source):
+    if str(fields.get('includeBCart', False)).lower() != 'false' or fields.get('sellerId'):
+        return None
+    if not isinstance(reply, dict) or reply.get('status', 0) != 0 or reply.get('code') != 0:
         return None
     data = reply.get('data')
     if not isinstance(data, dict) or data.get('realtimePath') != 'C 端同结构（强制跳过预热缓存，现网口径）':
         return None
     plan = str(data.get('renewalNumber', ''))
     uid = str(data.get('userId', ''))
-    if not uid.isdigit() or not plan.isdigit() or fields.get('renewalNumber') != plan:
+    if not uid.isdigit() or not plan.isdigit() or str(fields.get('renewalNumber')) != plan:
         return None
-    if fields.get('appointUserId',uid) != uid:
+    if str(fields.get('appointUserId',uid)) != uid:
         return None
     cart = data.get('realtimeResult')
-    if (not isinstance(cart, dict) or cart.get('status') != 0 or str(cart.get('renewalNumber')) != plan
-            or not isinstance(cart.get('gradeClazzList'), list)):
+    if (not stamp or not trace or not isinstance(cart, dict) or type(cart.get('status')) is not int
+            or cart['status'] != 0 or str(cart.get('renewalNumber')) != plan):
         return None
+    empty_log = None
+    if 'gradeClazzList' in cart:
+        grades = cart['gradeClazzList']
+        if not isinstance(grades, list):
+            return None
+    else:
+        # A success status by itself cannot explain a missing list. Only the known
+        # basic DTO and an independently observed matching early return count as zero.
+        if set(cart) - {'renewalNumber','renewalStartTime','renewalEndTime','imageUrl','status'}:
+            return None
+        empty_log = pre_course_empty_log(stamp, trace, uid)
+        if not empty_log:
+            return None
+        grades = []
     pure = []
     counts = Counter()
-    for grade in cart['gradeClazzList']:
+    for grade in grades:
         if not isinstance(grade, dict) or not isinstance(grade.get('clazzDetailDTOList'), list):
             return None
         for item in grade['clazzDetailDTOList']:
@@ -310,12 +385,21 @@ def parse_preheat_compare(row):
                 if not sku.isdigit():
                     return None
                 pure.append(sku)
-    if not row.get('timestamp') or not row.get('trace_id'):
+    if not stamp or not trace:
         return None
-    return {'plan':plan,'user':uid,'code':0,'v2_pure':pure,'v2_expand_count':counts[2],
+    obs = {'plan':plan,'user':uid,'code':0,'v2_pure':pure,'v2_expand_count':counts[2],
             'v2_purchase_count':counts[3],'v2_total_count':sum(counts.values()),
-            'observed_at':row['timestamp'],'trace_id':row['trace_id'],
-            'source':'PROD SLS /web/renewal/preheatCompare 强制跳过缓存的 realtimeResult'}
+            'observed_at':stamp,'trace_id':trace,
+            'source':source+' /web/renewal/preheatCompare 强制跳过缓存的 realtimeResult'}
+    if empty_log:
+        obs['empty_realtime_evidence'] = empty_log
+    if type(data.get('preheatTriggered')) is bool:
+        obs['refresh_comparison'] = {'triggered':data['preheatTriggered'], 'observed_at':stamp,
+                                     'trace_id':trace, 'consistent':None}
+        matched, diffs = data.get('consistent'), data.get('diffs')
+        if type(matched) is bool and isinstance(diffs, list) and matched == (len(diffs) == 0):
+            obs['refresh_comparison']['consistent'] = matched
+    return obs
 
 
 def parse_sls_observation(row):
@@ -369,20 +453,29 @@ def parse_sls_observation(row):
     return obs
 
 
-def read_cart_logs(plans, since, until, workers=10):
+def read_cart_logs(plans, since, until, workers=10, sample_keys=None):
     """Query adjacent time windows concurrently; each worker reads its pages in order."""
     if workers < 1 or until <= since:
         raise ValueError('时间窗口或读取线程数无效')
     # Each window is at most an hour; shorter ranges still use the requested parallelism.
     seconds = until - since
     width = min(3600, (seconds + workers - 1) // workers)
-    windows = [(start, min(until, start+width)) for start in range(since, until, width)]
+    if sample_keys is None:
+        windows = [(plans, start, min(until,start+width), ()) for start in range(since, until, width)]
+    else:
+        windows = []
+        for plan in plans:
+            users = sorted({uid for plan_id,uid in sample_keys if plan_id == plan})
+            for i in range(0,len(users),10):
+                windows.append(([plan], since, until, users[i:i+10]))
+        if not windows:
+            return
     def read_window(bounds):
         # Retrying a whole failed window is safe: its partial result was not published.
-        start, end = bounds
+        selected_plans, start, end, users = bounds
         for attempt in range(3):
             try:
-                return list(read_sls_window(plans, start, end))
+                return list(read_sls_window(selected_plans, start, end, users))
             except (OSError, subprocess.SubprocessError, RuntimeError, ValueError) as exc:
                 if attempt == 2:
                     raise RuntimeError(f'SLS 窗口 {start}–{end} 连续 3 次未完整读取') from exc
@@ -401,13 +494,17 @@ def read_cart_logs(plans, since, until, workers=10):
                     yield record
 
 
-def read_sls_window(plans, since, until):
+def read_sls_window(plans, since, until, users=()):
     cli = Path.home() / '.local/mcp-servers/mcpcli.py'
     # The response event contains both request and reply. Including zero-result
     # replies matters: filtering for a SKU or gradeClazzList would bias coverage.
     plan_filter = ' OR '.join(f'"{plan}"' for plan in plans)
     query = (f'({plan_filter}) AND messages: response AND '
              '(messages: totalCount OR messages: "/feign/renewal/renewalCart" OR messages: "/web/renewal/preheatCompare")')
+    if users:
+        if not all(re.fullmatch(r'[0-9]+', uid) for uid in users):
+            raise ValueError('试跑学员 ID 格式无效')
+        query += ' AND (' + ' OR '.join(f'"{uid}"' for uid in users) + ')'
     page_size = 20
     offset = 0
     previous_page = None
@@ -473,6 +570,10 @@ def load_observations(args, candidates):
         latest, earlier = sorted((previous, record),
                                  key=lambda r: str(r.get('observed_at', '')), reverse=True)
         merged = dict(latest)
+        if 'refresh_comparison' in earlier:
+            earlier_compare = earlier['refresh_comparison']
+            if earlier_compare['observed_at'] > merged.get('refresh_comparison', {}).get('observed_at',''):
+                merged['refresh_comparison'] = earlier_compare
         # The newest count response and newest independently computed SKU snapshot can differ.
         independent = []
         for item in (latest, earlier):
@@ -491,9 +592,25 @@ def load_observations(args, candidates):
             rows = json.load(file) if first.startswith('[') else (json.loads(row) for row in file if row.strip())
             for row in rows:
                 merge(parse_sls_observation(row))
-    if args.cart_since or args.cart_until or not (args.samples or args.response_export):
+    exports = getattr(args, 'compare_export', None) or []
+    for path in exports:
+        with path.open(encoding='utf-8') as receipts:
+            for number, line in enumerate(receipts, 1):
+                if not line.strip():
+                    continue
+                entry = json.loads(line)
+                key = str(entry['plan']), str(entry['user'])
+                if entry['env'] != 'prod' or key not in candidates or not isinstance(entry['request'], dict):
+                    raise ValueError(f'{path.name} 第 {number} 行不属于本次生产名单')
+                record = compare_observation(entry['request'], entry['response'], entry['observed_at'],
+                                             entry['trace_id'], 'PROD 服务端导出')
+                if not record or (record['plan'],record['user']) != key:
+                    raise ValueError(f'{path.name} 第 {number} 行缺少与请求匹配的成功实时回包')
+                merge(record)
+    if args.cart_since or args.cart_until or not (args.samples or args.response_export or exports):
         since, until = cart_window(args.cart_since, args.cart_until)
-        for record in read_cart_logs(args.plan, since, until, args.workers):
+        selected = candidates if getattr(args, 'pilot_manifest', None) else None
+        for record in read_cart_logs(args.plan, since, until, args.workers, selected):
             merge(record)
     if not samples and not getattr(args, 'fill_cart_gaps', False):
         raise ValueError('指定来源或时间窗口中没有与名单匹配的成功购物车响应，请核对窗口或传入正式响应导出')
@@ -523,6 +640,7 @@ def prepare(args):
     samples = load_observations(args, groups.keys())
     cache, summary = load_cache(args.redis_dir, candidates, samples)
     empty_events = independent_empty_evidence(args)
+    withdrawn = withdrawn_plan_users(courses, sources['roster'])
     result = []
     for key, classes in groups.items():
         plan, uid = key
@@ -542,7 +660,7 @@ def prepare(args):
         if sample.get('code') == 0:
             pure = sku_count(sample, 'v2_pure')
             expand = sku_count(sample, 'v2_expand')
-            observation = cart_result(pure, expand) or observation
+            observation = cart_result(pure, expand, key in withdrawn) or observation
             if pure is not None and expand is not None:
                 count = str(pure + expand)
                 summary['verified_cart_counts'] += 1
@@ -684,6 +802,68 @@ def check_sheet(args, wanted):
             raise ValueError(f'{area} 口径备注不符')
 
 
+def write_cache_notes(args, actual):
+    """Attach the timestamped DMS lookup to each pending comparison, preserving existing evidence."""
+    evidence = {}
+    for directory in (args.redis_dir, args.redis_supplement):
+        for path in sorted(directory.glob('*.jsonl')):
+            for line in path.read_text(encoding='utf-8').splitlines():
+                item = json.loads(line)
+                match = re.fullmatch(r'renewal:preheat:(\d+):(\d+)', item['key'])
+                if not match or match.groups() not in actual or match.groups() in evidence:
+                    raise ValueError(f'{path.name} 的缓存键与学员表不符或重复')
+                key = match.groups()
+                timestamp = datetime.fromisoformat(item['read_at'])
+                raw = item['value']
+                if raw is None:
+                    if directory == args.redis_supplement and item.get('ttl') != -2:
+                        raise ValueError(f'{path.name} 缺键证据不完整')
+                    status = 'GET 无数据，TTL=-2' if item.get('ttl') == -2 else 'GET 无数据'
+                else:
+                    status = 'GET 已取得缓存原值'
+                evidence[key] = f'DMS Redis DB0 {timestamp.isoformat()}：{status}。'
+    if evidence.keys() != actual.keys():
+        raise ValueError('逐键缓存证据尚未覆盖本次学员清单')
+    changed = 0
+    pending_count = 0
+    last = max(actual.values())
+    for start in range(2, last + 1, 150):
+        end = min(start+149, last)
+        area = f'A{start}:J{end}'
+
+        def fetch():
+            data = sheet_call(args, '+cells-get', '--range', area, '--include', 'value,comment,formula',
+                              '--max-chars', '2000000')
+            part = data['ranges'][0]
+            if (data['has_more'] or part.get('truncated') or part['row_indices'] != list(range(start,end+1))
+                    or part['col_indices'] != list('ABCDEFGHIJ')):
+                raise ValueError(f'{area} 数据不完整')
+            return part['cells']
+
+        before = fetch()
+        patches = []
+        for number, row in enumerate(before, start):
+            cell = row[9]
+            key = tuple(str(c.get('value','')) for c in row[:2])
+            patch = {}
+            if any(key) and actual.get(key) != number:
+                raise ValueError(f'第 {number} 行的计划学员键发生了变化')
+            if key in evidence and cell.get('value') == '未比对':
+                pending_count += 1
+                old = cell.get('note', '')
+                if evidence[key] not in old.splitlines():
+                    patch['note'] = '\n'.join(filter(None,(old,evidence[key])))
+            patches.append([patch])
+        edits = sum(bool(patch[0]) for patch in patches)
+        if edits:
+            sheet_call(args, '+cells-set', '--range', f'J{start}:J{end}', cells=patches)
+            for previous, current, patch in zip(before, fetch(), patches):
+                if current[:2] != previous[:2] or current[9] != {**previous[9], **patch[0]}:
+                    raise ValueError(f'{area} 备注写入后回读不符，须重新核对')
+            changed += edits
+    return {'pending_with_dms_evidence':pending_count,'new_cache_notes':changed}
+
+
 def fill_cart_gaps(args):
     """Fill only unsupported H/I/J cells with matching evidence; preserve any existing judgment or count."""
     if sheet_rows(args, 'A1:J1') != [HEADER]:
@@ -700,19 +880,41 @@ def fill_cart_gaps(args):
             raise ValueError(f'第 {rowno} 行的计划学员键不正确')
         actual[key] = rowno
     require_complete = getattr(args, 'require_complete', False)
-    if args.redis_dir or require_complete:
-        bundle = args.snapshot_dir/'student_roster_snapshot.json'
-        sources = ('courses', 'orders', 'roster') if require_complete else ('courses', 'orders')
+    withdrawn = set()
+    bundle = args.snapshot_dir/'student_roster_snapshot.json'
+    has_roster = bundle.is_file() or all((args.snapshot_dir/(name+'.json')).is_file() for name in ('courses','roster'))
+    if args.redis_dir or require_complete or has_roster:
+        sources = ['courses']
+        if args.redis_dir:
+            sources.append('orders')
+        if require_complete or has_roster:
+            sources.append('roster')
         snapshot = read_json(bundle) if bundle.is_file() else {
             key: read_json(args.snapshot_dir/(key+'.json')) for key in sources
         }
-        courses, orders = snapshot['courses'], snapshot['orders']
+        courses, orders = snapshot['courses'], snapshot.get('orders', [])
+        roster = snapshot.get('roster')
+        if roster is None and (args.snapshot_dir/'roster.json').exists():
+            roster = read_json(args.snapshot_dir/'roster.json')
+        if roster is not None:
+            withdrawn = withdrawn_plan_users(courses, roster)
         if require_complete:
             roster_keys = {(courses[course][0], uid) for course, _, _, uid, _ in snapshot['roster']
                            if courses[course][0] in args.plan}
             if not roster_keys or set(actual) != roster_keys:
                 raise ValueError(f'计划学员名单范围不符：表内缺 {len(roster_keys - actual.keys())} 行，'
                                  f'表内多 {len(actual.keys() - roster_keys)} 行')
+    pilot_file = getattr(args, 'pilot_manifest', None)
+    if pilot_file:
+        selected = {}
+        for item in read_json(pilot_file):
+            key = str(item['plan']), str(item['user'])
+            if key in selected or actual.get(key) != item['sheet_row'] or key not in actual:
+                raise ValueError('试跑名单含重复键，或与在线计划、学员及行号不符')
+            selected[key] = actual[key]
+        if not selected:
+            raise ValueError('试跑名单为空')
+        actual = selected
     samples = load_observations(args, actual.keys())
     compare = {}
     if args.redis_dir:
@@ -730,7 +932,10 @@ def fill_cart_gaps(args):
         if complete and old[7] in ('', '未采集'):
             pending['H'][rowno] = (pure+expand, '')
         replaceable = ('','未采集',PREHEAT_EMPTY,REALTIME_EMPTY) if complete else ('','未采集',PREHEAT_EMPTY)
-        label = cart_result(pure, expand)
+        fully_withdrawn = key in withdrawn and set(old[6].splitlines()) == {'退班'}
+        label = cart_result(pure, expand, fully_withdrawn)
+        if label == WITHDRAWN_EMPTY and old[7] == '0':
+            replaceable += ('无推荐', cart_result(0, 0))
         if label is not None and old[8] in replaceable:
             note = ''
             if pure == 0 or old[8] in (PREHEAT_EMPTY, REALTIME_EMPTY):
@@ -743,6 +948,8 @@ def fill_cart_gaps(args):
             pending['J'][rowno] = (result, '')
     for key, evidence in independent_empty_evidence(args).items():
         if key not in actual:
+            if pilot_file:
+                continue
             raise ValueError('空推荐证据指向清单外的计划或学员')
         rowno = actual[key]
         if grid[rowno-2][8] in ('','未采集') and rowno not in pending['I']:
@@ -774,6 +981,15 @@ def fill_cart_gaps(args):
             row_before[idx] = str(value)
             updates[col] += 1
     rows = [grid[pos-2] for pos in actual.values()]
+    zero_review_rows = []
+    expected_zero_rows = 0
+    for key, rowno in actual.items():
+        row = grid[rowno-2]
+        if row[7] == '0' and row[8].startswith('无推荐'):
+            if key in withdrawn and set(row[6].splitlines()) == {'退班'}:
+                expected_zero_rows += 1
+            else:
+                zero_review_rows.append(rowno)
     by_plan = {plan:{'expected':0, 'complete':0, 'remaining':0} for plan in args.plan}
     for row in rows:
         stats = by_plan[row[0]]
@@ -781,11 +997,20 @@ def fill_cart_gaps(args):
         if row[7].isdigit() and row[9] in ('一致','不一致'):
             total = int(row[7])
             label = '有推荐' if total else '无推荐'
-            if row[8] in (label, cart_result(0, total)):
+            completed_labels = (label, cart_result(0, total))
+            if total == 0 and tuple(row[:2]) in withdrawn and set(row[6].splitlines()) == {'退班'}:
+                completed_labels += (WITHDRAWN_EMPTY,)
+            if row[8] in completed_labels:
                 stats['complete'] += 1
                 continue
         stats['remaining'] += 1
-    return {'rows':len(rows), 'evidence_pairs':len(samples), 'updated_H':updates['H'],
+    cache_notes = write_cache_notes(args, actual) if getattr(args, 'redis_supplement', None) else {}
+    receipts = [s['refresh_comparison'] for s in samples.values() if 'refresh_comparison' in s]
+    refresh_counts = Counter(str(r['consistent']) for r in receipts if r['triggered'])
+    return {**cache_notes, 'rows':len(rows), 'evidence_pairs':len(samples),
+            'all_withdrawn_no_recommendation':expected_zero_rows, 'no_recommendation_review_rows':zero_review_rows,
+            'plans_users_with_compare_receipt':len(receipts), 'after_refresh_comparisons':dict(refresh_counts),
+            'updated_H':updates['H'],
             'updated_I':updates['I'], 'updated_J':updates['J'], 'I':dict(Counter(r[8] for r in rows)), 'numeric_H':sum(r[7].isdigit() for r in rows),
             'remaining_H':sum(r[7] in ('', '未采集') for r in rows),
             'J':dict(Counter(r[9] for r in rows)), 'by_plan':by_plan}
@@ -800,10 +1025,15 @@ def main():
     parser.add_argument('--cart-since', help='采集起始时间，ISO 时间，无偏移时按北京时间')
     parser.add_argument('--cart-until', help='采集截止时间，缺省为当前时间')
     parser.add_argument('--response-export', type=Path, action='append', help='已授权的 PROD SLS 原始日志 JSON 数组或 JSONL，可重复')
+    parser.add_argument('--compare-export', type=Path, action='append', help='cart 服务端生产对比回执 JSONL，格式见脚本说明，可重复')
     parser.add_argument('--observations-out', type=Path, help='保存通过核验的时间、TID、SKU 和数量到本地 JSON')
     parser.add_argument('--samples', type=Path, help='受控巡检样本 JSON 数组，含 plan、user、v1_pure、v2_pure、code、same')
     parser.add_argument('--sample-label', help=argparse.SUPPRESS)  # Accept existing invocation syntax.
     parser.add_argument('--redis-dir', type=Path, help='已授权的 DMS key/value/read_at 分批 JSONL 目录')
+    parser.add_argument('--redis-supplement', type=Path,
+                        help='候选以外的逐键 GET/TTL 归档，与 --redis-dir 配合为 J 列补充逐人读取证据')
+    parser.add_argument('--pilot-manifest', type=Path,
+                        help='只回填试跑名单，JSON 数组每项为 plan、user、sheet_row')
     parser.add_argument('--workers', type=int, default=10, help='生产 SLS 只读窗口最大并发数（默认 10）')
     parser.add_argument('--plan', action='append', help='renewal_number，可重复')
     parser.add_argument('--flag-enum', type=Path, default=FLAG_ENUM, help='CanRenewalStatusEnum.java')
@@ -825,6 +1055,10 @@ def main():
     os.umask(0o077)
     if args.require_complete and not args.fill_cart_gaps:
         parser.error('--require-complete 与 --fill-cart-gaps 一起使用')
+    if args.redis_supplement and not (args.fill_cart_gaps and args.redis_dir):
+        parser.error('--redis-supplement 需与 --fill-cart-gaps、--redis-dir 同时使用')
+    if args.pilot_manifest and (not args.fill_cart_gaps or args.redis_supplement):
+        parser.error('--pilot-manifest 用于 --fill-cart-gaps 的定向回包回填，与全量缓存备注选项互斥')
     if args.fill_cart_gaps:
         if args.collect:
             parser.error('--fill-cart-gaps 仅使用已授权证据及既有表行，不需要 --collect')

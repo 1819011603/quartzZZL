@@ -81,17 +81,23 @@ def collect_roster():
         if plan not in PLANS or not user.isdigit() or key in records:
             raise ValueError("学员清单的计划与学员组合无效或重复")
         records.add(key)
-        if "在班" in values[6].splitlines():
-            active.add(key)
-        elif set(values[6].splitlines()) != {"退班"}:
+        statuses = set(values[6].splitlines())
+        if not statuses or not statuses <= {"在班", "退班"}:
             raise ValueError("本轮学员清单包含未核实的在班状态")
+        if "在班" in statuses:
+            active.add(key)
         if values[7].isdigit():
             total = int(values[7])
             expected = "有推荐" if total else "无推荐"
-            if values[8] != expected:
-                if values[8] != f"{expected}（纯续为空，扩科 {total}）":
-                    raise ValueError("I 列购物车结果与 H 列实测数不一致")
+            if values[8] == "无推荐（本计划前置班均已退班）":
+                if total != 0 or statuses != {"退班"}:
+                    raise ValueError("退班无推荐要求本计划前置班均已退班，且 H 列为 0")
+            elif values[8] == f"{expected}（纯续为空，扩科 {total}）":
                 cart_results["实时纯续为空"] += 1
+            elif values[8] != expected:
+                raise ValueError("I 列购物车结果与 H 列实测数不一致")
+            if total == 0 and statuses == {"退班"}:
+                cart_results["全部退班正常无推荐"] += 1
             cart_results[expected] += 1
         elif values[7] != "未采集":
             raise ValueError("H 列应为实测总数或未采集")
@@ -124,6 +130,7 @@ def render():
     both_people = len({user for _, user in states})
     people = {user for _, user in records}
     measured = cart_results["有推荐"] + cart_results["无推荐"]
+    withdrawn_empty = cart_results["全部退班正常无推荐"]
     compared = comparisons["一致"] + comparisons["不一致"]
     plan_text = []
     for plan, rows in per_plan.items():
@@ -137,8 +144,10 @@ def render():
                       + "。".join(plan_text) + "。C 列保留 DMS 返回的完整字符串。明确缺键的单元格以备注标记。"),
         "学员清单覆盖": (f"【已验证】学员清单共 {len(records):,} 个计划与学员组合，跨计划去重 {len(people):,} 人，"
                           f"其中在班 {both_people:,} 人。每行一个计划和一个学员。在班状态按关联显示在班或退班。"
-                          f"H 列按纯续加扩科计算，已取得 {measured:,} 行实际总数。I 列有推荐 {cart_results['有推荐']:,} 行，"
-                          f"无推荐 {cart_results['无推荐']:,} 行。另有 {cart_results['未采集']:,} 行缺实时总数，"
+                          f"H 列已取得 {measured:,} 行购物车回包的纯续加扩科实测总数。"
+                          f"I 列有推荐 {cart_results['有推荐']:,} 行，无推荐 {cart_results['无推荐']:,} 行。"
+                          f"无推荐中，本计划前置班均已退班的 {withdrawn_empty:,} 行属正常，其余 {cart_results['无推荐'] - withdrawn_empty:,} 行待核。"
+                          f"另有 {cart_results['未采集']:,} 行缺实时总数，"
                           f"其中 {cart_results['仅确认预热纯续为空']:,} 行在 I 列标记“预热纯续为空，实时总数未采集”，"
                           f"{cart_results['仅确认实时纯续为空']:,} 行确认实时纯续为空但缺扩科数，"
                           f"{cart_results['未采集']-cart_results['仅确认预热纯续为空']-cart_results['仅确认实时纯续为空']:,} 行标记“未采集”。"
