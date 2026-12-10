@@ -2,7 +2,7 @@
 
 ## 检索信息
 
-- 状态：待处理
+- 状态：待验证
 - 关键词：SOP自动刷新,Sentinel,流控,批量MQ,续班AI,query-report-knowledge,select-by-list-mapping-bycache,知识点,线程池
 - 关键 ID：Rule 179；Rule 13；ai-renew-refresh_prod；refresh_sop_auto；student-data.168935.17968835766000291
 - 记录日期：2026-12-03；最近核验：2026-12-10
@@ -63,9 +63,11 @@ topic：`ai-renew-refresh_prod`，tag：`refresh_sop_auto`，时间：13:58-14:0
 
 ## 当前状态与处置
 
-2026-12-10：已定位下游限流和无用查询；业务代码、生产配置均未修改，优化待实施和验证。
+2026-12-10：已定位下游限流和无用查询；student-center 优化已提交 [MR !1580](https://git.baijia.com/gaotu/yunying_workbench/student-center/-/merge_requests/1580)，目标 `release`，尚未合并或发布。生产配置未修改，线上效果待发布后验证。
 
-建议最小修改范围：student-center 内部 `UserLessonSituationRequest` 增加是否查询知识点的参数，默认保持现有页面行为；`StudyDataClientController.userLessonList` 设置不查询；`StudentStudyDataServiceImpl.userLessonList` 据此跳过 `getLessonKnowledgeMap`，保留练习与直播答题取数。外部 Feign 契约无需增加参数。实施后应验证响应字段一致，且该 Feign 链路不再调用两个知识点相关下游接口。
+实际修改范围：student-center 内部 `UserLessonSituationRequest` 增加 `needKnowledge`（默认 `true`，`null` 仍查询）；`StudyDataClientController.userLessonList` 设置为 `false`；`StudentStudyDataServiceImpl.userLessonList` 仅显式 `false` 时跳过 `getLessonKnowledgeMap`，保留练习与直播答题取数。外部 Feign 契约不变。
+
+分支 `feature-renewal-ai-skip-lesson-knowledge`，提交 `161a54eba1b5e0ec9769077894fbb91ea4fa708c`，基于 `origin/release 7003ec0218f0a7cc4bb17defabc205a61ae2a790`。JDK 1.8.0_202 下干净编译 9 个关联模块并运行 `StudyDataClientControllerTest`，7 个测试通过（0 失败/错误/跳过）：真实 Controller、领域服务、MapStruct 验证 Feign 跳过知识点、默认/true/null 继续查询、报告分页与其他字段保留及异常行为。仅替代外部 ACL 和 Redis；尚未验证发布后的实际下游请求量。
 
 ### 原处置记录与建议
 

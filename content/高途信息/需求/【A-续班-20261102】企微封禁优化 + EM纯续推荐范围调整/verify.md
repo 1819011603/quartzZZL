@@ -8,6 +8,50 @@
 - **未做/受限**：`renewal.preheat.compare.enabled` 在 PROD 仅成功暂存草稿 `true`，`apollo_release` 被 403 拒绝（账号 zhangzeling 对 cart/PROD 无发布权限，负责人 lijianxiang），故内置 `checkConsistency` 未启用，改用 v1/v2 双路径对比；线上读路径开关全程未动。
 - **待确认**：①预热覆盖 11885 与业务口径 1.8w 的口径差异（预热=前置课已付用户，非报名人次）；②业务窗口 12/11 10:00–12/20 24:00 与库内 type=3 报名节点 11-24 14:01→12-21 23:59 不一致；③TTL 26h，窗口跨 10 天需每日重刷或恢复 job 13509 调度。
 
+### 12/10 收尾复核（北京时间）
+
+- **已验证 · 人数**　14:43，PROD 71 用两个计划号筛选 `gaotu.renew_master_course_relation.renew_master_number` 和 `isdel=0`，得到 11+10 门前置课。PROD 298 的 SQL 结果为 **8,729、3,159、11,869、15,700**。计划内人数之和 11,888，跨计划重叠 19 人。按运行版本大班默认订单状态 2、7 复算为 8,731、3,159，其中仅状态 7 为 2、0 人。
+- **已验证 · 任务**　执行记录 [5453526221](https://xjob-admin.baijia.com/joblog/logDetailPage?id=5453526221) 的 `handleCode=200`。SLS TID `cart_gaotu100_com.41190.17968830757430001`，`renewal-v2 preheat plan users` 分别记 `userCount=8726`（14:12:55.938）和 `userCount=3159`（14:14:09.085），至各自 done 的耗时为 54.664 和 21.774 秒。userCount 在逐人写入前计数。按计划号与 failed 检索 14:11:00–14:15:10 的 app/error 日志均为 0 条。历史样本 16/16 纯续 SKU 多重集一致，16/16 缓存命中。
+- **推断未验证 · 暑整秋差额**　按已付口径比日志多 3 人，按默认状态 2、7 多 5 人。当前已付学员首次付款最晚在 11/26。订单计页限定状态 2、6、7、9，cart 翻页请求仅传课程和分页。暑整秋对应四状态 19,856 行，全状态 24,833 行；整秋寒均为 4,394 行。暂缺当次订单状态快照及分页记录，差额原因和涉及学员尚未验证。请 cart 与订单负责人核实。
+- **已验证 · 窗口**　彭小梦 12/10 11:56 的[业务群公告](https://applink.feishu.cn/client/chat/open?openChatId=oc_ae63cc305fca9895bea9484efeb133d5&position=495)指定 12/11 10:00 至 12/20 24:00，仅写“总量级 1.8w”。两计划的流程 type=2 挂节点 type=3（11/24 14:01 至 12/21 23:59），流程 type=3 挂节点 type=4、5（11/24 14:01 至 12/12 23:59）。按公告安排值守，由业务确认分母及去重规则，产品确认对客入口和是否延长值守。
+- **已验证 · 调试接口耗时**　12/10 14:16:00–14:19:59，PROD SLS nginx 按域名、debugInfo 路径、POST 聚合 35 次，HTTP 200 共 35 次。request_time 为 5–899 ms，均值 261.1 ms，近似 P95 为 799 ms。窗口聚合无法映射为表内 16 人的逐人 RT。
+- **已验证 · 调度与草稿**　13509 的 triggerStatus=0，每日 01:30，参数为空。compare 草稿 item 984952 为 true，PROD/default/application 发布端回读 miss，运行版本默认 false。草稿待 lijianxiang 处置。
+- **推断未验证 · 续热时点**　按写入时段和 TTL 26h 估算，未经刷新的首批键约在 12/11 16:13 到期。建议 B，12/11–12/20 由 cart 值守每日 09:00 定向执行两计划并核对 handleCode、两计划 done、样本 TTL。若选择 A，需 owner 先批准恢复全量调度并评估 CPU。
+- **没做 · 开抢观测**　12/11 10:00 的线上指标和新样本待现场记录。查看 [商品 → cart](https://belong.baijia.com/sla?tab=0) 的请求量、错误率、P99 和样本缓存命中。历史预热表 C 列留存 16 行摘要，学员清单已注明在班资格未核验。[本轮主节点](https://gaotuedu.feishu.cn/wiki/RovZwvzlxi1pEhk7ltIcuRQknsV) · [五节巡检结论](https://gaotuedu.feishu.cn/wiki/ZXv0waDybiWIRRkmAEAcYzLfncc)
+
+订单 SQL（PROD 298，gaotu-order-prod）
+
+```sql
+SELECT COUNT(DISTINCT CASE WHEN course_number IN (557881122086834176, 557881123185741824, 557881139459641344, 557882004276897792, 557882005377902592, 559676055078680576, 559676214109822976, 559676330298335232, 559842026238097408, 559844775111450624, 569833032305872896) THEN user_id END) AS summer,
+       COUNT(DISTINCT CASE WHEN course_number IN (587415559316967424, 587415644094380032, 587415701002653696, 587415762679894016, 587415829040117760, 587415937072805888, 587416003365834752, 587416081377835008, 587416162845898752, 587416219364145152) THEN user_id END) AS autumn,
+       COUNT(DISTINCT user_id) AS unique_users, COUNT(*) AS paid_orders
+FROM gaotu.order_info
+WHERE order_status = 2
+  AND course_number IN (557881122086834176, 557881123185741824, 557881139459641344, 557882004276897792, 557882005377902592, 559676055078680576, 559676214109822976, 559676330298335232, 559842026238097408, 559844775111450624, 569833032305872896, 587415559316967424, 587415644094380032, 587415701002653696, 587415762679894016, 587415829040117760, 587415937072805888, 587416003365834752, 587416081377835008, 587416162845898752, 587416219364145152);
+```
+
+节点 SQL（PROD 71，返回 6 行）
+
+```sql
+SELECT p.renewal_number, p.number AS process_number, p.type AS process_type,
+       n.type AS node_type, n.begin_time, n.end_time
+FROM gaotu.process_config p
+JOIN gaotu.node_config n ON n.process_number = p.number
+WHERE p.renewal_number IN (18504616568160704, 18503794180227520)
+  AND p.is_del = 0 AND n.is_del = 0 AND n.type IN (3, 4, 5)
+ORDER BY p.renewal_number, p.type, n.type;
+```
+
+### 12/10 全量学籍与原始返回数据
+
+- **已验证 · DMS 回读**　12/10 15:12–15:13（北京时间），DMS 的 prod 应用 gaotu-cart 对应实例 gaotu-cart_stock（r-2zee635504fa2f54），页面已选 DB0；Apollo PROD/default 的 redis namespace 已发布 redis.visit.db=0，redis.host 与实例 ID 一致。当前账号张泽灵在 DMS 查询时收到“您暂无权限，是否申请权限？”。本轮取得 Redis 原值 0 条，TTL 未返回，命中数和缺键数均无法统计。两计划 11,890 行仍待原值，既有 16 份 SKU 对比摘要保存在样本单元格备注。 [DMS 查询页](https://sre.baijia.com/dms/redisTools/redisQuery)
+
+- 【已验证】学员清单已按一人一行写入 14,237 行，分 80 批逐格回读 A–J。A–G 涵盖 21 门前置课的学员、课程、班级、辅导班、在班状态与可续标记。查询正式花名册后分别标记有值、无判定记录、花名册无记录。H–J 保留 16 名学员的实测结果，其余显示“未采集”。
+
+- **已验证**　PROD 学籍表按 21 门前置课查得 42,093 条未删除的学籍关系。跨计划去重 14,237 人，在班 11,870 人。暑整秋有学籍 14,218 人、在班 8,731 人，整秋寒有学籍 3,239 人、在班 3,159 人。按计划相加为 17,457 学籍人次，1.8w 是否采用此口径仍待业务确认。逐计划比对，在班集合与当前订单状态 2、7 的学员集合完全一致。
+- **已验证**　现有预热表两子表 A/B 合计 11,890 行已逐键回读，暑整秋 8,731、整秋寒 3,159。两个计划共有 20 名重复学员。11/19 表 C 列按前置课组织，包含活动号、班级号、SKU、选中状态和报名状态。12/10 原采样脚本在客户端提取 SKU 并计算 same，再记录缓存是否存在；16 个摘要已移至各自 C 单元格的备注。
+- **已验证／没做**　cart 的预热缓存探针只执行 hasKey、getExpire。V2 大班写入的 Redis string 含按课的对象和 mergedPure。未取得本轮原始 value，C 列空白保留为待采集。历史表是否来自直接 Redis 导出仍缺源脚本。知识库脚本 `Scripts/preheat_sheet_import.py` 可校验已授权导出的 key/value JSONL，按计划和学员逐批写入、逐格读回，区分未采集、明确缺键与原值，保留大整数原文。
+
 ## 2026-11-14 V2 二轮调整验证（owner 口径：原 key 主+从合并 + renewalRole + 并行化，test-eco-8 @3b49fda6）
 
 - **背景**：owner 纠正设计口径——原 `renewal:preheat:` key 就要记录主+从完整合并信息（v2: 前缀仅测试），47d445da 的拆 key 方案撤回；另要求评估并行化。commit `3b49fda6`：合并值恢复写入原 key（条目 `renewalRole` 1=主/2=从）、resolveRelated 恢复无条件、新线程池 `renewalRelatedPlanExecutor` 并行化 relatedDetails 与 computeMergedPure（顺序保持）。

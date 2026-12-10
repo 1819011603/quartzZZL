@@ -63,7 +63,7 @@
 | 企微侧边栏（AI途途，企微客户端 webview 内嵌，非独立路由） | [登录身份与写跟进链路](企微侧边栏/侧边栏登录身份与写跟进链路.md) | 未核实（壳FE；内容页=cronus StudentProfile） | — |
 
 | `/bigAlarm/appMonitor/alarm` | [青舟应用告警](qingzhou/appMonitor/alarm/_page.md) | qingzhou | 8 个 tab 已查看，查询接口已抓包 |
-| `/bigAlarm/appMonitor/gapm` | [GAPM 实时性能与上下游链路](qingzhou/appMonitor/gapm/_page.md) | qingzhou | 当前可见 11 个 tab 已查看；性能/上下游/trace 已抓包 |
+| `/bigAlarm/appMonitor/gapm` | [GAPM 实时性能与上下游链路](qingzhou/appMonitor/gapm/_page.md) | qingzhou | [按接口查上游调用方/其他使用方](qingzhou/appMonitor/gapm/upLink.md)；性能/上下游/trace 已抓包 |
 
 ## 数据平台（非页面条目）
 

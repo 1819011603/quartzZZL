@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-02",
+  "updated": "2026-12-10",
   "note": "机读索引：页面/tab → 接口。字段 frontPath=前端 request 路径，backendPath=后端 Controller 路径，service=青舟 appId。",
   "repos": {
     "epic": "http://git.baijia.com/gaotu-fe/gaotu-btech-fe/epic",
@@ -5032,7 +5032,7 @@
         },
         {
           "tabKey": "upLink",
-          "name": "链路上游",
+          "name": "链路上游（按接口查询调用方、其他使用方）",
           "file": "qingzhou/appMonitor/gapm/upLink.md",
           "apis": [
             {
@@ -5053,11 +5053,12 @@
             },
             {
               "name": "getCallTraceL1",
+              "trigger": "选被调用服务和环境，按接口url筛选，展开subList查看上游调用方",
               "method": "POST",
               "frontPath": "/qingzhou/gapm/collector/callTrace/getCallTraceL1",
               "backendPath": "/collector/callTrace/getCallTraceL1",
               "service": "待调用链核验",
-              "verification": "Chrome DevTools 实测 HTTP 200"
+              "verification": "2026-12-10 Chrome抓包并经代理独立回读：callType=0，小时timeRange=0/日=1，url筛选，subList按调用方拆分"
             },
             {
               "name": "getCallTraceL3",
