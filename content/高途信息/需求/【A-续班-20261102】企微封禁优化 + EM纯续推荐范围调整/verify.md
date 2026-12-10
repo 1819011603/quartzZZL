@@ -5,7 +5,7 @@
 - **开关（PROD 实读）**：`renewal.preheat.v2.enabled=true`、`renewal.recommend.v2.enabled=true`、`renewal.preheat.v2.prefix.enabled` 未配置（默认 false → 写真实 key `renewal:preheat:{plan}:{user}`）。
 - **执行**：xjob 13509 `RenewalV2JobHandler`（jobGroup 596，此前 triggerStatus=0 已停止、近 7 天无调度），单台 `10.243.12.183:9999`，参数 `["18504616568160704","18503794180227520"]`，`handleCode=200 成功`。日志：暑整秋 `userCount=8726`（14:12:55→14:13:50 done）、整秋寒 `userCount=3159`（14:14:09），合计 11885。
 - **一致性对比**：`POST https://api.gaotu.cn/cart/test/renewal/debugInfo`（调试域名，免登录）`path=both` 一次取 v1（老链路读预热缓存）与 v2（实时现算）。样本按前置课已付订单各取 8 人：纯续 `productSkuNumber` 多重集 **16/16 一致**，预热 key 命中 16/16，TTL≈93300s。脚本已沉淀 `工单/续班与业绩/续班保障/Scripts/preheat_compare.py`，SOP 见 `续班保障/排查/续班购物车预热与一致性对比SOP.md`。
-- **未做/受限**：`renewal.preheat.compare.enabled` 在 PROD 仅成功暂存草稿 `true`，`apollo_release` 被 403 拒绝（账号 zhangzeling 对 cart/PROD 无发布权限，负责人 lijianxiang），故内置 `checkConsistency` 未启用，改用 v1/v2 双路径对比；线上读路径开关全程未动。
+- **已验证·12/10 14 时快照**：`renewal.preheat.compare.enabled` 在 PROD 当时仅成功暂存草稿 `true`，`apollo_release` 被 403 拒绝（账号 zhangzeling 对 cart/PROD 无发布权限，负责人 lijianxiang），故内置 `checkConsistency` 未启用，改用 v1/v2 双路径对比；线上读路径开关全程未动。
 - **待确认**：①预热覆盖 11885 与业务口径 1.8w 的口径差异（预热=前置课已付用户，非报名人次）；②业务窗口 12/11 10:00–12/20 24:00 与库内 type=3 报名节点 11-24 14:01→12-21 23:59 不一致；③TTL 26h，窗口跨 10 天需每日重刷或恢复 job 13509 调度。
 
 ### 12/10 收尾复核（北京时间）
@@ -15,7 +15,7 @@
 - **推断未验证 · 暑整秋差额**　按已付口径比日志多 3 人，按默认状态 2、7 多 5 人。当前已付学员首次付款最晚在 11/26。订单计页限定状态 2、6、7、9，cart 翻页请求仅传课程和分页。暑整秋对应四状态 19,856 行，全状态 24,833 行；整秋寒均为 4,394 行。暂缺当次订单状态快照及分页记录，差额原因和涉及学员尚未验证。请 cart 与订单负责人核实。
 - **已验证 · 窗口**　彭小梦 12/10 11:56 的[业务群公告](https://applink.feishu.cn/client/chat/open?openChatId=oc_ae63cc305fca9895bea9484efeb133d5&position=495)指定 12/11 10:00 至 12/20 24:00，仅写“总量级 1.8w”。两计划的流程 type=2 挂节点 type=3（11/24 14:01 至 12/21 23:59），流程 type=3 挂节点 type=4、5（11/24 14:01 至 12/12 23:59）。按公告安排值守，由业务确认分母及去重规则，产品确认对客入口和是否延长值守。
 - **已验证 · 调试接口耗时**　12/10 14:16:00–14:19:59，PROD SLS nginx 按域名、debugInfo 路径、POST 聚合 35 次，HTTP 200 共 35 次。request_time 为 5–899 ms，均值 261.1 ms，近似 P95 为 799 ms。窗口聚合无法映射为表内 16 人的逐人 RT。
-- **已验证 · 调度与草稿**　13509 的 triggerStatus=0，每日 01:30，参数为空。compare 草稿 item 984952 为 true，PROD/default/application 发布端回读 miss，运行版本默认 false。草稿待 lijianxiang 处置。
+- **已验证 · 调度与草稿**　13509 的 triggerStatus=0，每日 01:30，参数为空。14 时 compare 草稿 item 984952 为 true，PROD/default/application 当时无已发布值。17:11:53 config-server 回读该键为 true，对应发布记录 720603，前版 719303，发布人 tangwen01。
 - **推断未验证 · 续热时点**　按写入时段和 TTL 26h 估算，未经刷新的首批键约在 12/11 16:13 到期。建议 B，12/11–12/20 由 cart 值守每日 09:00 定向执行两计划并核对 handleCode、两计划 done、样本 TTL。若选择 A，需 owner 先批准恢复全量调度并评估 CPU。
 - **没做 · 开抢观测**　12/11 10:00 的线上指标和新样本待现场记录。查看 [商品 → cart](https://belong.baijia.com/sla?tab=0) 的请求量、错误率、P99 和样本缓存命中。历史预热表 C 列留存 16 行摘要，学员清单已注明在班资格未核验。[本轮主节点](https://gaotuedu.feishu.cn/wiki/RovZwvzlxi1pEhk7ltIcuRQknsV) · [五节巡检结论](https://gaotuedu.feishu.cn/wiki/ZXv0waDybiWIRRkmAEAcYzLfncc)
 
@@ -49,12 +49,15 @@ ORDER BY p.renewal_number, p.type, n.type;
 
 ### 12/10 学员清单最终统计口径
 
+- 【已验证】12/10 18:01:32.532，暑整秋计划示例的两条前置辅导班学籍均为退班。同一 TID `798ca0ad-0ec0-437e-87ef-c673c1ad1aed.0.1` 的成功实时回包省略了课程列表，服务日志记录 `preCourseOrderInfoDTOS-is-empty`，确认推荐数为 0。该学员在整秋寒的学籍仍为在班。 属正常无推荐，脚本从提醒清单剔除该行。[暑整秋学员清单第 15,439 行](https://gaotuedu.feishu.cn/wiki/ZER4w6XHxi8okGkbreLcxVFknFe?sheet=a84255&range=G15439:J15439)
+
 - 【已验证·全清单缓存与推荐计数】12/10 17:21:35–17:24:20，DMS 在 PROD DB0 对预热候选以外的 5,567 个计划学员组合逐键执行 GET、TTL。暑整秋 5,487 个、整秋寒 80 个都返回无数据且 TTL=-2。连同 15:35–15:40 核对的 11,890 个候选，当日分时读取覆盖 17,457 个组合，11,884 个有缓存原值，5,573 个在读取时缺键。缺键只能确认当时的缓存状态，推荐总数仍取成功的购物车回包。
-- H 列统计 realtimeResult.gradeClazzList 各年级组中 clazzDetailDTOList 的商品条数。recommendType=1（纯续）和 2（扩科）各计 1 次，类型 3 的加购商品排除；直接按返回条目计数，不额外按 SKU 去重。J 列比较缓存与实时纯续 SKU，重复次数也须相同。
+- H 列写成功实时购物车回包的 `gradeClazzList` 数组长度。一个年级组有多条推荐也只计一组。I 列独立核对各组的纯续和扩科明细，有任一条即为“有推荐”，两类均已确认空才为“无推荐”。J 列比较缓存与独立实时纯续 SKU 的多重集。K、L 分别写同一计划学员实测的 `realtimeCostMs`、`preheatCostMs`（毫秒），缺少任一字段则该格留空，返回 0 毫秒保留 0。
+- 【已验证·12/10 清单回读】H 列取得 21 组年级组数，K、L 各有 2 个实测值。第 41 行 H=1，实时 687 ms、预热 11 ms。第 15,439 行 H=0，实时 185 ms、预热 10 ms。第 41 行 17:13 的较早回包实测为 425/13 ms，清单采用较新回包。普通调试请求的网关或链路耗时另行统计。
 
 - **已验证**　清单以续班计划号和学员 ID 为唯一行键，共 17,457 行、14,237 名学员。A 列每行只写一个计划号。多门前置课在同计划内对应展示，G 列按班记录在班或退班。
 - **已验证**　可续标记取自 PROD 259 的 gaotu_stat.performance_regular_can_renewal_sign_x.can_renewal_status。按辅导班和学员匹配订单判定，同一键有多条时优先取状态 1、2、8。清单保留的 30,615 条班级关联中，18,239 条有源判定，12,376 条在对应辅导班无判定记录。原 ES 花名册缺少的关联中有 1,782 条在源表查到判定。
-- **已验证**　H 列取成功实时返回的纯续条数与扩科条数之和。J 列逐计划、逐学员比较 Redis 快照与实时计算的纯续 SKU 多重集，相同为“一致”，有差异为“不一致”，任一侧缺证据为“未比对”。截至 16:54，对 17,457 个计划与学员组合全量核对生产回包。19 行取得购物车总数（0–7），17,438 行尚缺。第 13,752 行常规 C 端回包为纯续 1、扩科 0，TID 为 db493b97-fd0a-4b1f-8f51-db01f7cee939.0.1，仅用于 H 与 I。第 14,335 行的实时响应确认纯续 0、扩科 0，TID 为 4caa5a07-a22a-4037-83ac-322ed53cdea0.0.1。缓存与实时纯续比对 17 行均一致，另 17,440 行未比对。
+- **已验证·12/10 16:54 旧口径快照**　当时 H 列取纯续与扩科明细条数之和。J 列逐计划、逐学员比较 Redis 快照与实时计算的纯续 SKU 多重集，相同为“一致”，有差异为“不一致”，任一侧缺证据为“未比对”。截至 16:54，对 17,457 个计划与学员组合全量核对生产回包。19 行取得购物车总数（0–7），17,438 行尚缺。第 13,752 行常规 C 端回包为纯续 1、扩科 0，TID 为 db493b97-fd0a-4b1f-8f51-db01f7cee939.0.1，仅用于 H 与 I。第 14,335 行的实时响应确认纯续 0、扩科 0，TID 为 4caa5a07-a22a-4037-83ac-322ed53cdea0.0.1。缓存与实时纯续比对 17 行均一致，另 17,440 行未比对。
 
 ### 12/10 DMS 全量回读及三份交付
 

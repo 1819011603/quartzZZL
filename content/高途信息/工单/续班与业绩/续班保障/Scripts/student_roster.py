@@ -6,8 +6,8 @@
 解析 cart 的调试、C 端 Feign 及预热对比回包。--samples 接受已归档的实测结果。
 --compare-export 读取 cart 服务端导出的生产对比回执 JSONL，每行包含 env、plan、user、
 observed_at、trace_id、request 和 response。request 与 response 保留原字段；不含认证凭据。
---fill-cart-gaps 仅按计划与学员键补 H、I、J 三列缺失值。--apply 写既有表并回读，--verify 只核对现有表。默认只生成和核对本地数据。
-全量核对使用 --fill-cart-gaps --require-complete。按两个计划的学籍快照核对分母，任何一行缺少 H、I 或 J 的实测结论均以退出码 2 报告。
+--fill-cart-gaps 按计划与学员键补 H–L。H 数实时年级分组，K、L 取同次生产对比回包中的两段毫秒耗时。
+--apply 写既有表并回读，--verify 只读核对 A–L。全量核对使用 --fill-cart-gaps --require-complete，缺少 H–L 任一实测结果时返回退出码 2。
 """
 import argparse
 import json
@@ -26,7 +26,13 @@ from preheat_sheet_import import parse_cache_value
 
 DEFAULT_PLANS = ['18504616568160704', '18503794180227520']
 HEADER = ['续班计划', '学员（user_id）', '可续标记', '前置课程', '前置班级(clazz_number)',
-          '前置辅导班(subclazz_number)', '在班状态', '购物车推荐课程数', '购物车结果', '预热一致性']
+          '前置辅导班(subclazz_number)', '在班状态', '实时总数', '购物车结果', '预热一致性',
+          '实时计算耗时', '缓存耗时']
+METRIC_NOTES = {
+    7: '实时购物车 gradeClazzList 的长度，每个年级分组计 1。成功空列表为 0，缺少可核实的分组证据记未采集。',
+    10: '单位 ms，取生产 preheatCompare 回包的 realtimeCostMs。空白表示未取得该字段。',
+    11: '单位 ms，取生产 preheatCompare 回包的 preheatCostMs，表示重新预热后读取并组装缓存路径结果的耗时。空白表示未取得该字段。',
+}
 CLASS_STATES = {'1': '在班', '2': '退班', '3': '待付款'}
 FLAG_ENUM = (Path.home() / 'IdeaProjects/JavaProject/student-data/student-data-service/src/main/java/com/'
              'gaotu/student/data/enums/CanRenewalStatusEnum.java')
@@ -271,6 +277,7 @@ def parse_feign_cart(row):
     # Counts support H/I. Never expose these ordinary SKU lists as an independent v2 input for J.
     return {'plan':plan,'user':uid,'code':0,'v2_pure_count':counts[1],'v2_expand_count':counts[2],
             'v2_purchase_count':counts[3],'v2_total_count':sum(counts.values()),'trace_id':trace,
+            'grade_count':len(body['grade_clazz_list']), 'grade_trace_id':trace, 'grade_observed_at':stamp,
             'observed_at':stamp,'source':'PROD SLS /feign/renewal/renewalCart 常规 C 端回包'}
 
 
@@ -391,6 +398,15 @@ def compare_observation(fields, reply, stamp, trace, source):
             'v2_purchase_count':counts[3],'v2_total_count':sum(counts.values()),
             'observed_at':stamp,'trace_id':trace,
             'source':source+' /web/renewal/preheatCompare 强制跳过缓存的 realtimeResult'}
+    obs.update(grade_count=len(grades), grade_trace_id=trace, grade_observed_at=stamp)
+    for wire_key, field in (('realtimeCostMs','realtime_cost_ms'), ('preheatCostMs','preheat_cost_ms')):
+        value = data.get(wire_key)
+        if isinstance(value, str) and re.fullmatch(r'[0-9]{1,19}', value):
+            value = int(value)
+        if type(value) is int and value >= 0:
+            obs[field] = value
+            obs['cost_trace_id'] = trace
+            obs['cost_observed_at'] = stamp
     if empty_log:
         obs['empty_realtime_evidence'] = empty_log
     if type(data.get('preheatTriggered')) is bool:
@@ -445,6 +461,11 @@ def parse_sls_observation(row):
     obs = {'plan':plan, 'user':uid, 'code':0, 'v2_pure':pure, 'v2_expand_count':len(v2['expand']),
            'v2_purchase_count':len(v2['purchase']), 'v2_total_count':v2['totalCount'],
            'observed_at':when, 'trace_id':trace, 'source':'PROD SLS LogCommonFilter:73'}
+    raw = v2.get('raw')
+    if (isinstance(raw, dict) and raw.get('status') == 0 and str(raw.get('renewalNumber')) == plan
+            and isinstance(raw.get('gradeClazzList'), list)
+            and all(isinstance(group, dict) for group in raw['gradeClazzList'])):
+        obs.update(grade_count=len(raw['gradeClazzList']), grade_trace_id=trace, grade_observed_at=when)
     v1 = d.get('v1') or {}
     if v1.get('status') == 0 and isinstance(v1.get('pure'), list):
         before = skus(v1['pure'])
@@ -499,7 +520,7 @@ def read_sls_window(plans, since, until, users=()):
     # The response event contains both request and reply. Including zero-result
     # replies matters: filtering for a SKU or gradeClazzList would bias coverage.
     plan_filter = ' OR '.join(f'"{plan}"' for plan in plans)
-    query = (f'({plan_filter}) AND messages: response AND '
+    query = (f'__tag__:app: "cart-gaotu100-com" AND ({plan_filter}) AND messages: response AND '
              '(messages: totalCount OR messages: "/feign/renewal/renewalCart" OR messages: "/web/renewal/preheatCompare")')
     if users:
         if not all(re.fullmatch(r'[0-9]+', uid) for uid in users):
@@ -570,6 +591,22 @@ def load_observations(args, candidates):
         latest, earlier = sorted((previous, record),
                                  key=lambda r: str(r.get('observed_at', '')), reverse=True)
         merged = dict(latest)
+        # Different endpoints expose different measurements. Retain their timestamps
+        # and never pair costs from two compare calls to manufacture a complete pair.
+        for fields, stamp_key, trace_key in (
+                (('grade_count',), 'grade_observed_at', 'grade_trace_id'),
+                (('realtime_cost_ms','preheat_cost_ms'), 'cost_observed_at', 'cost_trace_id')):
+            measurements = [r for r in (latest, earlier)
+                            if any(type(r.get(f)) is int and r[f] >= 0 for f in fields)]
+            if not measurements:
+                continue
+            selected = max(measurements, key=lambda r: str(r.get(stamp_key,r.get('observed_at',''))))
+            for field in fields:
+                merged.pop(field, None)
+                if type(selected.get(field)) is int and selected[field] >= 0:
+                    merged[field] = selected[field]
+            merged[stamp_key] = selected.get(stamp_key,selected.get('observed_at'))
+            merged[trace_key] = selected.get(trace_key,selected.get('trace_id'))
         if 'refresh_comparison' in earlier:
             earlier_compare = earlier['refresh_comparison']
             if earlier_compare['observed_at'] > merged.get('refresh_comparison', {}).get('observed_at',''):
@@ -661,12 +698,14 @@ def prepare(args):
             pure = sku_count(sample, 'v2_pure')
             expand = sku_count(sample, 'v2_expand')
             observation = cart_result(pure, expand, key in withdrawn) or observation
-            if pure is not None and expand is not None:
-                count = str(pure + expand)
+            if sample.get('grade_count') is not None:
+                count = str(sample['grade_count'])
                 summary['verified_cart_counts'] += 1
         evidence = cache.get(key, '未比对')
         cols = ['\n'.join(values) for values in zip(*associations)]
-        result.append([plan, uid, *cols, count, observation, evidence])
+        timings = [str(sample[k]) if sample.get(k) is not None else ''
+                   for k in ('realtime_cost_ms', 'preheat_cost_ms')]
+        result.append([plan, uid, *cols, count, observation, evidence, *timings])
     summary.update({'students':len({row[1] for row in result}), 'plan_user_rows':len(result),
                     'order_candidate_pairs':len(candidates), 'cart_observations':len(samples),
                     'dual_path_samples':sum(isinstance(s.get('v1_pure'), list) and
@@ -683,7 +722,12 @@ def sheet_call(args, cmd, *flags, cells=None):
     if cells is not None:
         argv.extend(['--cells', '-'])
         data = json.dumps(cells, ensure_ascii=False)
-    result = subprocess.run(argv, text=True, input=data, capture_output=True)
+    for attempt in range(6):
+        result = subprocess.run(argv, text=True, input=data, capture_output=True)
+        if (not result.returncode or cmd != '+cells-get'
+                or '99991400' not in result.stderr or attempt == 5):
+            break
+        time.sleep(2**attempt)
     if result.returncode:
         raise RuntimeError(f'表格操作失败，{cmd}，退出码 {result.returncode}')
     reply = json.loads(result.stdout)
@@ -704,11 +748,50 @@ def read_grid(args, capacity):
     data = []
     for start in range(2, capacity+1, 240):
         end = min(capacity, start+239)
-        values = sheet_rows(args, f'A{start}:J{end}')
+        values = sheet_rows(args, f'A{start}:L{end}')
         if len(values) != end-start+1:
             raise ValueError(f'第 {start} 到 {end} 行读取不完整')
         data.extend(values)
     return data
+
+
+def load_target_grid(args, capacity, writable):
+    """Migrate the previous H definition once; old numbers are retained in cell notes."""
+    header = sheet_rows(args, 'A1:L1')[0]
+    old = list(HEADER)
+    old[7], old[10], old[11] = '购物车推荐课程数', '', ''
+    if header != HEADER and header != old:
+        raise ValueError('目标页签 A–L 表头不符')
+    grid = read_grid(args, capacity)
+    if header == HEADER:
+        return grid
+    if not writable or getattr(args, 'pilot_manifest', None):
+        raise ValueError('需通过全表 --fill-cart-gaps 或 --apply 将旧版表头更新到实时总数口径')
+    if any(any(row[10:]) for row in grid):
+        raise ValueError('K、L 列已含其它数据，请核对页签')
+    for rowno, row in enumerate(grid, 2):
+        if not row[7].isdigit():
+            continue
+        area = f'A{rowno}:H{rowno}'
+        current = sheet_call(args, '+cells-get', '--range', area, '--include', 'value,formula,comment')['ranges'][0]['cells'][0]
+        if [str(cell.get('value','')) for cell in current[:2]] != row[:2]:
+            raise ValueError(f'迁移时第 {rowno} 行计划或学员发生变化')
+        h = current[7]
+        if h.get('formula') or str(h.get('value','')) != row[7]:
+            raise ValueError(f'H{rowno} 在迁移期间变化')
+        archive = f'旧口径实测值 {row[7]}（纯续与扩科合计）。'
+        note = '\n'.join(filter(None, (h.get('note'), archive)))
+        address = f'H{rowno}'
+        sheet_call(args, '+cells-set', '--range', address, cells=[[{'value':'未采集', 'note':note}]])
+        check = sheet_call(args, '+cells-get', '--range', address, '--include', 'value,comment')['ranges'][0]['cells'][0][0]
+        if check.get('value') != '未采集' or check.get('note') != note:
+            raise ValueError(f'{address} 旧口径迁移回读不符')
+        row[7] = '未采集'
+    cells = [{'value':HEADER[i], 'note':METRIC_NOTES[i]} if i in METRIC_NOTES else {} for i in range(7,12)]
+    sheet_call(args, '+cells-set', '--range', 'H1:L1', cells=[cells])
+    if sheet_rows(args, 'A1:L1') != [HEADER]:
+        raise ValueError('迁移后 A–L 表头回读不符')
+    return grid
 
 
 def place_rows(grid, wanted):
@@ -739,6 +822,8 @@ def place_rows(grid, wanted):
                 raise ValueError(f'第 {index+2} 行已有推荐数，请合并该次已归档响应后重试')
             if row[9] in ('一致','不一致') and rendered[9] == '未比对':
                 raise ValueError(f'第 {index+2} 行已有比对结论，请补齐相应来源后重试')
+            if any(row[j].isdigit() and not rendered[j].isdigit() for j in (10,11)):
+                raise ValueError(f'第 {index+2} 行已有耗时，请合并该次归档回包后重试')
         primary = keys[0]
         if primary in taken:
             raise ValueError(f'第 {index+2} 行与另一行的计划学员键重复')
@@ -754,9 +839,7 @@ def check_sheet(args, wanted):
     tabs = sheet_call(args, '+info')['sheets']['sheets']
     tab = next(s for s in tabs if s['sheet_id'] == args.tab)
     capacity = tab['grid_properties']['row_count']
-    if sheet_rows(args, 'A1:J1') != [HEADER]:
-        raise ValueError('目标页签表头不符')
-    grid = read_grid(args, capacity)
+    grid = load_target_grid(args, capacity, args.apply)
     placed = place_rows(grid, wanted)
     while capacity < len(wanted)+1:
         if not args.apply:
@@ -764,13 +847,13 @@ def check_sheet(args, wanted):
         n = min(len(wanted)+1-capacity, 2000)
         # Insert before the last grid row (valid even if the last row is occupied).
         sheet_call(args, '+dim-insert','--position',str(capacity),'--count',str(n))
-        grid[capacity-2:capacity-2] = [['']*10 for _ in range(n)]
+        grid[capacity-2:capacity-2] = [['']*len(HEADER) for _ in range(n)]
         capacity += n
         placed = place_rows(grid, wanted)
     for i in range(0,len(grid),180):
         before = grid[i:i+180]
-        expected = [placed.get(index, ['']*10) for index in range(i,i+len(before))]
-        area = f'A{i+2}:J{i+len(before)+1}'
+        expected = [placed.get(index, ['']*len(HEADER)) for index in range(i,i+len(before))]
+        area = f'A{i+2}:L{i+len(before)+1}'
         if before == expected:
             continue
         if not args.apply:
@@ -781,8 +864,9 @@ def check_sheet(args, wanted):
         data = []
         for values in expected:
             row = [{'value': item} for item in values]
-            if values[7].isdigit():
-                row[7]['value'] = int(values[7])
+            for j in (7,10,11):
+                if values[j].isdigit():
+                    row[j]['value'] = int(values[j])
             data.append(row)
         sheet_call(args, '+cells-set', '--range', area, cells=data)
         if sheet_rows(args, area) != expected:
@@ -790,7 +874,9 @@ def check_sheet(args, wanted):
     notes = {
         'A1': (0,'每个续班计划和学员组合占一行；同计划内的多段班级、辅导班、状态和标记按相同顺序换行。'),
         'C1': (2,'gaotu_stat.performance_regular_can_renewal_sign_x 的订单可续标记。按辅导班和学员匹配，优先展示可续状态；同优先级的多个代码并列。'),
-        'H1': (7,'购物车推荐课程数取该学员在本计划当次购物车响应的纯续与扩科数量之和。完整两类数量有实测证据才填数字，加购不计入。'),
+        'H1': (7, METRIC_NOTES[7]),
+        'K1': (10, METRIC_NOTES[10]),
+        'L1': (11, METRIC_NOTES[11]),
         'I1': (8, RESULT_NOTE),
         'J1': (9,'按本行续班计划和学员，对比已归档 Redis mergedPure.entries 与实时 v2 的纯续 SKU 多重集。两者齐备时标一致或不一致；缺键、无快照或缺实时纯续证据时标未比对。'),
     }
@@ -866,11 +952,9 @@ def write_cache_notes(args, actual):
 
 def fill_cart_gaps(args):
     """Fill only unsupported H/I/J cells with matching evidence; preserve any existing judgment or count."""
-    if sheet_rows(args, 'A1:J1') != [HEADER]:
-        raise ValueError('目标页签表头不符')
     tabs = sheet_call(args, '+info')['sheets']['sheets']
     metadata = next(tab for tab in tabs if tab['sheet_id'] == args.tab)
-    grid = read_grid(args, metadata['grid_properties']['row_count'])
+    grid = load_target_grid(args, metadata['grid_properties']['row_count'], True)
     actual = {}
     for rowno, row in enumerate(grid, 2):
         if not any(row):
@@ -921,7 +1005,8 @@ def fill_cart_gaps(args):
         candidates = {(courses[c][0], u) for c, _, _, u, _ in orders}
         compare, _ = load_cache(args.redis_dir, candidates, samples)
     updates = Counter()
-    pending = {'H': {}, 'I': {}, 'J': {}}
+    pending = {col:{} for col in 'HIJ'}
+    timing_updates = {}
     for key, sample in samples.items():
         if sample.get('code') != 0:
             continue
@@ -929,12 +1014,23 @@ def fill_cart_gaps(args):
         old = grid[rowno-2]
         pure, expand = sku_count(sample, 'v2_pure'), sku_count(sample, 'v2_expand')
         complete = pure is not None and expand is not None
-        if complete and old[7] in ('', '未采集'):
-            pending['H'][rowno] = (pure+expand, '')
+        if sample.get('grade_count') is not None and old[7] != str(sample['grade_count']):
+            stamp = sample.get('grade_observed_at') or sample.get('observed_at','')
+            trace = sample.get('grade_trace_id') or sample.get('trace_id','')
+            pending['H'][rowno] = (sample['grade_count'], f'实时年级分组数 {stamp}，TID {trace}。')
+        times = [sample.get('realtime_cost_ms'), sample.get('preheat_cost_ms')]
+        if any(v is not None for v in times):
+            if any(v is not None and (type(v) is not int or v < 0) for v in times):
+                raise ValueError('运行耗时应为非负整数毫秒')
+            stamp = sample.get('cost_observed_at') or sample.get('observed_at')
+            trace = sample.get('cost_trace_id') or sample.get('trace_id')
+            if not stamp or not trace:
+                raise ValueError('运行耗时缺少生产回包时间或 TID')
+            timing_updates[rowno] = times, stamp, trace
         replaceable = ('','未采集',PREHEAT_EMPTY,REALTIME_EMPTY) if complete else ('','未采集',PREHEAT_EMPTY)
         fully_withdrawn = key in withdrawn and set(old[6].splitlines()) == {'退班'}
         label = cart_result(pure, expand, fully_withdrawn)
-        if label == WITHDRAWN_EMPTY and old[7] == '0':
+        if label == WITHDRAWN_EMPTY:
             replaceable += ('无推荐', cart_result(0, 0))
         if label is not None and old[8] in replaceable:
             note = ''
@@ -955,7 +1051,7 @@ def fill_cart_gaps(args):
         if grid[rowno-2][8] in ('','未采集') and rowno not in pending['I']:
             pending['I'][rowno] = (evidence['result'], evidence['note'])
     for col, pending_values in pending.items():
-        idx = {'H':7,'I':8,'J':9}[col]
+        idx = ord(col)-ord('A')
         for rowno, (value, note) in sorted(pending_values.items()):
             row_before = grid[rowno-2]
             address = f'{col}{rowno}'
@@ -969,6 +1065,13 @@ def fill_cart_gaps(args):
             if old.get('formula') or str(old.get('value', '')) != row_before[idx]:
                 raise ValueError(f'{address} 内容在读取后变化或包含公式')
             expected_note = old.get('note', '')
+            if col == 'H' and row_before[idx].isdigit():
+                previous = re.findall(r'^实时年级分组数 (.+?)，', expected_note, re.MULTILINE)
+                current = re.match(r'^实时年级分组数 (.+?)，', note)
+                if not current or (previous and max(previous) >= current[1]):
+                    continue
+                if not previous and '旧口径实测值' not in expected_note:
+                    continue
             if note and note not in expected_note:
                 expected_note = (expected_note+'\n'+note).strip()
             cell = {'value':value}
@@ -980,12 +1083,41 @@ def fill_cart_gaps(args):
                 raise ValueError(f'{address} 写入后的值或备注与预期不符')
             row_before[idx] = str(value)
             updates[col] += 1
+    for rowno, (times, stamp, trace) in timing_updates.items():
+        row = grid[rowno-2]
+        area = f'K{rowno}:L{rowno}'
+        if sheet_rows(args, f'A{rowno}:B{rowno}')[0] != row[:2]:
+            raise ValueError(f'{area} 计划学员键在读取后变化')
+        cells = sheet_call(args, '+cells-get','--range',area,'--include','value,comment,formula')['ranges'][0]['cells'][0]
+        if any(c.get('formula') or str(c.get('value','')) != row[10+j] for j,c in enumerate(cells)):
+            raise ValueError(f'{area} 耗时值已变更或有公式')
+        new_values = [str(v) if v is not None else '' for v in times]
+        if row[10:12] == new_values:
+            continue
+        # Refresh only timing cells we own, and keep the pair from one response.
+        previous = [re.search(r'preheatCompare (.+?)，',c.get('note','')) for c in cells]
+        if any(row[10+j] and (not prior or prior[1] > stamp) for j,prior in enumerate(previous)):
+            continue
+        updated = []
+        for j, field in enumerate(('realtimeCostMs','preheatCostMs')):
+            note = cells[j].get('note','').splitlines()
+            note = [s for s in note if not s.startswith('preheatCompare ')]
+            if times[j] is not None:
+                note.append(f'preheatCompare {stamp}，{field}，TID {trace}。')
+            updated.append({'value':times[j] if times[j] is not None else '', 'note':'\n'.join(note)})
+        sheet_call(args, '+cells-set','--range',area,cells=[updated])
+        checked = sheet_call(args,'+cells-get','--range',area,'--include','value,comment')['ranges'][0]['cells'][0]
+        if any(str(c.get('value','')) != new_values[j] or c.get('note','') != updated[j]['note'] for j,c in enumerate(checked)):
+            raise ValueError(f'{area} 的耗时或来源回读不符')
+        for j,col in enumerate('KL'):
+            updates[col] += row[10+j] != new_values[j]
+        row[10:12] = new_values
     rows = [grid[pos-2] for pos in actual.values()]
     zero_review_rows = []
     expected_zero_rows = 0
     for key, rowno in actual.items():
         row = grid[rowno-2]
-        if row[7] == '0' and row[8].startswith('无推荐'):
+        if row[8].startswith('无推荐'):
             if key in withdrawn and set(row[6].splitlines()) == {'退班'}:
                 expected_zero_rows += 1
             else:
@@ -994,16 +1126,9 @@ def fill_cart_gaps(args):
     for row in rows:
         stats = by_plan[row[0]]
         stats['expected'] += 1
-        if row[7].isdigit() and row[9] in ('一致','不一致'):
-            total = int(row[7])
-            label = '有推荐' if total else '无推荐'
-            completed_labels = (label, cart_result(0, total))
-            if total == 0 and tuple(row[:2]) in withdrawn and set(row[6].splitlines()) == {'退班'}:
-                completed_labels += (WITHDRAWN_EMPTY,)
-            if row[8] in completed_labels:
-                stats['complete'] += 1
-                continue
-        stats['remaining'] += 1
+        complete = (row[7].isdigit() and row[8].startswith(('有推荐','无推荐'))
+                    and row[9] in ('一致','不一致') and row[10].isdigit() and row[11].isdigit())
+        stats['complete' if complete else 'remaining'] += 1
     cache_notes = write_cache_notes(args, actual) if getattr(args, 'redis_supplement', None) else {}
     receipts = [s['refresh_comparison'] for s in samples.values() if 'refresh_comparison' in s]
     refresh_counts = Counter(str(r['consistent']) for r in receipts if r['triggered'])
@@ -1011,6 +1136,8 @@ def fill_cart_gaps(args):
             'all_withdrawn_no_recommendation':expected_zero_rows, 'no_recommendation_review_rows':zero_review_rows,
             'plans_users_with_compare_receipt':len(receipts), 'after_refresh_comparisons':dict(refresh_counts),
             'updated_H':updates['H'],
+            'updated_K':updates['K'], 'updated_L':updates['L'],
+            'realtime_timed':sum(r[10].isdigit() for r in rows),'preheat_timed':sum(r[11].isdigit() for r in rows),
             'updated_I':updates['I'], 'updated_J':updates['J'], 'I':dict(Counter(r[8] for r in rows)), 'numeric_H':sum(r[7].isdigit() for r in rows),
             'remaining_H':sum(r[7] in ('', '未采集') for r in rows),
             'J':dict(Counter(r[9] for r in rows)), 'by_plan':by_plan}
@@ -1041,9 +1168,9 @@ def main():
     parser.add_argument('--tab', default='a84255')
     parser.add_argument('--require-complete', action='store_true', help='逐计划核对学籍名单和 H/I/J 实测覆盖，缺行或缺数据时返回非零')
     options = parser.add_mutually_exclusive_group()
-    options.add_argument('--fill-cart-gaps', action='store_true', help='只补原表 H、I、J 的缺失值并逐格回读')
-    options.add_argument('--apply', action='store_true', help='同步现有清单并分批回读 A–J')
-    options.add_argument('--verify', action='store_true', help='只读核验现有清单 A–J')
+    options.add_argument('--fill-cart-gaps', action='store_true', help='用实测证据更新原表 H–L 并回读')
+    options.add_argument('--apply', action='store_true', help='同步现有清单并分批回读 A–L')
+    options.add_argument('--verify', action='store_true', help='只读核验现有清单 A–L')
     args = parser.parse_args()
     if args.workers < 1:
         parser.error('--workers 必须大于零')
@@ -1074,7 +1201,7 @@ def main():
     summary['preheat_comparisons'] = dict(Counter(row[9] for row in rows))
     if args.apply or args.verify:
         check_sheet(args, rows)
-        summary['verified_cells'] = 10*len(rows)
+        summary['verified_cells'] = len(HEADER)*len(rows)
     print(json.dumps(summary, ensure_ascii=False))
 
 

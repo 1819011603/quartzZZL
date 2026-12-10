@@ -8,6 +8,7 @@ import argparse
 import json
 import re
 import subprocess
+import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from xml.etree import ElementTree
@@ -23,7 +24,12 @@ RUN = "12/10 TT 正式报名"
 
 
 def lark(*argv):
-    result = subprocess.run(["lark-cli", *argv, "--as", "user"], text=True, capture_output=True)
+    for attempt in range(6):
+        result = subprocess.run(["lark-cli", *argv, "--as", "user"], text=True, capture_output=True)
+        if (not result.returncode or argv[:2] != ("sheets", "+cells-get")
+                or "99991400" not in result.stderr or attempt == 5):
+            break
+        time.sleep(2**attempt)
     if result.returncode:
         raise RuntimeError(f"{argv[0]} {argv[1]} failed: " + result.stderr[:300])
     response = json.loads(result.stdout)
@@ -72,7 +78,7 @@ def collect_roster():
     active = set()
     comparisons = Counter()
     cart_results = Counter()
-    for row in sheet_rows(STUDENTS, "a84255", "J", 180):
+    for row in sheet_rows(STUDENTS, "a84255", "L", 180):
         values = [str(cell.get("value", "")) for cell in row]
         plan, user = values[:2]
         if not plan and not user:
@@ -86,29 +92,31 @@ def collect_roster():
             raise ValueError("本轮学员清单包含未核实的在班状态")
         if "在班" in statuses:
             active.add(key)
-        if values[7].isdigit():
-            total = int(values[7])
-            expected = "有推荐" if total else "无推荐"
-            if values[8] == "无推荐（本计划前置班均已退班）":
-                if total != 0 or statuses != {"退班"}:
-                    raise ValueError("退班无推荐要求本计划前置班均已退班，且 H 列为 0")
-            elif values[8] == f"{expected}（纯续为空，扩科 {total}）":
-                cart_results["实时纯续为空"] += 1
-            elif values[8] != expected:
-                raise ValueError("I 列购物车结果与 H 列实测数不一致")
-            if total == 0 and statuses == {"退班"}:
-                cart_results["全部退班正常无推荐"] += 1
-            cart_results[expected] += 1
-        elif values[7] != "未采集":
-            raise ValueError("H 列应为实测总数或未采集")
-        else:
-            if values[8] == "预热纯续为空，实时总数未采集":
-                cart_results["仅确认预热纯续为空"] += 1
-            elif values[8] == "实时纯续为空，扩科未采集":
-                cart_results["仅确认实时纯续为空"] += 1
-            elif values[8] != "未采集":
-                raise ValueError("缺少 H 列实测数的行应标明已取得的部分结果或未采集")
-            cart_results["未采集"] += 1
+        if values[7].isascii() and values[7].isdigit():
+            cart_results["H已采集"] += 1
+        elif values[7] not in ("", "未采集"):
+            raise ValueError("H 列应为实时 gradeClazzList 的长度或未采集")
+        result = values[8]
+        if result == "无推荐（本计划前置班均已退班）":
+            if statuses != {"退班"}:
+                raise ValueError("退班无推荐要求本计划前置班均已退班")
+            result = "无推荐"
+        detail = re.fullmatch(r"(有推荐|无推荐)（纯续为空，扩科 ([0-9]+)）", result)
+        if detail:
+            result = detail[1]
+            if (int(detail[2]) > 0) != (result == "有推荐"):
+                raise ValueError("I 列有无推荐与该格的扩科数不符")
+        if result not in {"有推荐", "无推荐", "预热纯续为空，实时总数未采集", "实时纯续为空，扩科未采集", "未采集"}:
+            raise ValueError("I 列购物车结果无效")
+        cart_results[result] += 1
+        if result == "无推荐" and statuses == {"退班"}:
+            cart_results["全部退班正常无推荐"] += 1
+        for column, cost in zip(("realtimeCostMs", "preheatCostMs"), values[10:12]):
+            if cost in ("", "未采集"):
+                continue
+            if not (cost.isascii() and cost.isdigit()):
+                raise ValueError(f"{column} 应为实际耗时毫秒数或留空")
+            cart_results[column] += 1
         if values[9] not in {"一致", "不一致", "未比对"}:
             raise ValueError("J 列一致性判定无效")
         comparisons[values[9]] += 1
@@ -129,7 +137,7 @@ def render():
     totals = Counter(states.values())
     both_people = len({user for _, user in states})
     people = {user for _, user in records}
-    measured = cart_results["有推荐"] + cart_results["无推荐"]
+    measured = cart_results["H已采集"]
     withdrawn_empty = cart_results["全部退班正常无推荐"]
     compared = comparisons["一致"] + comparisons["不一致"]
     plan_text = []
@@ -144,13 +152,13 @@ def render():
                       + "。".join(plan_text) + "。C 列保留 DMS 返回的完整字符串。明确缺键的单元格以备注标记。"),
         "学员清单覆盖": (f"【已验证】学员清单共 {len(records):,} 个计划与学员组合，跨计划去重 {len(people):,} 人，"
                           f"其中在班 {both_people:,} 人。每行一个计划和一个学员。在班状态按关联显示在班或退班。"
-                          f"H 列已取得 {measured:,} 行购物车回包的纯续加扩科实测总数。"
-                          f"I 列有推荐 {cart_results['有推荐']:,} 行，无推荐 {cart_results['无推荐']:,} 行。"
+                          f"H 列按实时购物车 gradeClazzList 的长度统计，{measured:,} 行有实测、{len(records)-measured:,} 行未采集。"
+                          f"I 列按纯续与扩科明细判定，有推荐 {cart_results['有推荐']:,} 行，无推荐 {cart_results['无推荐']:,} 行。"
                           f"无推荐中，本计划前置班均已退班的 {withdrawn_empty:,} 行属正常，其余 {cart_results['无推荐'] - withdrawn_empty:,} 行待核。"
-                          f"另有 {cart_results['未采集']:,} 行缺实时总数，"
-                          f"其中 {cart_results['仅确认预热纯续为空']:,} 行在 I 列标记“预热纯续为空，实时总数未采集”，"
-                          f"{cart_results['仅确认实时纯续为空']:,} 行确认实时纯续为空但缺扩科数，"
-                          f"{cart_results['未采集']-cart_results['仅确认预热纯续为空']-cart_results['仅确认实时纯续为空']:,} 行标记“未采集”。"
+                          f"另有 {cart_results['预热纯续为空，实时总数未采集']:,} 行仅确认预热纯续为空，"
+                          f"{cart_results['实时纯续为空，扩科未采集']:,} 行仅确认实时纯续为空，{cart_results['未采集']:,} 行未采集 I 列。"
+                          f"K 列实时耗时 realtimeCostMs 有 {cart_results['realtimeCostMs']:,} 行实测，"
+                          f"L 列预热耗时 preheatCostMs 有 {cart_results['preheatCostMs']:,} 行实测，单位均为毫秒。"
                           f"J 列按缓存与实时纯续 SKU 多重集判定，一致 {comparisons['一致']:,} 行，"
                           f"不一致 {comparisons['不一致']:,} 行，未比对 {comparisons['未比对']:,} 行。")
     }
