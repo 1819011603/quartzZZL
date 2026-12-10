@@ -68,31 +68,38 @@ def collect_plan(plan):
 
 
 def collect_roster():
-    people = set()
-    cache = {}
-    samples = set()
+    records = set()
+    active = set()
+    comparisons = Counter()
+    cart_results = Counter()
     for row in sheet_rows(STUDENTS, "a84255", "J", 180):
         values = [str(cell.get("value", "")) for cell in row]
-        plan_text, user, audit = values[0], values[1], values[9]
-        if not user and not plan_text:
+        plan, user = values[:2]
+        if not plan and not user:
             continue
-        if not user.isdigit() or user in people:
-            raise ValueError("学员清单存在无效或重复学员行")
-        people.add(user)
-        plans = set(plan_text.splitlines())
-        for line in audit.splitlines():
-            plan = next(iter(plans)) if len(plans) == 1 else line.partition(" ")[0]
-            if plan not in plans or plan not in PLANS:
-                raise ValueError("学员清单的计划关联需要核对")
-            key = plan, user
-            for state in ("命中", "缺键"):
-                if "缓存" + state in line:
-                    if key in cache:
-                        raise ValueError("学员清单的缓存记录重复")
-                    cache[key] = state
-            if "样本纯续双路径一致" in line:
-                samples.add(key)
-    return people, cache, samples
+        key = plan, user
+        if plan not in PLANS or not user.isdigit() or key in records:
+            raise ValueError("学员清单的计划与学员组合无效或重复")
+        records.add(key)
+        if "在班" in values[6].splitlines():
+            active.add(key)
+        elif set(values[6].splitlines()) != {"退班"}:
+            raise ValueError("本轮学员清单包含未核实的在班状态")
+        if values[7].isdigit():
+            expected = "有推荐" if int(values[7]) else "无推荐"
+            if values[8] != expected:
+                raise ValueError("I 列购物车结果与 H 列实测数不一致")
+            cart_results[expected] += 1
+        elif values[7] != "未采集":
+            raise ValueError("H 列应为实测总数或未采集")
+        else:
+            if values[8] != "未采集":
+                raise ValueError("缺少 H 列实测数的行应同时注明 I 列未采集")
+            cart_results["未采集"] += 1
+        if values[9] not in {"一致", "不一致", "未比对"}:
+            raise ValueError("J 列一致性判定无效")
+        comparisons[values[9]] += 1
+    return records, active, comparisons, cart_results
 
 
 def render():
@@ -100,26 +107,33 @@ def render():
         futures = {plan: pool.submit(collect_plan, plan) for plan in PLANS}
         roster = pool.submit(collect_roster)
         per_plan = {plan: job.result() for plan, job in futures.items()}
-        people, annotated, samples = roster.result()
+        records, active, comparisons, cart_results = roster.result()
     states = {key: state for rows in per_plan.values() for key, state in rows.items()}
     if not states or "待采集" in states.values():
         raise ValueError("预热表原值/缺键备注尚待补齐")
-    if annotated != states:
-        raise ValueError("两张表的计划、学员或缓存状态未完全对齐")
+    if active != set(states):
+        raise ValueError("两张表的在班计划与学员键未完全对齐")
     totals = Counter(states.values())
     both_people = len({user for _, user in states})
+    people = {user for _, user in records}
+    measured = cart_results["有推荐"] + cart_results["无推荐"]
+    compared = comparisons["一致"] + comparisons["不一致"]
     plan_text = []
     for plan, rows in per_plan.items():
         counts = Counter(rows.values())
         plan_text.append(f"{PLANS[plan][0]}共 {len(rows):,} 键，命中 {counts['命中']:,}，缺键 {counts['缺键']:,}，任务日志 userCount={LOG_USERS[plan]}")
     return {
         "首批判断": (f"【已验证】{RUN}两个计划按 {len(states):,} 个候选键回读，Redis 命中 {totals['命中']:,} 个、"
-                     f"明确缺键 {totals['缺键']:,} 个。报名前历史样本中 {len(samples)} 个学员与计划组合的纯续 SKU 多重集双路径一致。"),
+                     f"明确缺键 {totals['缺键']:,} 个。缓存与实时纯续 SKU 多重集已比对 {compared:,} 个组合，"
+                     f"{comparisons['一致']:,} 个一致，{comparisons['不一致']:,} 个不一致。"),
         "预热表原值": ("【已验证】DMS 的 PROD gaotu-cart_stock / DB0 回读结果已逐键归档。"
                       + "。".join(plan_text) + "。C 列保留 DMS 返回的完整字符串。明确缺键的单元格以备注标记。"),
-        "学员清单覆盖": (f"【已验证】学员清单共 {len(people):,} 人，含在班候选 {both_people:,} 人。"
-                          f"J 列按计划记录命中、缺键与缓存纯续条目数。{len(samples)} 个历史样本留有两条路径的对比证据。"
-                          "购物车总推荐数还包括扩科与加购，完整实时结果尚待采集。")
+        "学员清单覆盖": (f"【已验证】学员清单共 {len(records):,} 个计划与学员组合，跨计划去重 {len(people):,} 人，"
+                          f"其中在班 {both_people:,} 人。每行一个计划和一个学员。在班状态按关联显示在班或退班。"
+                          f"H 列按纯续加扩科计算，已取得 {measured:,} 行实际总数。I 列有推荐 {cart_results['有推荐']:,} 行，"
+                          f"无推荐 {cart_results['无推荐']:,} 行，未采集 {cart_results['未采集']:,} 行。"
+                          f"J 列按缓存与实时纯续 SKU 多重集判定，一致 {comparisons['一致']:,} 行，"
+                          f"不一致 {comparisons['不一致']:,} 行，未比对 {comparisons['未比对']:,} 行。")
     }
 
 

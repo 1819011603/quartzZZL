@@ -64,6 +64,18 @@ python3 Scripts/preheat_compare.py --plan <计划号> --users-file samples.txt -
 - 已知设计内差异（不算失败）：纯从学员（预热只处理主计划自己的学员）、老链路展示层跳过从计划的 23/51 组合条目。
 - 样本来源：按计划的前置课号去订单库捞已付用户（`gaotu.order_info`，cluster 298 / `gaotu-order-prod`，`order_status=2`）。调试接口还能直接看计划配置：拿任意 userId 调一次就能读到 `topology.mainPlan.courseNumbers`（前置课）与 `type`（2=小班、1=大班）。
 
+### 普通购物车返回、强制实时计算与 Apollo
+
+**已验证（cart 生产版本 `a2b5d249`）**：学员清单脚本自行对比 Redis 与实时结果，无需发布 `renewal.preheat.compare.enabled`。
+
+| 清单字段 | 数据来源与判定 |
+|---|---|
+| H 购物车推荐课程数、I 购物车结果 | C 端 `GET /cart/web/renewal/cart` 的成功业务返回可用于统计该计划、该学员实际展示的推荐。按纯续条数＋扩科条数填写 H，加购不计。总数大于 0 记“有推荐”，等于 0 记“无推荐”。须能核实响应归属和结果完整性；网关 700 记为未取得结果。 |
+| J 预热一致性 | 普通 C 端的 `getRenewalDetailForC` 在 V2 打开时传入 `skipPreheatRead=false`，允许读预热快照。独立计算的一侧取 `getRenewalDetailForCForced` 的成功 V2 结果，该方法传入 `skipPreheatRead=true`。按同一计划和学员，将实时纯续 SKU 与 Redis `mergedPure.entries` 中的纯续 SKU 按出现次数比较。两侧齐备才能填“一致”或“不一致”。 |
+| 服务内置比较 | 只有主动请求 `checkConsistency=true` 才进入受 `renewal.preheat.compare.enabled` 控制的内置分支；该分支可能触发预热写入。清单脚本用已取到的原值和强制实时结果自行比较。 |
+
+证据见 `RenewalV2Service.getRenewalDetailForC / getRenewalDetailForCForced`、`RenewalDebugService.computePath / checkConsistency` 和 [学员清单脚本](../Scripts/student_roster.py)。12/10 回读时有 17 个计划学员组合具备两侧证据，17 组一致。用户举例的计划与本轮两个 TT 计划不同，未对该示例请求做线上复验。
+
 ### 2026-12-10 实测结果（TT 两计划）
 
 | 计划 | 类型 | 前置课 | 预热人数 | 对比样本 | 一致 |
@@ -98,7 +110,7 @@ python3 Scripts/preheat_compare.py --plan <计划号> --users-file samples.txt -
 - **参数留空=全量**，最容易误伤；定向预热一定显式传数组，元素用字符串。
 - **计划ID 是 renewal_number**，不是 process_config.number；两者都是十几位大数，肉眼分不出。
 - **TTL 26h**：预热只在一天内有效，窗口跨多天时每天都要刷（或恢复 job 13509 的每日 01:30 调度；恢复后空参数=全量，注意 CPU）。
-- `/web/renewal/cart?appointUserId=` 在 PROD 走网关会 700「请重新登录」，虽然 `renewal.cart.debug.appoint-user.enabled=true`；取样统一走调试域名，别在网关上折腾。
+- 12/10 交接记录中一次普通 C 端购物车请求返回 700「请重新登录」。判断具体请求时，同时核对业务返回码、响应归属和明细完整性。
 - 双 park：两个计划都挂着 `renewal_link` 的联报模板（product_type=23，11 个联报商品），预热按联报口径算，商品数会比纯续多。
 
 ### 2026-12-10 TT 收尾核对
@@ -112,6 +124,12 @@ python3 Scripts/preheat_compare.py --plan <计划号> --users-file samples.txt -
 
 [本次 SQL 与证据](../../../../需求/【A-续班-20261102】企微封禁优化%20+%20EM纯续推荐范围调整/verify.md) · [巡检结论](https://gaotuedu.feishu.cn/wiki/ZXv0waDybiWIRRkmAEAcYzLfncc)
 
+### 12/10 学员清单最终统计口径
+
+- **已验证**　清单以续班计划号和学员 ID 为唯一行键，共 17,457 行、14,237 名学员。A 列每行只写一个计划号。多门前置课在同计划内对应展示，G 列按班记录在班或退班。
+- **已验证**　可续标记取自 PROD 259 的 gaotu_stat.performance_regular_can_renewal_sign_x.can_renewal_status。按辅导班和学员匹配订单判定，同一键有多条时优先取状态 1、2、8。清单保留的 30,615 条班级关联中，18,239 条有源判定，12,376 条在对应辅导班无判定记录。原 ES 花名册缺少的关联中有 1,782 条在源表查到判定。
+- **已验证**　H 列取成功实时返回的纯续条数与扩科条数之和。J 列逐计划、逐学员比较 Redis 快照与实时计算的纯续 SKU 多重集，相同为“一致”，有差异为“不一致”，任一侧缺证据为“未比对”。17 个组合取得完整总数，范围 2–7，缓存与实时纯续比对 17/17 一致；其余 17,440 行未取得可核验的实时总数。
+
 ### 12/10 DMS 全量回读及三份交付
 
 - **已验证**　12/10 15:35:08–15:40:28（北京时间），DMS 在 DB0 逐键核对 11,890 个候选，命中 11,884 个，另 6 个 GET 无数据且 TTL=-2。暑整秋 8,725/8,731，整秋寒 3,159/3,159。完整原值已回填预热表并回读，命中的 mergedPure.entries 共 15,698 条（11,422 + 4,276）。16 个抽样键内的纯续 SKU 与 14 时历史实时结果 16/16 一致。
@@ -123,11 +141,11 @@ python3 Scripts/preheat_compare.py --plan <计划号> --users-file samples.txt -
 
 ```bash
 ~/.local/mcp-servers/venv/bin/python preheat_sheet_import.py --snapshot-dir "$REDIS_SNAPSHOT" --context "$DMS_CONTEXT" --apply
-~/.local/mcp-servers/venv/bin/python student_roster.py --collect --snapshot-dir "$ROSTER_SNAPSHOT" --redis-dir "$REDIS_SNAPSHOT" --samples "$CART_SAMPLES" --apply
+~/.local/mcp-servers/venv/bin/python student_roster.py --collect --snapshot-dir "$ROSTER_SNAPSHOT" --redis-dir "$REDIS_SNAPSHOT" --cart-since "$CART_SINCE" --observations-out "$CART_SAMPLES" --apply
 python3 inspection_report.py --apply
 ```
 
-`CART_SAMPLES` 为受控巡检留下的原始双路径样本 JSON，保存采样的 plan、user、code、v1_pure、v2_pure、same。缺少实时证据时保留已有记录，Redis 的值不能重建实时购物车。首次归档后可复用当次目录，学员脚本省略 --collect，两张表使用 --verify 只读校验。结论脚本直接读两张飞书表，保留原有五节及人工决策，更新汇总并回读。
+`CART_SINCE` 是要查的北京时间起点，脚本调用青舟 get_log_v2 分页读取该窗口内已发生的购物车响应。运行时校验请求和返回的计划、学员及状态，再从同一份成功响应取纯续与扩科数、判有无推荐，并用实时纯续 SKU 与 Redis 比对。 `CART_SAMPLES` 保存通过验证的实测记录、时间和 trace_id。可用 --samples 复用这些记录，或用 --response-export 导入其他授权巡检响应。缺少实时证据时保留已有记录，Redis 的值不能重建实时购物车。首次归档后可复用当次目录，学员脚本省略 --collect，两张表使用 --verify 只读校验。结论脚本直接读两张飞书表，保留原有五节及人工决策，更新汇总并回读。
 
 ### 12/10 全量学籍与原始返回数据
 
