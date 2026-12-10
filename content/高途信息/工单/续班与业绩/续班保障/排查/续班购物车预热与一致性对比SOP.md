@@ -112,6 +112,23 @@ python3 Scripts/preheat_compare.py --plan <计划号> --users-file samples.txt -
 
 [本次 SQL 与证据](../../../../需求/【A-续班-20261102】企微封禁优化%20+%20EM纯续推荐范围调整/verify.md) · [巡检结论](https://gaotuedu.feishu.cn/wiki/ZXv0waDybiWIRRkmAEAcYzLfncc)
 
+### 12/10 DMS 全量回读及三份交付
+
+- **已验证**　12/10 15:35:08–15:40:28（北京时间），DMS 在 DB0 逐键核对 11,890 个候选，命中 11,884 个，另 6 个 GET 无数据且 TTL=-2。暑整秋 8,725/8,731，整秋寒 3,159/3,159。完整原值已回填预热表并回读，命中的 mergedPure.entries 共 15,698 条（11,422 + 4,276）。16 个抽样键内的纯续 SKU 与 14 时历史实时结果 16/16 一致。
+- **已验证／推断未验证**　6 个缺键均为暑整秋在班学员。按订单状态，5 人有状态 2 的已付订单，1 人仅有状态 7。14:13:50.055 在本次任务 TID cart_gaotu100_com.41190.17968830757430001 查到其中 1 人 conditionExecute end result is empty，运行版本对空纯续删除旧键。其余 5 人缺少当次逐人取数证据，分页差异仍为线索，根因未验证。
+- **已验证**　365 天查询权限工单 15654 已完成。初次 34 批 2,380 键由 DMS 页面取回，余下 9,510 键通过同一 DMS HTTPS 接口读取；两张表逐格回读。H 栏的 16 个历史数是纯续条数。完整购物车总课程数还需独立的实时购物车结果，现有全量快照可核对纯续、键存在和缺键。
+
+
+每个飞书交付物有一个脚本。为新一轮回读指定新快照目录；复核同轮数据可复用其已有快照。Redis 上下文格式和工单路径见冷库 redis-query。三条命令从本手册的同级 Scripts 目录运行。
+
+```bash
+~/.local/mcp-servers/venv/bin/python preheat_sheet_import.py --snapshot-dir "$REDIS_SNAPSHOT" --context "$DMS_CONTEXT" --apply
+~/.local/mcp-servers/venv/bin/python student_roster.py --collect --snapshot-dir "$ROSTER_SNAPSHOT" --redis-dir "$REDIS_SNAPSHOT" --samples "$CART_SAMPLES" --apply
+python3 inspection_report.py --apply
+```
+
+`CART_SAMPLES` 为受控巡检留下的原始双路径样本 JSON，保存采样的 plan、user、code、v1_pure、v2_pure、same。缺少实时证据时保留已有记录，Redis 的值不能重建实时购物车。首次归档后可复用当次目录，学员脚本省略 --collect，两张表使用 --verify 只读校验。结论脚本直接读两张飞书表，保留原有五节及人工决策，更新汇总并回读。
+
 ### 12/10 全量学籍与原始返回数据
 
 - **已验证 · DMS 回读**　12/10 15:12–15:13（北京时间），DMS 的 prod 应用 gaotu-cart 对应实例 gaotu-cart_stock（r-2zee635504fa2f54），页面已选 DB0；Apollo PROD/default 的 redis namespace 已发布 redis.visit.db=0，redis.host 与实例 ID 一致。当前账号张泽灵在 DMS 查询时收到“您暂无权限，是否申请权限？”。本轮取得 Redis 原值 0 条，TTL 未返回，命中数和缺键数均无法统计。两计划 11,890 行仍待原值，既有 16 份 SKU 对比摘要保存在样本单元格备注。 [DMS 查询页](https://sre.baijia.com/dms/redisTools/redisQuery)
